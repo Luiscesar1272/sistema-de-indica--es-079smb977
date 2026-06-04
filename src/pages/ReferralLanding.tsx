@@ -1,0 +1,120 @@
+import { useEffect, useState } from 'react'
+import { useParams } from 'react-router-dom'
+import { getCustomerByCode } from '@/services/customers'
+import { createReferral } from '@/services/referrals'
+import { RecordModel } from 'pocketbase'
+import { Card, CardContent } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { PartyPopper } from 'lucide-react'
+
+export default function ReferralLanding() {
+  const { code } = useParams<{ code: string }>()
+  const [referrer, setReferrer] = useState<RecordModel | null>(null)
+  const [error, setError] = useState(false)
+  const [success, setSuccess] = useState(false)
+  const [formData, setFormData] = useState({ name: '', email: '', phone: '' })
+  const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    if (!code) return
+    getCustomerByCode(code)
+      .then(setReferrer)
+      .catch(() => setError(true))
+  }, [code])
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!referrer) return
+    setLoading(true)
+    try {
+      await createReferral({
+        referrer_id: referrer.id,
+        referred_name: formData.name,
+        referred_email: formData.email,
+        referred_phone: formData.phone,
+        status: 'pending',
+      })
+      setSuccess(true)
+    } catch (err) {
+      alert('Ocorreu um erro. Tente novamente.')
+    }
+    setLoading(false)
+  }
+
+  if (error)
+    return <div className="text-center py-20 text-slate-500">Link de indicação inválido.</div>
+  if (!referrer) return <div className="text-center py-20">Carregando...</div>
+
+  if (success) {
+    return (
+      <div className="max-w-md mx-auto text-center space-y-6 animate-slide-up mt-10">
+        <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-8">
+          <PartyPopper className="w-10 h-10" />
+        </div>
+        <h1 className="text-3xl font-bold text-slate-800">Inscrição Confirmada!</h1>
+        <p className="text-slate-600 text-lg">
+          Obrigado por se cadastrar através da indicação de <strong>{referrer.name}</strong>. Nossa
+          equipe entrará em contato em breve.
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="max-w-md mx-auto animate-fade-in-up mt-10">
+      <div className="text-center mb-10">
+        <h1 className="text-4xl font-extrabold text-slate-800 mb-4 tracking-tight leading-tight">
+          Você foi indicado por <span className="text-primary">{referrer.name.split(' ')[0]}</span>!
+        </h1>
+        <p className="text-lg text-slate-500">
+          Cadastre-se agora para garantir um benefício exclusivo na sua primeira compra.
+        </p>
+      </div>
+
+      <Card className="shadow-elevation border-0">
+        <CardContent className="p-8">
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div className="space-y-2">
+              <Label className="text-base">Seu Nome Completo</Label>
+              <Input
+                required
+                className="h-12 text-base"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-base">Email</Label>
+              <Input
+                type="email"
+                required
+                className="h-12 text-base"
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-base">WhatsApp</Label>
+              <Input
+                required
+                className="h-12 text-base"
+                placeholder="(11) 99999-9999"
+                value={formData.phone}
+                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+              />
+            </div>
+            <Button
+              type="submit"
+              className="w-full h-14 text-lg font-bold shadow-lg mt-4"
+              disabled={loading}
+            >
+              {loading ? 'Enviando...' : 'Garantir Benefício'}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}

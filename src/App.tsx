@@ -1,28 +1,47 @@
-/* Main App Component - Handles routing (using react-router-dom), query client and other providers - use this file to add all routes */
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { Toaster } from '@/components/ui/toaster'
 import { Toaster as Sonner } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import Index from './pages/Index'
-import NotFound from './pages/NotFound'
-import Layout from './components/Layout'
+import { AuthProvider } from '@/hooks/use-auth'
 
-// ONLY IMPORT AND RENDER WORKING PAGES, NEVER ADD PLACEHOLDER COMPONENTS OR PAGES IN THIS FILE
-// AVOID REMOVING ANY CONTEXT PROVIDERS FROM THIS FILE (e.g. TooltipProvider, Toaster, Sonner)
+import AdminLayout from '@/components/AdminLayout'
+import PublicLayout from '@/components/PublicLayout'
+import Dashboard from '@/pages/Dashboard'
+import Customers from '@/pages/Customers'
+import Referrals from '@/pages/Referrals'
+import Settings from '@/pages/Settings'
+import Login from '@/pages/Login'
+import ClientPanel from '@/pages/ClientPanel'
+import ReferralLanding from '@/pages/ReferralLanding'
+import NotFound from '@/pages/NotFound'
 
 const App = () => (
   <BrowserRouter future={{ v7_startTransition: false, v7_relativeSplatPath: false }}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <Routes>
-        <Route element={<Layout />}>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES MUST BE ADDED HERE */}
-        </Route>
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </TooltipProvider>
+    <AuthProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <Routes>
+          {/* Admin Routes */}
+          <Route element={<AdminLayout />}>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/customers" element={<Customers />} />
+            <Route path="/referrals" element={<Referrals />} />
+            <Route path="/settings" element={<Settings />} />
+          </Route>
+
+          {/* Public / Client Routes */}
+          <Route element={<PublicLayout />}>
+            <Route path="/client/:code" element={<ClientPanel />} />
+            <Route path="/indicar/:code" element={<ReferralLanding />} />
+          </Route>
+
+          {/* Standalone */}
+          <Route path="/login" element={<Login />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </TooltipProvider>
+    </AuthProvider>
   </BrowserRouter>
 )
 

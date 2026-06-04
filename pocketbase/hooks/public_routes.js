@@ -1,0 +1,45 @@
+routerAdd('GET', '/backend/v1/referral-info/{code}', (e) => {
+  const code = e.request.pathValue('code')
+  try {
+    const customer = $app.findFirstRecordByData('customers', 'referral_code', code)
+    return e.json(200, { id: customer.id, name: customer.getString('name') })
+  } catch (_) {
+    return e.notFoundError('Código de indicação não encontrado.')
+  }
+})
+
+routerAdd('GET', '/backend/v1/customer-panel/{code}', (e) => {
+  const code = e.request.pathValue('code')
+  try {
+    const customer = $app.findFirstRecordByData('customers', 'referral_code', code)
+    const referrals = $app.findRecordsByFilter(
+      'referrals',
+      `referrer_id = '${customer.id}'`,
+      '-created',
+      100,
+      0,
+    )
+
+    const mappedReferrals = []
+    for (const r of referrals) {
+      mappedReferrals.push({
+        id: r.id,
+        referred_name: r.getString('referred_name'),
+        status: r.getString('status'),
+        created: r.getString('created'),
+      })
+    }
+
+    return e.json(200, {
+      customer: {
+        id: customer.id,
+        name: customer.getString('name'),
+        total_rewards: customer.getFloat('total_rewards'),
+        referral_code: code,
+      },
+      referrals: mappedReferrals,
+    })
+  } catch (_) {
+    return e.notFoundError('Painel não encontrado.')
+  }
+})
