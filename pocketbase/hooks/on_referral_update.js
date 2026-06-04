@@ -5,11 +5,12 @@ onRecordAfterUpdateSuccess((e) => {
   if (!isConvertedNow) return e.next()
 
   try {
-    const settings = $app.findFirstRecordByFilter('settings', '1=1')
+    const settings = $app.findFirstRecordByFilter('settings', "id != ''")
     const rewardType = settings.getString('reward_type')
     const rewardAmount = settings.getFloat('reward_amount')
 
-    const customer = $app.findRecordById('customers', e.record.getString('referrer_id'))
+    const referrerId = e.record.getString('referrer_id')
+    const customer = $app.findRecordById('customers', referrerId)
 
     let reward = 0
     if (rewardType === 'fixed') {

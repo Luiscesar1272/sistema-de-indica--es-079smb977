@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { getCustomers, createCustomer } from '@/services/customers'
+import { getReferralsByCustomer } from '@/services/referrals'
 import { RecordModel } from 'pocketbase'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import {
   Table,
   TableBody,
@@ -17,16 +18,23 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogDescription,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useToast } from '@/hooks/use-toast'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
+import { useRealtime } from '@/hooks/use-realtime'
+import { Copy, Eye } from 'lucide-react'
 
 export default function Customers() {
   const [customers, setCustomers] = useState<RecordModel[]>([])
   const [open, setOpen] = useState(false)
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const [selectedCustomer, setSelectedCustomer] = useState<RecordModel | null>(null)
+  const [customerReferrals, setCustomerReferrals] = useState<RecordModel[]>([])
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -44,6 +52,20 @@ export default function Customers() {
     loadData()
   }, [])
 
+  useRealtime('customers', () => loadData())
+
+  const viewDetails = async (customer: RecordModel) => {
+    setSelectedCustomer(customer)
+    const refs = await getReferralsByCustomer(customer.id)
+    setCustomerReferrals(refs)
+    setDetailsOpen(true)
+  }
+
+  const handleCopyLink = (code: string) => {
+    navigator.clipboard.writeText(`https://sistema-de-indicacoes-7549a.goskip.app/ref/${code}`)
+    toast({ title: 'Link copiado para a área de transferência!' })
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     try {
@@ -55,7 +77,6 @@ export default function Customers() {
       })
       toast({ title: 'Cliente adicionado com sucesso!' })
       setOpen(false)
-      loadData()
       setFormData({ name: '', email: '', phone: '', last_purchase_date: '' })
     } catch (error) {
       toast({ title: 'Erro ao adicionar cliente', variant: 'destructive' })
@@ -130,21 +151,39 @@ export default function Customers() {
             <TableHeader className="bg-slate-50">
               <TableRow>
                 <TableHead>Nome</TableHead>
-                <TableHead>Email</TableHead>
                 <TableHead>Última Compra</TableHead>
-                <TableHead>Link Enviado?</TableHead>
+                <TableHead>Código Indicação</TableHead>
+                <TableHead>Convite Enviado?</TableHead>
                 <TableHead className="text-right">Recompensas</TableHead>
+                <TableHead className="w-[100px]"></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {customers.map((c) => (
-                <TableRow key={c.id}>
-                  <TableCell className="font-medium">{c.name}</TableCell>
-                  <TableCell>{c.email}</TableCell>
+                <TableRow key={c.id} className="group">
+                  <TableCell className="font-medium">
+                    <div>{c.name}</div>
+                    <div className="text-xs text-slate-400 font-normal">{c.email}</div>
+                  </TableCell>
                   <TableCell>
                     {c.last_purchase_date
                       ? format(new Date(c.last_purchase_date), 'dd/MM/yyyy', { locale: ptBR })
                       : '-'}
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-sm text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
+                        {c.referral_code}
+                      </span>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-6 w-6 text-slate-400 hover:text-primary"
+                        onClick={() => handleCopyLink(c.referral_code)}
+                      >
+                        <Copy className="h-3 w-3" />
+                      </Button>
+                    </div>
                   </TableCell>
                   <TableCell>
                     {c.email_sent ? (
@@ -162,11 +201,22 @@ export default function Customers() {
                       c.total_rewards || 0,
                     )}
                   </TableCell>
+                  <TableCell>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => viewDetails(c)}
+                      className="opacity-0 group-hover:opacity-100 transition-opacity text-xs"
+                    >
+                      <Eye className="w-3 h-3 mr-1.5" />
+                      Ver
+                    </Button>
+                  </TableCell>
                 </TableRow>
               ))}
               {customers.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center py-8 text-slate-500">
+                  <TableCell colSpan={6} className="text-center py-8 text-slate-500">
                     Nenhum cliente cadastrado.
                   </TableCell>
                 </TableRow>
@@ -175,6 +225,87 @@ export default function Customers() {
           </Table>
         </CardContent>
       </Card>
+
+      <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
+        <DialogContent className="sm:max-w-[600px]">
+          <DialogHeader>
+            <DialogTitle>Detalhes do Cliente: {selectedCustomer?.name}</DialogTitle>
+            <DialogDescription>
+              Acompanhe as indicações e recompensas acumuladas deste cliente.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-4 space-y-4">
+            <div className="bg-slate-50 p-4 rounded-xl flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-slate-500">Recompensas Acumuladas</p>
+                <p className="text-2xl font-bold text-primary">
+                  {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
+                    selectedCustomer?.total_rewards || 0,
+                  )}
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-sm font-medium text-slate-500">Total Indicações</p>
+                <p className="text-xl font-bold text-slate-800">{customerReferrals.length}</p>
+              </div>
+            </div>
+
+            <div>
+              <h4 className="font-semibold text-slate-800 mb-3 text-sm">Histórico de Indicações</h4>
+              <div className="border rounded-lg overflow-hidden">
+                <Table>
+                  <TableHeader className="bg-slate-50">
+                    <TableRow>
+                      <TableHead>Indicado</TableHead>
+                      <TableHead>Data</TableHead>
+                      <TableHead>Status</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {customerReferrals.map((r) => (
+                      <TableRow key={r.id}>
+                        <TableCell className="font-medium text-sm">
+                          <div>{r.referred_name}</div>
+                          <div className="text-xs text-slate-400 font-normal">
+                            {r.referred_email}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-sm">
+                          {format(new Date(r.created), 'dd/MM/yyyy', { locale: ptBR })}
+                        </TableCell>
+                        <TableCell>
+                          <span
+                            className={`px-2 py-1 rounded-full text-xs font-medium ${
+                              r.status === 'converted'
+                                ? 'bg-green-100 text-green-700'
+                                : r.status === 'lost'
+                                  ? 'bg-red-100 text-red-700'
+                                  : 'bg-orange-100 text-orange-700'
+                            }`}
+                          >
+                            {r.status === 'converted'
+                              ? 'Convertido'
+                              : r.status === 'lost'
+                                ? 'Perdido'
+                                : 'Pendente'}
+                          </span>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                    {customerReferrals.length === 0 && (
+                      <TableRow>
+                        <TableCell colSpan={3} className="text-center py-4 text-slate-500 text-sm">
+                          Nenhuma indicação registrada.
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

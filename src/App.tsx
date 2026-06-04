@@ -33,7 +33,7 @@ const App = () => (
           {/* Public / Client Routes */}
           <Route element={<PublicLayout />}>
             <Route path="/client/:code" element={<ClientPanel />} />
-            <Route path="/indicar/:code" element={<ReferralLanding />} />
+            <Route path="/ref/:code" element={<ReferralLanding />} />
           </Route>
 
           {/* Standalone */}

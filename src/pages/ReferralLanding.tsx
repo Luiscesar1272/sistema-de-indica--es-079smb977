@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { PartyPopper } from 'lucide-react'
+import { extractFieldErrors } from '@/lib/pocketbase/errors'
+import { useToast } from '@/hooks/use-toast'
 
 export default function ReferralLanding() {
   const { code } = useParams<{ code: string }>()
@@ -16,6 +18,7 @@ export default function ReferralLanding() {
   const [success, setSuccess] = useState(false)
   const [formData, setFormData] = useState({ name: '', email: '', phone: '' })
   const [loading, setLoading] = useState(false)
+  const { toast } = useToast()
 
   useEffect(() => {
     if (!code) return
@@ -38,7 +41,12 @@ export default function ReferralLanding() {
       })
       setSuccess(true)
     } catch (err) {
-      alert('Ocorreu um erro. Tente novamente.')
+      const errors = extractFieldErrors(err)
+      if (errors.referred_email) {
+        toast({ title: errors.referred_email, variant: 'destructive' })
+      } else {
+        toast({ title: 'Ocorreu um erro ao enviar. Tente novamente.', variant: 'destructive' })
+      }
     }
     setLoading(false)
   }
@@ -50,13 +58,14 @@ export default function ReferralLanding() {
   if (success) {
     return (
       <div className="max-w-md mx-auto text-center space-y-6 animate-slide-up mt-10">
-        <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-8">
+        <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-8 shadow-sm">
           <PartyPopper className="w-10 h-10" />
         </div>
         <h1 className="text-3xl font-bold text-slate-800">Inscrição Confirmada!</h1>
         <p className="text-slate-600 text-lg">
-          Obrigado por se cadastrar através da indicação de <strong>{referrer.name}</strong>. Nossa
-          equipe entrará em contato em breve.
+          Obrigado por se cadastrar através da indicação de{' '}
+          <strong className="text-primary">{referrer.name}</strong>. Nossa equipe entrará em contato
+          em breve.
         </p>
       </div>
     )
@@ -77,29 +86,29 @@ export default function ReferralLanding() {
         <CardContent className="p-8">
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
-              <Label className="text-base">Seu Nome Completo</Label>
+              <Label className="text-base font-semibold">Seu Nome Completo</Label>
               <Input
                 required
-                className="h-12 text-base"
+                className="h-12 text-base bg-slate-50 border-slate-200 focus-visible:ring-primary"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-base">Email</Label>
+              <Label className="text-base font-semibold">Email</Label>
               <Input
                 type="email"
                 required
-                className="h-12 text-base"
+                className="h-12 text-base bg-slate-50 border-slate-200 focus-visible:ring-primary"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-base">WhatsApp</Label>
+              <Label className="text-base font-semibold">WhatsApp</Label>
               <Input
                 required
-                className="h-12 text-base"
+                className="h-12 text-base bg-slate-50 border-slate-200 focus-visible:ring-primary"
                 placeholder="(11) 99999-9999"
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
