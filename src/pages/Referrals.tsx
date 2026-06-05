@@ -17,11 +17,25 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Button } from '@/components/ui/button'
 import { useToast } from '@/hooks/use-toast'
 import { useRealtime } from '@/hooks/use-realtime'
 
 export default function Referrals() {
   const [referrals, setReferrals] = useState<RecordModel[]>([])
+  const [isConversionModalOpen, setIsConversionModalOpen] = useState(false)
+  const [selectedReferral, setSelectedReferral] = useState<string | null>(null)
+  const [conversionValue, setConversionValue] = useState<string>('')
   const { toast } = useToast()
 
   const loadData = async () => {
@@ -38,13 +52,39 @@ export default function Referrals() {
   })
 
   const handleStatusChange = async (id: string, newStatus: string) => {
+    if (newStatus === 'converted') {
+      setSelectedReferral(id)
+      setConversionValue('')
+      setIsConversionModalOpen(true)
+      return
+    }
+
     try {
-      // In a real scenario, you might prompt for the conversion value here. We mock it to 500 for simplicity if converting.
-      await updateReferralStatus(id, newStatus, newStatus === 'converted' ? 500 : undefined)
+      await updateReferralStatus(id, newStatus)
       toast({ title: 'Status atualizado com sucesso!' })
       loadData()
     } catch (error) {
       toast({ title: 'Erro ao atualizar', variant: 'destructive' })
+    }
+  }
+
+  const handleConfirmConversion = async () => {
+    if (!selectedReferral) return
+    const value = parseFloat(conversionValue.replace(',', '.'))
+    if (isNaN(value) || value <= 0) {
+      toast({ title: 'Valor inválido', variant: 'destructive' })
+      return
+    }
+
+    try {
+      await updateReferralStatus(selectedReferral, 'converted', value)
+      toast({ title: 'Indicação convertida e recompensa calculada com sucesso!' })
+      setIsConversionModalOpen(false)
+      setSelectedReferral(null)
+      setConversionValue('')
+      loadData()
+    } catch (error) {
+      toast({ title: 'Erro ao converter', variant: 'destructive' })
     }
   }
 
@@ -112,6 +152,42 @@ export default function Referrals() {
           </Table>
         </CardContent>
       </Card>
+
+      <Dialog open={isConversionModalOpen} onOpenChange={setIsConversionModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Converter Indicação</DialogTitle>
+            <DialogDescription>
+              Informe o valor da venda para calcular a recompensa.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="conversionValue">Valor da Venda (R$)</Label>
+              <Input
+                id="conversionValue"
+                type="number"
+                placeholder="0.00"
+                step="0.01"
+                min="0.01"
+                value={conversionValue}
+                onChange={(e) => setConversionValue(e.target.value)}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsConversionModalOpen(false)}>
+              Cancelar
+            </Button>
+            <Button
+              onClick={handleConfirmConversion}
+              disabled={!conversionValue || parseFloat(conversionValue.replace(',', '.')) <= 0}
+            >
+              Confirmar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

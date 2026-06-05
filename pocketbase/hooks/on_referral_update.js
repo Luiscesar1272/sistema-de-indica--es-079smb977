@@ -22,6 +22,22 @@ onRecordAfterUpdateSuccess((e) => {
 
     customer.set('total_rewards', customer.getFloat('total_rewards') + reward)
     $app.save(customer)
+
+    try {
+      const logsCol = $app.findCollectionByNameOrId('activity_logs')
+      const log = new Record(logsCol)
+      log.set('action', 'Referral Converted')
+      log.set('category', 'customer')
+      log.set('details', {
+        referral_id: e.record.id,
+        conversion_value: e.record.getFloat('conversion_value'),
+        reward: reward,
+      })
+      $app.save(log)
+    } catch (logErr) {
+      $app.logger().error('Failed to create activity log', 'error', logErr.message)
+    }
+
     $app.logger().info('Reward added to customer', 'customer', customer.id, 'amount', reward)
   } catch (err) {
     $app.logger().error('Failed to add reward', 'error', err.message)
