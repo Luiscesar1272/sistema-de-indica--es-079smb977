@@ -1,7 +1,16 @@
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/hooks/use-auth'
 import pb from '@/lib/pocketbase/client'
-import { LayoutDashboard, Users, UserPlus, Settings, LogOut, Search, Bell } from 'lucide-react'
+import {
+  LayoutDashboard,
+  Users,
+  UserPlus,
+  Settings,
+  LogOut,
+  Search,
+  Bell,
+  ClipboardList,
+} from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
@@ -32,6 +41,7 @@ export default function AdminLayout() {
     { href: '/', icon: LayoutDashboard, label: 'Dashboard' },
     { href: '/customers', icon: Users, label: 'Clientes' },
     { href: '/referrals', icon: UserPlus, label: 'Indicações' },
+    { href: '/activity-logs', icon: ClipboardList, label: 'Logs de Atividade' },
     { href: '/settings', icon: Settings, label: 'Configurações' },
   ]
 

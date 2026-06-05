@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-06-05T15:28:46.577Z",
+  "generatedAt": "2026-06-05T15:43:34.357Z",
   "collections": [
     {
       "name": "users",
@@ -110,6 +110,13 @@
           "required": false,
           "system": false,
           "autodateTriggers": ["onCreate", "onUpdate"]
+        },
+        {
+          "name": "invite_status",
+          "type": "select",
+          "required": false,
+          "system": false,
+          "selectValues": ["pending", "manual", "automatic"]
         }
       ],
       "indexes": ["CREATE UNIQUE INDEX idx_customers_code ON customers (referral_code)"]
@@ -203,6 +210,60 @@
           "type": "number",
           "required": true,
           "system": false
+        },
+        {
+          "name": "created",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate"]
+        },
+        {
+          "name": "updated",
+          "type": "autodate",
+          "required": false,
+          "system": false,
+          "autodateTriggers": ["onCreate", "onUpdate"]
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "activity_logs",
+      "type": "base",
+      "apiRules": {
+        "list": "@request.auth.id != ''",
+        "view": "@request.auth.id != ''",
+        "create": "@request.auth.id != ''",
+        "update": null,
+        "delete": null
+      },
+      "fields": [
+        {
+          "name": "action",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "category",
+          "type": "select",
+          "required": true,
+          "system": false,
+          "selectValues": ["customer", "system", "auth"]
+        },
+        {
+          "name": "details",
+          "type": "json",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "operator_id",
+          "type": "relation",
+          "required": false,
+          "system": false,
+          "collectionRef": "users"
         },
         {
           "name": "created",

@@ -54,7 +54,22 @@ routerAdd(
     }
 
     customer.set('email_sent', true)
+    customer.set('invite_status', 'manual')
     $app.save(customer)
+
+    try {
+      const logCol = $app.findCollectionByNameOrId('activity_logs')
+      const logRecord = new Record(logCol)
+      logRecord.set('action', 'Convite Enviado Manualmente')
+      logRecord.set('category', 'customer')
+      logRecord.set('details', { customer_id: customer.id, customer_name: customerName })
+      if (e.auth) {
+        logRecord.set('operator_id', e.auth.id)
+      }
+      $app.save(logRecord)
+    } catch (err) {
+      $app.logger().error('Erro ao registrar log', 'error', err.message)
+    }
 
     return e.json(200, { success: true })
   },

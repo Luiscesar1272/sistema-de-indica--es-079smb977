@@ -17,6 +17,7 @@ export const createCustomer = (data: Partial<RecordModel>) => {
     referral_code: slug,
     total_rewards: 0,
     email_sent: false,
+    invite_status: 'pending',
   })
 }
 

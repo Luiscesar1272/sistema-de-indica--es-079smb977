@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { getCustomers, createCustomer, sendInvite } from '@/services/customers'
 import { getReferralsByCustomer } from '@/services/referrals'
 import { RecordModel } from 'pocketbase'
@@ -22,12 +22,20 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { useToast } from '@/hooks/use-toast'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { useRealtime } from '@/hooks/use-realtime'
-import { Copy, Eye, Mail, Edit } from 'lucide-react'
+import { Copy, Eye, Mail, Edit, Search, Download } from 'lucide-react'
 import { extractFieldErrors } from '@/lib/pocketbase/errors'
+import { exportToCSV } from '@/lib/utils'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -45,6 +53,10 @@ export default function Customers() {
   const [detailsOpen, setDetailsOpen] = useState(false)
   const [selectedCustomer, setSelectedCustomer] = useState<RecordModel | null>(null)
   const [customerReferrals, setCustomerReferrals] = useState<RecordModel[]>([])
+
+  const [searchTerm, setSearchTerm] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
 
   const [formData, setFormData] = useState({
     name: '',
@@ -77,6 +89,22 @@ export default function Customers() {
   }, [])
 
   useRealtime('customers', () => loadData())
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(searchTerm), 300)
+    return () => clearTimeout(timer)
+  }, [searchTerm])
+
+  const filteredCustomers = useMemo(() => {
+    return customers.filter((c) => {
+      const matchesSearch =
+        c.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+        (c.email || '').toLowerCase().includes(debouncedSearch.toLowerCase())
+      const cStatus = c.invite_status || (c.email_sent ? 'manual' : 'pending')
+      const matchesStatus = statusFilter === 'all' || cStatus === statusFilter
+      return matchesSearch && matchesStatus
+    })
+  }, [customers, debouncedSearch, statusFilter])
 
   const viewDetails = async (customer: RecordModel) => {
     setSelectedCustomer(customer)
@@ -134,8 +162,8 @@ export default function Customers() {
     }
   }
 
-  const handleSendInvite = async (id: string, emailSent: boolean) => {
-    if (emailSent) {
+  const handleSendInvite = async (id: string, hasBeenSent: boolean) => {
+    if (hasBeenSent) {
       setConfirmResendId(id)
       return
     }
@@ -160,66 +188,114 @@ export default function Customers() {
     }
   }
 
+  const handleExportCSV = () => {
+    const rows = filteredCustomers.map((c) => ({
+      Nome: c.name,
+      Email: c.email || '',
+      Telefone: c.phone || '',
+      'Ultima Compra': c.last_purchase_date
+        ? format(new Date(c.last_purchase_date), 'dd/MM/yyyy')
+        : '',
+      'Codigo Indicacao': c.referral_code,
+      Recompensas: c.total_rewards || 0,
+      'Status Convite':
+        c.invite_status === 'manual'
+          ? 'Enviado Manualmente'
+          : c.invite_status === 'automatic'
+            ? 'Enviado Automaticamente'
+            : 'Pendente',
+    }))
+    exportToCSV('clientes.csv', rows)
+  }
+
   return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="flex justify-between items-center">
+    <div className="space-y-6 animate-fade-in pb-10">
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
         <div>
           <h1 className="text-2xl font-bold text-slate-800">Clientes</h1>
           <p className="text-slate-500 text-sm">
             Gerencie a base de clientes que podem indicar novos leads.
           </p>
         </div>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button className="shadow-md">Adicionar Cliente</Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px]">
-            <DialogHeader>
-              <DialogTitle>Novo Cliente</DialogTitle>
-            </DialogHeader>
-            <form onSubmit={handleSubmit} className="space-y-4 pt-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Nome</Label>
-                <Input
-                  id="name"
-                  required
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  required
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="phone">Telefone</Label>
-                <Input
-                  id="phone"
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="last_purchase">Última Compra</Label>
-                <Input
-                  id="last_purchase"
-                  type="date"
-                  value={formData.last_purchase_date}
-                  onChange={(e) => setFormData({ ...formData, last_purchase_date: e.target.value })}
-                />
-              </div>
-              <Button type="submit" className="w-full">
-                Salvar
-              </Button>
-            </form>
-          </DialogContent>
-        </Dialog>
+        <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+          <div className="relative flex-1 lg:w-64 min-w-[200px]">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Input
+              placeholder="Buscar por nome ou email..."
+              className="pl-9 h-10 bg-white"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="w-[200px] h-10 bg-white">
+              <SelectValue placeholder="Status do Convite" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos os Status</SelectItem>
+              <SelectItem value="pending">Pendente</SelectItem>
+              <SelectItem value="manual">Enviado Manualmente</SelectItem>
+              <SelectItem value="automatic">Enviado Automaticamente</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button variant="outline" onClick={handleExportCSV} className="h-10 bg-white">
+            <Download className="w-4 h-4 mr-2" />
+            Exportar
+          </Button>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button className="shadow-md h-10">Adicionar Cliente</Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>Novo Cliente</DialogTitle>
+              </DialogHeader>
+              <form onSubmit={handleSubmit} className="space-y-4 pt-4">
+                <div className="space-y-2">
+                  <Label htmlFor="name">Nome</Label>
+                  <Input
+                    id="name"
+                    required
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    required
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="phone">Telefone</Label>
+                  <Input
+                    id="phone"
+                    value={formData.phone}
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="last_purchase">Última Compra</Label>
+                  <Input
+                    id="last_purchase"
+                    type="date"
+                    value={formData.last_purchase_date}
+                    onChange={(e) =>
+                      setFormData({ ...formData, last_purchase_date: e.target.value })
+                    }
+                  />
+                </div>
+                <Button type="submit" className="w-full">
+                  Salvar
+                </Button>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       <Card className="shadow-subtle border-0">
@@ -230,96 +306,105 @@ export default function Customers() {
                 <TableHead>Nome</TableHead>
                 <TableHead>Última Compra</TableHead>
                 <TableHead>Código Indicação</TableHead>
-                <TableHead>Convite Enviado?</TableHead>
+                <TableHead>Status do Convite</TableHead>
                 <TableHead className="text-right">Recompensas</TableHead>
                 <TableHead className="w-[100px]"></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {customers.map((c) => (
-                <TableRow key={c.id} className="group">
-                  <TableCell className="font-medium">
-                    <div>{c.name}</div>
-                    <div className="text-xs text-slate-400 font-normal">{c.email}</div>
-                  </TableCell>
-                  <TableCell>
-                    {c.last_purchase_date
-                      ? format(new Date(c.last_purchase_date), 'dd/MM/yyyy', { locale: ptBR })
-                      : '-'}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-sm text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
-                        {c.referral_code}
-                      </span>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-6 w-6 text-slate-400 hover:text-primary"
-                        onClick={() => handleCopyLink(c.referral_code)}
-                      >
-                        <Copy className="h-3 w-3" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    {c.email_sent ? (
-                      <span className="px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
-                        Sim
-                      </span>
-                    ) : (
-                      <span className="px-2.5 py-1 bg-slate-100 text-slate-600 rounded-full text-xs font-medium">
-                        Não
-                      </span>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-right font-semibold text-primary">
-                    {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
-                      c.total_rewards || 0,
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2 justify-end">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleSendInvite(c.id, c.email_sent)}
-                        disabled={sendingInvite === c.id || !c.email}
-                        className="opacity-0 group-hover:opacity-100 transition-opacity text-xs"
-                      >
-                        {sendingInvite === c.id ? (
-                          <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin mr-1.5" />
-                        ) : (
-                          <Mail className="w-3 h-3 mr-1.5" />
-                        )}
-                        Convidar
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleEdit(c)}
-                        className="opacity-0 group-hover:opacity-100 transition-opacity text-xs"
-                      >
-                        <Edit className="w-3 h-3 mr-1.5" />
-                        Editar
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => viewDetails(c)}
-                        className="opacity-0 group-hover:opacity-100 transition-opacity text-xs"
-                      >
-                        <Eye className="w-3 h-3 mr-1.5" />
-                        Ver
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {customers.length === 0 && (
+              {filteredCustomers.map((c) => {
+                const cStatus = c.invite_status || (c.email_sent ? 'manual' : 'pending')
+                const hasBeenSent = cStatus === 'manual' || cStatus === 'automatic'
+                return (
+                  <TableRow key={c.id} className="group">
+                    <TableCell className="font-medium">
+                      <div>{c.name}</div>
+                      <div className="text-xs text-slate-400 font-normal">{c.email}</div>
+                    </TableCell>
+                    <TableCell>
+                      {c.last_purchase_date
+                        ? format(new Date(c.last_purchase_date), 'dd/MM/yyyy', { locale: ptBR })
+                        : '-'}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-sm text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
+                          {c.referral_code}
+                        </span>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6 text-slate-400 hover:text-primary"
+                          onClick={() => handleCopyLink(c.referral_code)}
+                        >
+                          <Copy className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      {cStatus === 'manual' ? (
+                        <span className="px-2.5 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium whitespace-nowrap">
+                          Enviado Man.
+                        </span>
+                      ) : cStatus === 'automatic' ? (
+                        <span className="px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium whitespace-nowrap">
+                          Enviado Auto.
+                        </span>
+                      ) : (
+                        <span className="px-2.5 py-1 bg-slate-100 text-slate-600 rounded-full text-xs font-medium whitespace-nowrap">
+                          Pendente
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-right font-semibold text-primary">
+                      {new Intl.NumberFormat('pt-BR', {
+                        style: 'currency',
+                        currency: 'BRL',
+                      }).format(c.total_rewards || 0)}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2 justify-end">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleSendInvite(c.id, hasBeenSent)}
+                          disabled={sendingInvite === c.id || !c.email}
+                          className="opacity-0 group-hover:opacity-100 transition-opacity text-xs"
+                        >
+                          {sendingInvite === c.id ? (
+                            <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin mr-1.5" />
+                          ) : (
+                            <Mail className="w-3 h-3 mr-1.5" />
+                          )}
+                          Convidar
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleEdit(c)}
+                          className="opacity-0 group-hover:opacity-100 transition-opacity text-xs"
+                        >
+                          <Edit className="w-3 h-3 mr-1.5" />
+                          Editar
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => viewDetails(c)}
+                          className="opacity-0 group-hover:opacity-100 transition-opacity text-xs"
+                        >
+                          <Eye className="w-3 h-3 mr-1.5" />
+                          Ver
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                )
+              })}
+              {filteredCustomers.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-8 text-slate-500">
-                    Nenhum cliente cadastrado.
+                  <TableCell colSpan={6} className="text-center py-10 text-slate-500">
+                    Nenhum cliente encontrado com os filtros atuais.
                   </TableCell>
                 </TableRow>
               )}

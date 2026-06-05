@@ -9,6 +9,7 @@ import PublicLayout from '@/components/PublicLayout'
 import Dashboard from '@/pages/Dashboard'
 import Customers from '@/pages/Customers'
 import Referrals from '@/pages/Referrals'
+import ActivityLogs from '@/pages/ActivityLogs'
 import Settings from '@/pages/Settings'
 import Profile from '@/pages/Profile'
 import Login from '@/pages/Login'
@@ -28,6 +29,7 @@ const App = () => (
             <Route path="/" element={<Dashboard />} />
             <Route path="/customers" element={<Customers />} />
             <Route path="/referrals" element={<Referrals />} />
+            <Route path="/activity-logs" element={<ActivityLogs />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/profile" element={<Profile />} />
           </Route>
