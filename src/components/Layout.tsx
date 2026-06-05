@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
+import logoImg from '@/assets/editedimage1780681866880-d9677.png'
 
 function AppSidebar() {
   const location = useLocation()
@@ -33,11 +34,11 @@ function AppSidebar() {
     <Sidebar variant="sidebar" collapsible="icon">
       <div className="flex h-16 items-center justify-center p-4 border-b border-sidebar-border/20">
         <div className="flex items-center gap-2 text-primary">
-          <div className="bg-primary/20 p-1.5 rounded-lg">
-            <Megaphone className="h-6 w-6" />
+          <div className="w-8 h-8 flex items-center justify-center bg-white rounded-md overflow-hidden p-0.5">
+            <img src={logoImg} alt="Logo" className="w-full h-full object-contain" />
           </div>
           <span className="font-bold text-lg text-white truncate group-data-[collapsible=icon]:hidden">
-            ReferralApp
+            Sistema de Indicações
           </span>
         </div>
       </div>

@@ -15,6 +15,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import { RightPanel } from './RightPanel'
+import logoImg from '@/assets/editedimage1780681866880-d9677.png'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -49,8 +50,8 @@ export default function AdminLayout() {
     <div className="flex h-screen bg-slate-50 overflow-hidden font-sans">
       {/* Slim Sidebar */}
       <nav className="w-20 bg-sidebar flex-shrink-0 flex flex-col items-center py-8 gap-8 border-r border-sidebar-border z-10 shadow-lg">
-        <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-lg">
-          I
+        <div className="w-12 h-12 flex items-center justify-center rounded-xl bg-white shadow-lg overflow-hidden p-1">
+          <img src={logoImg} alt="Logo" className="w-full h-full object-contain" />
         </div>
         <div className="flex-1 flex flex-col gap-4 mt-8 w-full px-3">
           {navItems.map((item) => {

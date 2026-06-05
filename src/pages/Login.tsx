@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
+import logoImg from '@/assets/editedimage1780681866880-d9677.png'
 
 export default function Login() {
   const [email, setEmail] = useState('cesar@rodapex.com.br')
@@ -31,8 +32,12 @@ export default function Login() {
     <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4 font-sans">
       <Card className="w-full max-w-md shadow-xl border-0 animate-fade-in-up">
         <CardHeader className="text-center pb-8">
-          <div className="w-16 h-16 bg-primary rounded-2xl flex items-center justify-center text-white font-bold text-3xl shadow-lg mx-auto mb-6">
-            I
+          <div className="w-32 h-32 mx-auto mb-2">
+            <img
+              src={logoImg}
+              alt="Sistema de Indicações"
+              className="w-full h-full object-contain"
+            />
           </div>
           <CardTitle className="text-2xl font-bold text-slate-800">Acesso ao Painel</CardTitle>
           <CardDescription>Entre com suas credenciais de gestor</CardDescription>
