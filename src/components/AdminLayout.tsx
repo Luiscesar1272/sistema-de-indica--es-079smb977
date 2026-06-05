@@ -1,10 +1,19 @@
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/hooks/use-auth'
+import pb from '@/lib/pocketbase/client'
 import { LayoutDashboard, Users, UserPlus, Settings, LogOut, Search, Bell } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import { RightPanel } from './RightPanel'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
 export default function AdminLayout() {
   const { user, isAuthenticated, signOut, loading } = useAuth()
@@ -84,18 +93,42 @@ export default function AdminLayout() {
               <Bell className="w-5 h-5" />
               <span className="absolute -top-1 -right-1 w-3 h-3 bg-secondary rounded-full border-2 border-white"></span>
             </button>
-            <div className="flex items-center gap-3">
-              <div className="text-right hidden sm:block">
-                <p className="text-sm font-semibold text-slate-800">
-                  {user?.name || 'Administrador'}
-                </p>
-                <p className="text-xs text-slate-500">Gestor</p>
-              </div>
-              <Avatar className="w-10 h-10 border-2 border-white shadow-md">
-                <AvatarImage src={`https://img.usecurling.com/ppl/thumbnail?seed=${user?.id}`} />
-                <AvatarFallback>{user?.name?.charAt(0) || 'A'}</AvatarFallback>
-              </Avatar>
-            </div>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="flex items-center gap-3 outline-none hover:opacity-80 transition-opacity">
+                  <div className="text-right hidden sm:block">
+                    <p className="text-sm font-semibold text-slate-800">
+                      {user?.name || 'Administrador'}
+                    </p>
+                    <p className="text-xs text-slate-500">Gestor</p>
+                  </div>
+                  <Avatar className="w-10 h-10 border-2 border-white shadow-md">
+                    <AvatarImage
+                      src={
+                        user?.avatar
+                          ? pb.files.getURL(user, user.avatar)
+                          : `https://img.usecurling.com/ppl/thumbnail?seed=${user?.id}`
+                      }
+                    />
+                    <AvatarFallback>{user?.name?.charAt(0) || 'A'}</AvatarFallback>
+                  </Avatar>
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel>Minha Conta</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/profile" className="cursor-pointer">
+                    Perfil
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={signOut} className="text-red-600 cursor-pointer">
+                  <LogOut className="w-4 h-4 mr-2" />
+                  Sair
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </header>
         <div className="p-8 overflow-y-auto flex-1 h-full">

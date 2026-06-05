@@ -10,6 +10,7 @@ import Dashboard from '@/pages/Dashboard'
 import Customers from '@/pages/Customers'
 import Referrals from '@/pages/Referrals'
 import Settings from '@/pages/Settings'
+import Profile from '@/pages/Profile'
 import Login from '@/pages/Login'
 import ClientPanel from '@/pages/ClientPanel'
 import ReferralLanding from '@/pages/ReferralLanding'
@@ -28,6 +29,7 @@ const App = () => (
             <Route path="/customers" element={<Customers />} />
             <Route path="/referrals" element={<Referrals />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/profile" element={<Profile />} />
           </Route>
 
           {/* Public / Client Routes */}

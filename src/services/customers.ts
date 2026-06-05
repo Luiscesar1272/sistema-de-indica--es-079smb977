@@ -23,3 +23,6 @@ export const createCustomer = (data: Partial<RecordModel>) => {
 export const updateCustomer = (id: string, data: Partial<RecordModel>) =>
   pb.collection('customers').update(id, data)
 export const deleteCustomer = (id: string) => pb.collection('customers').delete(id)
+
+export const sendInvite = (id: string) =>
+  pb.send(`/backend/v1/customers/${id}/send-invite`, { method: 'POST' })

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getCustomers, createCustomer } from '@/services/customers'
+import { getCustomers, createCustomer, sendInvite } from '@/services/customers'
 import { getReferralsByCustomer } from '@/services/referrals'
 import { RecordModel } from 'pocketbase'
 import { Card, CardContent } from '@/components/ui/card'
@@ -26,7 +26,17 @@ import { useToast } from '@/hooks/use-toast'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { useRealtime } from '@/hooks/use-realtime'
-import { Copy, Eye } from 'lucide-react'
+import { Copy, Eye, Mail } from 'lucide-react'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 
 export default function Customers() {
   const [customers, setCustomers] = useState<RecordModel[]>([])
@@ -42,6 +52,9 @@ export default function Customers() {
     last_purchase_date: '',
   })
   const { toast } = useToast()
+
+  const [sendingInvite, setSendingInvite] = useState<string | null>(null)
+  const [confirmResendId, setConfirmResendId] = useState<string | null>(null)
 
   const loadData = async () => {
     const data = await getCustomers()
@@ -80,6 +93,32 @@ export default function Customers() {
       setFormData({ name: '', email: '', phone: '', last_purchase_date: '' })
     } catch (error) {
       toast({ title: 'Erro ao adicionar cliente', variant: 'destructive' })
+    }
+  }
+
+  const handleSendInvite = async (id: string, emailSent: boolean) => {
+    if (emailSent) {
+      setConfirmResendId(id)
+      return
+    }
+    await performSendInvite(id)
+  }
+
+  const performSendInvite = async (id: string) => {
+    setSendingInvite(id)
+    try {
+      await sendInvite(id)
+      toast({ title: 'Convite enviado com sucesso!' })
+      loadData()
+    } catch (err: any) {
+      toast({
+        title: 'Erro ao enviar convite',
+        description: err.message || 'Falha ao enviar email',
+        variant: 'destructive',
+      })
+    } finally {
+      setSendingInvite(null)
+      setConfirmResendId(null)
     }
   }
 
@@ -202,15 +241,31 @@ export default function Customers() {
                     )}
                   </TableCell>
                   <TableCell>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => viewDetails(c)}
-                      className="opacity-0 group-hover:opacity-100 transition-opacity text-xs"
-                    >
-                      <Eye className="w-3 h-3 mr-1.5" />
-                      Ver
-                    </Button>
+                    <div className="flex items-center gap-2 justify-end">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleSendInvite(c.id, c.email_sent)}
+                        disabled={sendingInvite === c.id || !c.email}
+                        className="opacity-0 group-hover:opacity-100 transition-opacity text-xs"
+                      >
+                        {sendingInvite === c.id ? (
+                          <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin mr-1.5" />
+                        ) : (
+                          <Mail className="w-3 h-3 mr-1.5" />
+                        )}
+                        Convidar
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => viewDetails(c)}
+                        className="opacity-0 group-hover:opacity-100 transition-opacity text-xs"
+                      >
+                        <Eye className="w-3 h-3 mr-1.5" />
+                        Ver
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
@@ -306,6 +361,24 @@ export default function Customers() {
           </div>
         </DialogContent>
       </Dialog>
+      <AlertDialog open={!!confirmResendId} onOpenChange={(o) => !o && setConfirmResendId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Reenviar Convite?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Este cliente já recebeu um convite. Deseja enviar o email novamente?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => confirmResendId && performSendInvite(confirmResendId)}
+            >
+              Sim, Reenviar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
