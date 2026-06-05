@@ -26,7 +26,8 @@ import { useToast } from '@/hooks/use-toast'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { useRealtime } from '@/hooks/use-realtime'
-import { Copy, Eye, Mail } from 'lucide-react'
+import { Copy, Eye, Mail, Edit } from 'lucide-react'
+import { extractFieldErrors } from '@/lib/pocketbase/errors'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -56,6 +57,16 @@ export default function Customers() {
   const [sendingInvite, setSendingInvite] = useState<string | null>(null)
   const [confirmResendId, setConfirmResendId] = useState<string | null>(null)
 
+  const [editOpen, setEditOpen] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editFormData, setEditFormData] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    referral_code: '',
+  })
+  const [editErrors, setEditErrors] = useState<Record<string, string>>({})
+
   const loadData = async () => {
     const data = await getCustomers()
     setCustomers(data)
@@ -77,6 +88,33 @@ export default function Customers() {
   const handleCopyLink = (code: string) => {
     navigator.clipboard.writeText(`https://sistema-de-indicacoes-7549a.goskip.app/ref/${code}`)
     toast({ title: 'Link copiado para a área de transferência!' })
+  }
+
+  const handleEdit = (customer: RecordModel) => {
+    setEditingId(customer.id)
+    setEditFormData({
+      name: customer.name,
+      email: customer.email || '',
+      phone: customer.phone || '',
+      referral_code: customer.referral_code || '',
+    })
+    setEditErrors({})
+    setEditOpen(true)
+  }
+
+  const handleEditSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editingId) return
+    setEditErrors({})
+    try {
+      await updateCustomer(editingId, editFormData)
+      toast({ title: 'Cliente atualizado com sucesso!' })
+      setEditOpen(false)
+    } catch (error) {
+      const errs = extractFieldErrors(error)
+      setEditErrors(errs)
+      toast({ title: 'Erro ao atualizar cliente', variant: 'destructive' })
+    }
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -259,6 +297,15 @@ export default function Customers() {
                       <Button
                         variant="outline"
                         size="sm"
+                        onClick={() => handleEdit(c)}
+                        className="opacity-0 group-hover:opacity-100 transition-opacity text-xs"
+                      >
+                        <Edit className="w-3 h-3 mr-1.5" />
+                        Editar
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => viewDetails(c)}
                         className="opacity-0 group-hover:opacity-100 transition-opacity text-xs"
                       >
@@ -379,6 +426,61 @@ export default function Customers() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Editar Cliente</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleEditSubmit} className="space-y-4 pt-4">
+            <div className="space-y-2">
+              <Label htmlFor="edit_name">Nome</Label>
+              <Input
+                id="edit_name"
+                required
+                value={editFormData.name}
+                onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })}
+              />
+              {editErrors.name && <p className="text-sm text-red-500">{editErrors.name}</p>}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="edit_email">Email</Label>
+              <Input
+                id="edit_email"
+                type="email"
+                value={editFormData.email}
+                onChange={(e) => setEditFormData({ ...editFormData, email: e.target.value })}
+              />
+              {editErrors.email && <p className="text-sm text-red-500">{editErrors.email}</p>}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="edit_phone">Telefone</Label>
+              <Input
+                id="edit_phone"
+                value={editFormData.phone}
+                onChange={(e) => setEditFormData({ ...editFormData, phone: e.target.value })}
+              />
+              {editErrors.phone && <p className="text-sm text-red-500">{editErrors.phone}</p>}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="edit_referral_code">Código de Indicação</Label>
+              <Input
+                id="edit_referral_code"
+                required
+                value={editFormData.referral_code}
+                onChange={(e) =>
+                  setEditFormData({ ...editFormData, referral_code: e.target.value })
+                }
+              />
+              {editErrors.referral_code && (
+                <p className="text-sm text-red-500">{editErrors.referral_code}</p>
+              )}
+            </div>
+            <Button type="submit" className="w-full">
+              Salvar Alterações
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
