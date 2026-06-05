@@ -18,12 +18,32 @@ routerAdd(
     const inviteLink = `https://sistema-de-indicacoes-7549a.goskip.app/ref/${referralCode}`
     const customerName = customer.getString('name')
 
-    const htmlBody = `
+    let subject = 'Participe do nosso programa de indicações!'
+    let htmlBody = `
     <h2>Olá, ${customerName}!</h2>
     <p>Temos um programa de indicações especial para você.</p>
     <p>Indique amigos e ganhe recompensas exclusivas!</p>
     <p>Seu link de indicação: <a href="${inviteLink}">${inviteLink}</a></p>
   `
+
+    try {
+      const settingsRecords = $app.findRecordsByFilter('settings', '1=1', '-created', 1, 0)
+      if (settingsRecords.length > 0) {
+        const setting = settingsRecords[0]
+        if (setting.getString('email_subject')) {
+          subject = setting
+            .getString('email_subject')
+            .replace(/{nome}/g, customerName)
+            .replace(/{link}/g, inviteLink)
+        }
+        if (setting.getString('email_body')) {
+          htmlBody = setting
+            .getString('email_body')
+            .replace(/{nome}/g, customerName)
+            .replace(/{link}/g, inviteLink)
+        }
+      }
+    } catch (_) {}
 
     const res = $http.send({
       url: 'https://api.resend.com/emails',
@@ -35,7 +55,7 @@ routerAdd(
       body: JSON.stringify({
         from: 'Indicacoes <onboarding@resend.dev>',
         to: customer.getString('email'),
-        subject: 'Participe do nosso programa de indicações!',
+        subject: subject,
         html: htmlBody,
       }),
     })

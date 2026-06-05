@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-06-05T15:43:34.357Z",
+  "generatedAt": "2026-06-05T15:57:17.343Z",
   "collections": [
     {
       "name": "users",
@@ -224,6 +224,18 @@
           "required": false,
           "system": false,
           "autodateTriggers": ["onCreate", "onUpdate"]
+        },
+        {
+          "name": "email_subject",
+          "type": "text",
+          "required": true,
+          "system": false
+        },
+        {
+          "name": "email_body",
+          "type": "text",
+          "required": true,
+          "system": false
         }
       ],
       "indexes": []

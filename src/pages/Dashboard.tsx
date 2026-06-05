@@ -40,7 +40,7 @@ export default function Dashboard() {
     const pending = referrals.filter((r) => r.status === 'pending').length
     const lost = referrals.filter((r) => r.status === 'lost').length
 
-    const conversionRate = totalInvitesSent > 0 ? (converted / totalInvitesSent) * 100 : 0
+    const conversionRate = totalReferrals > 0 ? (converted / totalReferrals) * 100 : 0
 
     const performanceData = [
       { status: 'Convertidos', count: converted, fill: '#2DD4BF' },

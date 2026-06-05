@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import {
   Select,
   SelectContent,
@@ -16,7 +17,12 @@ import { useToast } from '@/hooks/use-toast'
 
 export default function Settings() {
   const [settings, setSettings] = useState<RecordModel | null>(null)
-  const [formData, setFormData] = useState({ reward_type: 'fixed', reward_amount: 0 })
+  const [formData, setFormData] = useState({
+    reward_type: 'fixed',
+    reward_amount: 0,
+    email_subject: '',
+    email_body: '',
+  })
   const { toast } = useToast()
 
   useEffect(() => {
@@ -24,7 +30,12 @@ export default function Settings() {
       const data = await getSettings()
       if (data) {
         setSettings(data)
-        setFormData({ reward_type: data.reward_type, reward_amount: data.reward_amount })
+        setFormData({
+          reward_type: data.reward_type,
+          reward_amount: data.reward_amount,
+          email_subject: data.email_subject || '',
+          email_body: data.email_body || '',
+        })
       }
     }
     load()
@@ -37,6 +48,8 @@ export default function Settings() {
       await updateSettings(settings.id, {
         reward_type: formData.reward_type,
         reward_amount: Number(formData.reward_amount),
+        email_subject: formData.email_subject,
+        email_body: formData.email_body,
       })
       toast({ title: 'Configurações salvas' })
     } catch (err) {
@@ -45,24 +58,24 @@ export default function Settings() {
   }
 
   return (
-    <div className="space-y-6 animate-fade-in max-w-2xl">
+    <div className="space-y-6 animate-fade-in max-w-3xl pb-10">
       <div>
-        <h1 className="text-2xl font-bold text-slate-800">Configurações de Recompensa</h1>
+        <h1 className="text-2xl font-bold text-slate-800">Configurações Gerais</h1>
         <p className="text-slate-500 text-sm">
-          Defina a regra para premiar seus clientes por indicações convertidas.
+          Ajuste as regras de recompensa e os templates de comunicação com os clientes.
         </p>
       </div>
 
-      <Card className="shadow-subtle border-0">
-        <CardHeader>
-          <CardTitle>Regra Padrão</CardTitle>
-          <CardDescription>
-            Esta regra será aplicada automaticamente quando uma indicação for convertida.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="grid grid-cols-2 gap-6">
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <Card className="shadow-subtle border-0">
+          <CardHeader>
+            <CardTitle>Regra de Recompensa</CardTitle>
+            <CardDescription>
+              Esta regra será aplicada automaticamente quando uma indicação for convertida.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <Label>Tipo de Recompensa</Label>
                 <Select
@@ -91,12 +104,46 @@ export default function Settings() {
                 />
               </div>
             </div>
-            <Button type="submit" className="shadow-md">
-              Salvar Alterações
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+
+        <Card className="shadow-subtle border-0">
+          <CardHeader>
+            <CardTitle>Template de Email (Convite)</CardTitle>
+            <CardDescription>
+              Personalize o email enviado aos clientes convidando-os para o programa. <br />
+              Variáveis disponíveis: <strong>{`{nome}`}</strong> (nome do cliente),{' '}
+              <strong>{`{link}`}</strong> (link de indicação).
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-2">
+              <Label>Assunto do Email</Label>
+              <Input
+                required
+                value={formData.email_subject}
+                onChange={(e) => setFormData({ ...formData, email_subject: e.target.value })}
+                placeholder="Ex: Participe do nosso programa de indicações!"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Corpo do Email (HTML)</Label>
+              <Textarea
+                required
+                rows={8}
+                value={formData.email_body}
+                onChange={(e) => setFormData({ ...formData, email_body: e.target.value })}
+                placeholder="<h2>Olá, {nome}!</h2>..."
+                className="font-mono text-sm"
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Button type="submit" className="shadow-md">
+          Salvar Configurações
+        </Button>
+      </form>
     </div>
   )
 }
