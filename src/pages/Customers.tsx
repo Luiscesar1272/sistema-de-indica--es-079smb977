@@ -179,7 +179,10 @@ export default function Customers() {
     } catch (err: any) {
       toast({
         title: 'Erro ao enviar convite',
-        description: err.message || 'Falha ao enviar email',
+        description:
+          err.status === 500
+            ? 'Falha ao enviar email. Verifique as configurações do backend.'
+            : err.message || 'Falha ao enviar email',
         variant: 'destructive',
       })
     } finally {

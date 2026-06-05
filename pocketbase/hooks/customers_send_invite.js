@@ -53,7 +53,7 @@ routerAdd(
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'Indicacoes <onboarding@resend.dev>',
+        from: 'Indicacoes <contato@indiqueeganhe.rodapex.com.br>',
         to: customer.getString('email'),
         subject: subject,
         html: htmlBody,
