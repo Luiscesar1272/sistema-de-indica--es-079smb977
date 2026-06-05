@@ -219,16 +219,16 @@ export default function Customers() {
         </div>
         <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
           <div className="relative flex-1 lg:w-64 min-w-[200px]">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/60" />
             <Input
               placeholder="Buscar por nome ou email..."
-              className="pl-9 h-10 bg-white"
+              className="pl-9 h-10 bg-white border-primary/20 focus-visible:ring-primary"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[200px] h-10 bg-white">
+            <SelectTrigger className="w-[200px] h-10 bg-white border-primary/20 focus:ring-primary">
               <SelectValue placeholder="Status do Convite" />
             </SelectTrigger>
             <SelectContent>
@@ -238,13 +238,19 @@ export default function Customers() {
               <SelectItem value="automatic">Enviado Automaticamente</SelectItem>
             </SelectContent>
           </Select>
-          <Button variant="outline" onClick={handleExportCSV} className="h-10 bg-white">
+          <Button
+            variant="outline"
+            onClick={handleExportCSV}
+            className="h-10 bg-white text-primary border-primary/20 hover:bg-primary/5"
+          >
             <Download className="w-4 h-4 mr-2" />
             Exportar
           </Button>
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-              <Button className="shadow-md h-10">Adicionar Cliente</Button>
+              <Button className="shadow-md h-10 bg-primary hover:bg-primary/90 text-primary-foreground">
+                Adicionar Cliente
+              </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[425px]">
               <DialogHeader>
@@ -301,13 +307,13 @@ export default function Customers() {
       <Card className="shadow-subtle border-0">
         <CardContent className="p-0">
           <Table>
-            <TableHeader className="bg-slate-50">
+            <TableHeader className="bg-primary/5">
               <TableRow>
-                <TableHead>Nome</TableHead>
-                <TableHead>Última Compra</TableHead>
-                <TableHead>Código Indicação</TableHead>
-                <TableHead>Status do Convite</TableHead>
-                <TableHead className="text-right">Recompensas</TableHead>
+                <TableHead className="text-primary font-semibold">Nome</TableHead>
+                <TableHead className="text-primary font-semibold">Última Compra</TableHead>
+                <TableHead className="text-primary font-semibold">Código Indicação</TableHead>
+                <TableHead className="text-primary font-semibold">Status do Convite</TableHead>
+                <TableHead className="text-right text-primary font-semibold">Recompensas</TableHead>
                 <TableHead className="w-[100px]"></TableHead>
               </TableRow>
             </TableHeader>

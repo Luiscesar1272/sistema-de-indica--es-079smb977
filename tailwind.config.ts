@@ -36,12 +36,12 @@ export default {
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         primary: {
-          DEFAULT: '#2DD4BF',
-          foreground: '#FFFFFF',
+          DEFAULT: 'hsl(var(--primary))',
+          foreground: 'hsl(var(--primary-foreground))',
         },
         secondary: {
-          DEFAULT: '#FB923C',
-          foreground: '#FFFFFF',
+          DEFAULT: 'hsl(var(--secondary))',
+          foreground: 'hsl(var(--secondary-foreground))',
         },
         destructive: {
           DEFAULT: 'hsl(var(--destructive))',
@@ -66,8 +66,8 @@ export default {
         sidebar: {
           DEFAULT: '#0F172A',
           foreground: '#F8FAFC',
-          primary: '#2DD4BF',
-          'primary-foreground': '#FFFFFF',
+          primary: 'hsl(var(--primary))',
+          'primary-foreground': 'hsl(var(--primary-foreground))',
           accent: '#1E293B',
           'accent-foreground': '#F8FAFC',
           border: '#1E293B',

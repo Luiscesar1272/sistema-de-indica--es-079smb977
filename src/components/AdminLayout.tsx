@@ -49,11 +49,11 @@ export default function AdminLayout() {
   return (
     <div className="flex h-screen bg-slate-50 overflow-hidden font-sans">
       {/* Slim Sidebar */}
-      <nav className="w-20 bg-sidebar flex-shrink-0 flex flex-col items-center py-8 gap-8 border-r border-sidebar-border z-10 shadow-lg">
-        <div className="w-12 h-12 flex items-center justify-center rounded-xl bg-white shadow-lg overflow-hidden p-1">
+      <nav className="w-24 bg-sidebar flex-shrink-0 flex flex-col items-center py-8 gap-8 border-r border-sidebar-border z-10 shadow-lg">
+        <div className="w-16 h-16 flex items-center justify-center rounded-2xl bg-white shadow-xl overflow-hidden p-2">
           <img src={logoImg} alt="Logo" className="w-full h-full object-contain" />
         </div>
-        <div className="flex-1 flex flex-col gap-4 mt-8 w-full px-3">
+        <div className="flex-1 flex flex-col gap-4 mt-8 w-full px-4">
           {navItems.map((item) => {
             const isActive =
               location.pathname === item.href ||
@@ -63,10 +63,10 @@ export default function AdminLayout() {
                 key={item.href}
                 to={item.href}
                 className={cn(
-                  'h-12 w-full rounded-xl flex items-center justify-center transition-all duration-300 group',
+                  'h-14 w-full rounded-xl flex items-center justify-center transition-all duration-300 group',
                   isActive
                     ? 'bg-primary text-white shadow-md'
-                    : 'text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-white',
+                    : 'text-sidebar-foreground/60 hover:bg-primary/20 hover:text-white',
                 )}
                 title={item.label}
               >
@@ -93,16 +93,16 @@ export default function AdminLayout() {
       <main className="flex-1 flex flex-col h-full overflow-hidden relative">
         <header className="h-20 px-8 flex justify-between items-center bg-white/50 backdrop-blur-md border-b sticky top-0 z-10 shrink-0">
           <div className="relative w-96">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/60" />
             <Input
               placeholder="Pesquisar clientes, tarefas, etc..."
-              className="pl-10 bg-white border-none shadow-sm rounded-full h-10"
+              className="pl-10 bg-white border-none shadow-sm rounded-full h-10 focus-visible:ring-primary/50"
             />
           </div>
           <div className="flex items-center gap-6">
-            <button className="relative text-slate-400 hover:text-slate-600 transition-colors">
+            <button className="relative text-slate-400 hover:text-primary transition-colors">
               <Bell className="w-5 h-5" />
-              <span className="absolute -top-1 -right-1 w-3 h-3 bg-secondary rounded-full border-2 border-white"></span>
+              <span className="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full border-2 border-white"></span>
             </button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -113,7 +113,7 @@ export default function AdminLayout() {
                     </p>
                     <p className="text-xs text-slate-500">Gestor</p>
                   </div>
-                  <Avatar className="w-10 h-10 border-2 border-white shadow-md">
+                  <Avatar className="w-10 h-10 border-2 border-primary/20 shadow-md">
                     <AvatarImage
                       src={
                         user?.avatar

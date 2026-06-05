@@ -58,8 +58,8 @@ export default function ReferralLanding() {
   if (success) {
     return (
       <div className="max-w-md mx-auto text-center space-y-6 animate-slide-up mt-10">
-        <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-8 shadow-sm">
-          <PartyPopper className="w-10 h-10" />
+        <div className="w-24 h-24 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-8 shadow-sm">
+          <PartyPopper className="w-12 h-12" />
         </div>
         <h1 className="text-3xl font-bold text-slate-800">Inscrição Confirmada!</h1>
         <p className="text-slate-600 text-lg">
@@ -82,7 +82,7 @@ export default function ReferralLanding() {
         </p>
       </div>
 
-      <Card className="shadow-elevation border-0">
+      <Card className="shadow-xl border-t-4 border-t-primary border-x-0 border-b-0 rounded-2xl overflow-hidden bg-white">
         <CardContent className="p-8">
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
