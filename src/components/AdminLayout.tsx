@@ -17,7 +17,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import { RightPanel } from './RightPanel'
-import logoImg from '@/assets/editedimage1780681866880-d9677.png'
+import logoImg from '@/assets/editedimage1780762493698-824ae.png'
 import {
   DropdownMenu,
   DropdownMenuContent,

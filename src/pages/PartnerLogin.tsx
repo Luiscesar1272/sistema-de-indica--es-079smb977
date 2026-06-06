@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { useToast } from '@/hooks/use-toast'
-import logoImg from '@/assets/editedimage1780681866880-d9677.png'
+import logoImg from '@/assets/editedimage1780762493698-824ae.png'
 import pb from '@/lib/pocketbase/client'
 
 export default function PartnerLogin() {

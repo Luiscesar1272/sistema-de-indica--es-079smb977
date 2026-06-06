@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
-import logoImg from '@/assets/editedimage1780681866880-d9677.png'
+import logoImg from '@/assets/editedimage1780762493698-824ae.png'
 
 function AppSidebar() {
   const location = useLocation()
@@ -38,7 +38,7 @@ function AppSidebar() {
             <img src={logoImg} alt="Logo" className="w-full h-full object-contain" />
           </div>
           <span className="font-bold text-lg text-white truncate group-data-[collapsible=icon]:hidden">
-            Sistema de Indicações
+            Indique e Ganhe Rodapex
           </span>
         </div>
       </div>

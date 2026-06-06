@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
-import logoImg from '@/assets/editedimage1780681866880-d9677.png'
+import logoImg from '@/assets/editedimage1780762493698-824ae.png'
 
 export default function Login() {
   const [email, setEmail] = useState('cesar@rodapex.com.br')
@@ -35,7 +35,7 @@ export default function Login() {
           <div className="w-32 h-32 mx-auto mb-2">
             <img
               src={logoImg}
-              alt="Sistema de Indicações"
+              alt="Indique e Ganhe Rodapex"
               className="w-full h-full object-contain"
             />
           </div>

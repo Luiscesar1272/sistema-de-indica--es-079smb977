@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router-dom'
-import logoImg from '@/assets/editedimage1780681866880-d9677.png'
+import logoImg from '@/assets/editedimage1780762493698-824ae.png'
 
 export default function PublicLayout() {
   return (
@@ -10,7 +10,7 @@ export default function PublicLayout() {
             <img src={logoImg} alt="Logo" className="w-full h-full object-contain" />
           </div>
           <span className="font-bold text-slate-800 text-2xl tracking-tight">
-            Sistema de Indicações
+            Indique e Ganhe Rodapex
           </span>
         </div>
       </header>
