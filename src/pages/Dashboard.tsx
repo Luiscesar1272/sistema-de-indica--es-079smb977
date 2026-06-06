@@ -6,7 +6,8 @@ import { useRealtime } from '@/hooks/use-realtime'
 import { RecordModel } from 'pocketbase'
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Cell } from 'recharts'
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
-import { ArrowUpRight, CheckCircle2, Mail, Users } from 'lucide-react'
+import { ArrowUpRight, CheckCircle2, Mail, Users, Trophy } from 'lucide-react'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 
 export default function Dashboard() {
   const [referrals, setReferrals] = useState<RecordModel[]>([])
@@ -54,6 +55,32 @@ export default function Dashboard() {
       { stage: 'Convertidos', count: converted, fill: '#10b981' },
     ]
 
+    const referrerStats: Record<
+      string,
+      { id: string; name: string; email: string; conversions: number; totalValue: number }
+    > = {}
+
+    referrals.forEach((r) => {
+      if (r.status === 'converted') {
+        if (!referrerStats[r.referrer_id]) {
+          const customer = customers.find((c) => c.id === r.referrer_id)
+          referrerStats[r.referrer_id] = {
+            id: r.referrer_id,
+            name: customer?.name || 'Cliente Desconhecido',
+            email: customer?.email || '',
+            conversions: 0,
+            totalValue: 0,
+          }
+        }
+        referrerStats[r.referrer_id].conversions += 1
+        referrerStats[r.referrer_id].totalValue += r.conversion_value || 0
+      }
+    })
+
+    const topReferrers = Object.values(referrerStats)
+      .sort((a, b) => b.totalValue - a.totalValue || b.conversions - a.conversions)
+      .slice(0, 5)
+
     return {
       totalCustomers,
       totalInvitesSent,
@@ -61,6 +88,7 @@ export default function Dashboard() {
       conversionRate,
       performanceData,
       funnelData,
+      topReferrers,
     }
   }, [referrals, customers])
 
@@ -238,6 +266,69 @@ export default function Dashboard() {
                 </BarChart>
               </ResponsiveContainer>
             </ChartContainer>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6">
+        <Card
+          className="border-0 shadow-elevation animate-slide-up"
+          style={{ animationDelay: '0.7s' }}
+        >
+          <CardHeader>
+            <CardTitle className="text-xl flex items-center gap-2">
+              <Trophy className="w-5 h-5 text-yellow-500" />
+              Top Indicadores
+            </CardTitle>
+            <CardDescription>
+              Os clientes que mais trouxeram conversões e valor de vendas.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {stats.topReferrers.length === 0 ? (
+              <div className="text-center py-8 text-slate-500">
+                Nenhuma indicação convertida ainda.
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {stats.topReferrers.map((referrer, index) => (
+                  <div key={referrer.id} className="flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                      <div className="relative">
+                        <Avatar className="h-10 w-10 border">
+                          <AvatarFallback className="bg-slate-50 text-slate-700 font-medium">
+                            {referrer.name.substring(0, 2).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        {index < 3 && (
+                          <div className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-yellow-100 flex items-center justify-center border-2 border-white text-xs font-bold text-yellow-700">
+                            {index + 1}
+                          </div>
+                        )}
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-slate-900 leading-none">
+                          {referrer.name}
+                        </p>
+                        <p className="text-xs text-slate-500 mt-1">{referrer.email}</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm font-bold text-slate-900">
+                        {new Intl.NumberFormat('pt-BR', {
+                          style: 'currency',
+                          currency: 'BRL',
+                        }).format(referrer.totalValue)}
+                      </p>
+                      <p className="text-xs text-slate-500 mt-1">
+                        {referrer.conversions}{' '}
+                        {referrer.conversions === 1 ? 'conversão' : 'conversões'}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
