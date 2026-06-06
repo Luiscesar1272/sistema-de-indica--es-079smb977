@@ -11,6 +11,7 @@ import {
   Bell,
   ClipboardList,
   BarChart,
+  Mail,
 } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Input } from '@/components/ui/input'
@@ -45,13 +46,14 @@ export default function AdminLayout() {
     { href: '/referrals', icon: UserPlus, label: 'Indicações' },
     { href: '/reports', icon: BarChart, label: 'Relatórios' },
     { href: '/activity-logs', icon: ClipboardList, label: 'Logs de Atividade' },
+    { href: '/notifications', icon: Mail, label: 'Notificações' },
     { href: '/settings', icon: Settings, label: 'Configurações' },
   ]
 
   return (
     <div className="flex h-screen bg-slate-50 overflow-hidden font-sans">
       {/* Slim Sidebar */}
-      <nav className="w-24 bg-sidebar flex-shrink-0 flex flex-col items-center py-8 gap-8 border-r border-sidebar-border z-10 shadow-lg">
+      <nav className="w-24 bg-sidebar flex-shrink-0 flex flex-col items-center py-8 gap-8 border-r border-sidebar-border z-10 shadow-lg print:hidden">
         <div className="w-16 h-16 flex items-center justify-center rounded-2xl bg-white shadow-xl overflow-hidden p-2">
           <img src={logoImg} alt="Logo" className="w-full h-full object-contain" />
         </div>
@@ -92,8 +94,8 @@ export default function AdminLayout() {
       </nav>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col h-full overflow-hidden relative">
-        <header className="h-20 px-8 flex justify-between items-center bg-white/50 backdrop-blur-md border-b sticky top-0 z-10 shrink-0">
+      <main className="flex-1 flex flex-col h-full overflow-hidden relative print:overflow-visible">
+        <header className="h-20 px-8 flex justify-between items-center bg-white/50 backdrop-blur-md border-b sticky top-0 z-10 shrink-0 print:hidden">
           <div className="relative w-96">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/60" />
             <Input
@@ -144,13 +146,15 @@ export default function AdminLayout() {
             </DropdownMenu>
           </div>
         </header>
-        <div className="p-8 overflow-y-auto flex-1 h-full">
+        <div className="p-8 overflow-y-auto flex-1 h-full print:overflow-visible print:h-auto print:p-0">
           <Outlet />
         </div>
       </main>
 
       {/* Activity Panel */}
-      <RightPanel />
+      <div className="print:hidden">
+        <RightPanel />
+      </div>
     </div>
   )
 }

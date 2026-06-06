@@ -27,6 +27,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Clock,
+  FileText,
 } from 'lucide-react'
 import { format, subDays, isAfter, startOfDay, parseISO } from 'date-fns'
 import { Badge } from '@/components/ui/badge'
@@ -200,6 +201,10 @@ export default function Reports() {
     }
   }
 
+  const handlePrintPDF = () => {
+    window.print()
+  }
+
   if (loading && referrals.length === 0)
     return (
       <div className="p-8 opacity-50 flex items-center justify-center">
@@ -208,8 +213,8 @@ export default function Reports() {
     )
 
   return (
-    <div className="space-y-8 pb-10 animate-fade-in-up">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <div className="space-y-8 pb-10 animate-fade-in-up print:space-y-4 print:pb-0">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 print:hidden">
         <div>
           <h1 className="text-3xl font-bold text-slate-800 tracking-tight">
             Relatório de Comissões
@@ -219,23 +224,37 @@ export default function Reports() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 bg-white p-1 rounded-xl shadow-sm border border-slate-100">
-          <Calendar className="w-4 h-4 text-slate-400 ml-2" />
-          <Select value={period} onValueChange={setPeriod}>
-            <SelectTrigger className="w-[180px] border-0 shadow-none focus:ring-0 font-medium">
-              <SelectValue placeholder="Selecione o período" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="7">Últimos 7 dias</SelectItem>
-              <SelectItem value="30">Últimos 30 dias</SelectItem>
-              <SelectItem value="90">Últimos 90 dias</SelectItem>
-              <SelectItem value="all">Todo o período</SelectItem>
-            </SelectContent>
-          </Select>
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 bg-white p-1 rounded-xl shadow-sm border border-slate-100">
+            <Calendar className="w-4 h-4 text-slate-400 ml-2" />
+            <Select value={period} onValueChange={setPeriod}>
+              <SelectTrigger className="w-[180px] border-0 shadow-none focus:ring-0 font-medium">
+                <SelectValue placeholder="Selecione o período" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="7">Últimos 7 dias</SelectItem>
+                <SelectItem value="30">Últimos 30 dias</SelectItem>
+                <SelectItem value="90">Últimos 90 dias</SelectItem>
+                <SelectItem value="all">Todo o período</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <Button onClick={handlePrintPDF} variant="outline" className="shadow-sm bg-white">
+            <FileText className="w-4 h-4 mr-2" />
+            Exportar PDF
+          </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      {/* Print Only Header */}
+      <div className="hidden print:block mb-8 border-b pb-4">
+        <h1 className="text-2xl font-bold text-slate-800">Relatório de Comissões - Exportação</h1>
+        <p className="text-sm text-slate-500">
+          Período: {period === 'all' ? 'Todo o período' : `Últimos ${period} dias`}
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 print:grid-cols-4 print:gap-4">
         <Card className="border-0 shadow-subtle">
           <CardContent className="p-6">
             <div className="flex justify-between items-start">
@@ -353,7 +372,7 @@ export default function Reports() {
                 <TableHead className="text-right">Valor da Venda</TableHead>
                 <TableHead className="text-right">Comissão</TableHead>
                 <TableHead className="text-center">Status do Pagamento</TableHead>
-                <TableHead className="w-[50px]"></TableHead>
+                <TableHead className="w-[50px] print:hidden"></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -402,7 +421,7 @@ export default function Reports() {
                       )}
                     </div>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="print:hidden">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="ghost" className="h-8 w-8 p-0">

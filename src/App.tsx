@@ -18,6 +18,9 @@ import Login from '@/pages/Login'
 import ClientPanel from '@/pages/ClientPanel'
 import ReferralLanding from '@/pages/ReferralLanding'
 import NotFound from '@/pages/NotFound'
+import NotificationLogs from '@/pages/NotificationLogs'
+import PartnerLogin from '@/pages/PartnerLogin'
+import PartnerDashboard from '@/pages/PartnerDashboard'
 
 const App = () => (
   <BrowserRouter future={{ v7_startTransition: false, v7_relativeSplatPath: false }}>
@@ -34,6 +37,7 @@ const App = () => (
             <Route path="/referrals" element={<Referrals />} />
             <Route path="/reports" element={<Reports />} />
             <Route path="/activity-logs" element={<ActivityLogs />} />
+            <Route path="/notifications" element={<NotificationLogs />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/profile" element={<Profile />} />
           </Route>
@@ -46,6 +50,8 @@ const App = () => (
 
           {/* Standalone */}
           <Route path="/login" element={<Login />} />
+          <Route path="/partner/login" element={<PartnerLogin />} />
+          <Route path="/partner/dashboard" element={<PartnerDashboard />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </TooltipProvider>
