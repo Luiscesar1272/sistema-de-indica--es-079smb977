@@ -9,15 +9,26 @@ import {
   Trophy,
   ExternalLink,
   Clock,
+  History,
+  MoreHorizontal,
 } from 'lucide-react'
+import { format } from 'date-fns'
+import { ptBR } from 'date-fns/locale'
 import pb from '@/lib/pocketbase/client'
 
 import { getCustomer } from '@/services/customers'
-import { getReferralsByCustomer } from '@/services/referrals'
+import { getReferralsByCustomer, updateReferralCommissionStatus } from '@/services/referrals'
 import { useRealtime } from '@/hooks/use-realtime'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from '@/components/ui/dropdown-menu'
+import { toast } from 'sonner'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -41,13 +52,31 @@ export default function CustomerDetails() {
   const loadData = async () => {
     if (!id) return
     try {
-      const [custData, refsData, activityLogs] = await Promise.all([
-        getCustomer(id),
-        getReferralsByCustomer(id),
-        pb
-          .collection('activity_logs')
-          .getFullList({ filter: `action="Referral Converted"`, sort: '-created' }),
-      ])
+      const custData = await getCustomer(id)
+      const refsData = await getReferralsByCustomer(id)
+
+      let activityLogs: RecordModel[] = []
+      if (refsData.length > 0) {
+        // Chunking the filter to avoid URL too long just in case
+        const chunks = []
+        for (let i = 0; i < refsData.length; i += 30) {
+          chunks.push(refsData.slice(i, i + 30))
+        }
+
+        for (const chunk of chunks) {
+          const filterStr = chunk.map((r) => `details.referral_id="${r.id}"`).join(' || ')
+          const logs = await pb.collection('activity_logs').getFullList({
+            filter: filterStr,
+            sort: '-created',
+            expand: 'operator_id',
+          })
+          activityLogs = [...activityLogs, ...logs]
+        }
+
+        // Sort all descending
+        activityLogs.sort((a, b) => new Date(b.created).getTime() - new Date(a.created).getTime())
+      }
+
       setCustomer(custData)
       setReferrals(refsData)
       setLogs(activityLogs)
@@ -76,7 +105,11 @@ export default function CustomerDetails() {
 
     const rewardMap = new Map<string, number>()
     logs.forEach((log) => {
-      if (log.details?.referral_id && typeof log.details?.reward === 'number') {
+      if (
+        log.action === 'Referral Converted' &&
+        log.details?.referral_id &&
+        typeof log.details?.reward === 'number'
+      ) {
         rewardMap.set(log.details.referral_id, log.details.reward)
       }
     })
@@ -101,6 +134,18 @@ export default function CustomerDetails() {
       rewardMap,
     }
   }, [referrals, logs])
+
+  const handleUpdateStatus = async (refId: string, status: string) => {
+    try {
+      await updateReferralCommissionStatus(refId, status)
+      toast.success(
+        status === 'paid' ? 'Comissão marcada como paga' : 'Comissão marcada como pendente',
+      )
+      loadData()
+    } catch (error) {
+      toast.error('Erro ao atualizar status da comissão')
+    }
+  }
 
   if (loading) {
     return (
@@ -272,6 +317,7 @@ export default function CustomerDetails() {
                   <TableHead className="text-right">Valor Venda</TableHead>
                   <TableHead className="text-right">Comissão</TableHead>
                   <TableHead className="text-center">Status Comissão</TableHead>
+                  <TableHead className="w-[50px]"></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -346,12 +392,104 @@ export default function CustomerDetails() {
                           '-'
                         )}
                       </TableCell>
+                      <TableCell>
+                        {r.status === 'converted' && (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" className="h-8 w-8 p-0">
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem
+                                onClick={() => handleUpdateStatus(r.id, 'paid')}
+                                disabled={r.commission_status === 'paid'}
+                              >
+                                <CheckCircle2 className="w-4 h-4 mr-2" /> Marcar como Pago
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => handleUpdateStatus(r.id, 'pending')}
+                                disabled={r.commission_status === 'pending' || !r.commission_status}
+                              >
+                                <AlertCircle className="w-4 h-4 mr-2" /> Marcar como Pendente
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        )}
+                      </TableCell>
                     </TableRow>
                   )
                 })}
               </TableBody>
             </Table>
           )}
+        </CardContent>
+      </Card>
+
+      <Card
+        className="border-0 shadow-elevation animate-slide-up"
+        style={{ animationDelay: '0.6s' }}
+      >
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <History className="w-5 h-5 text-slate-500" />
+            <CardTitle>Log de Pagamentos e Alterações</CardTitle>
+          </div>
+          <CardDescription>
+            Histórico de auditoria das mudanças de status de comissões.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-6 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-slate-200 before:to-transparent">
+            {logs.filter((l) => l.action === 'Comissão Paga' || l.action === 'Comissão Pendente')
+              .length === 0 ? (
+              <div className="text-center py-8 text-slate-500">
+                Nenhum log de pagamento registrado.
+              </div>
+            ) : (
+              logs
+                .filter((l) => l.action === 'Comissão Paga' || l.action === 'Comissão Pendente')
+                .map((log) => {
+                  const isPaid = log.action === 'Comissão Paga'
+                  const ref = referrals.find((r) => r.id === log.details?.referral_id)
+
+                  return (
+                    <div key={log.id} className="relative flex items-start gap-4 group">
+                      <div className="flex items-center justify-center w-10 h-10 rounded-full border-4 border-white bg-white shrink-0 shadow-sm z-10 transition-transform group-hover:scale-110">
+                        {isPaid ? (
+                          <div className="w-full h-full rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">
+                            <CheckCircle2 className="w-4 h-4" />
+                          </div>
+                        ) : (
+                          <div className="w-full h-full rounded-full bg-orange-100 flex items-center justify-center text-orange-600">
+                            <Clock className="w-4 h-4" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex-1 p-4 rounded-xl border border-slate-100 bg-white shadow-sm hover:shadow-md transition-shadow">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1">
+                          <div className="font-bold text-slate-800">{log.action}</div>
+                          <time className="font-mono text-xs font-medium text-slate-400">
+                            {format(new Date(log.created), 'dd/MM/yyyy HH:mm', { locale: ptBR })}
+                          </time>
+                        </div>
+                        <div className="text-sm text-slate-600 mt-2">
+                          <p>
+                            Indicação:{' '}
+                            <span className="font-medium">
+                              {ref?.referred_name || 'Desconhecido'}
+                            </span>
+                          </p>
+                          <p className="mt-1 text-xs text-slate-500">
+                            Operador: {log.expand?.operator_id?.name || 'Sistema'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )
+                })
+            )}
+          </div>
         </CardContent>
       </Card>
     </div>

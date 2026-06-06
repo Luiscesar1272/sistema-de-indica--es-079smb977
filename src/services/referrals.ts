@@ -18,8 +18,24 @@ export const updateReferralStatus = (id: string, status: string, conversion_valu
   return pb.collection('referrals').update(id, data)
 }
 
-export const updateReferralCommissionStatus = (id: string, commission_status: string) => {
-  return pb.collection('referrals').update(id, { commission_status })
+export const updateReferralCommissionStatus = async (id: string, commission_status: string) => {
+  const result = await pb.collection('referrals').update(id, { commission_status })
+
+  try {
+    await pb.collection('activity_logs').create({
+      action: commission_status === 'paid' ? 'Comissão Paga' : 'Comissão Pendente',
+      category: 'system',
+      details: {
+        referral_id: id,
+        new_status: commission_status,
+      },
+      operator_id: pb.authStore.record?.id,
+    })
+  } catch (e) {
+    console.error('Activity log error:', e)
+  }
+
+  return result
 }
 
 export const deleteReferral = (id: string) => pb.collection('referrals').delete(id)
