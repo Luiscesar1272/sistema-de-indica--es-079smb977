@@ -3,6 +3,8 @@ import { RecordModel } from 'pocketbase'
 
 export const getCustomers = () => pb.collection('customers').getFullList({ sort: '-created' })
 
+export const getCustomer = (id: string) => pb.collection('customers').getOne(id)
+
 export const getCustomerByCode = async (code: string) => {
   return await pb.collection('customers').getFirstListItem(`referral_code="${code}"`)
 }

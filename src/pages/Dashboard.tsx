@@ -4,6 +4,7 @@ import { getReferrals } from '@/services/referrals'
 import { getCustomers } from '@/services/customers'
 import { useRealtime } from '@/hooks/use-realtime'
 import { RecordModel } from 'pocketbase'
+import { Link } from 'react-router-dom'
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Cell } from 'recharts'
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
 import { ArrowUpRight, CheckCircle2, Mail, Users, Trophy } from 'lucide-react'
@@ -292,7 +293,11 @@ export default function Dashboard() {
             ) : (
               <div className="space-y-6">
                 {stats.topReferrers.map((referrer, index) => (
-                  <div key={referrer.id} className="flex items-center justify-between">
+                  <Link
+                    to={`/customers/${referrer.id}`}
+                    key={referrer.id}
+                    className="flex items-center justify-between hover:bg-slate-50 p-2 -mx-2 rounded-lg transition-colors cursor-pointer group"
+                  >
                     <div className="flex items-center gap-4">
                       <div className="relative">
                         <Avatar className="h-10 w-10 border">
@@ -314,7 +319,7 @@ export default function Dashboard() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-sm font-bold text-slate-900">
+                      <p className="text-sm font-bold text-slate-900 group-hover:text-primary transition-colors">
                         {new Intl.NumberFormat('pt-BR', {
                           style: 'currency',
                           currency: 'BRL',
@@ -325,7 +330,7 @@ export default function Dashboard() {
                         {referrer.conversions === 1 ? 'conversão' : 'conversões'}
                       </p>
                     </div>
-                  </div>
+                  </Link>
                 ))}
               </div>
             )}
