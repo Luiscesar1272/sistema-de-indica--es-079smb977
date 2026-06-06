@@ -1,13 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getReferralsByCustomer } from '@/services/referrals'
 import { RecordModel } from 'pocketbase'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Copy, Gift, Users, LogOut, FileText } from 'lucide-react'
+import { Copy, Gift, Users, LogOut, FileText, TrendingUp } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 import pb from '@/lib/pocketbase/client'
 import logoImg from '@/assets/editedimage1780681866880-d9677.png'
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from 'recharts'
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
+import { format, parseISO } from 'date-fns'
+import { ptBR } from 'date-fns/locale'
 
 export default function PartnerDashboard() {
   const [customer, setCustomer] = useState<RecordModel | null>(null)
@@ -44,6 +48,34 @@ export default function PartnerDashboard() {
     localStorage.removeItem('partnerAuth')
     navigate('/partner/login')
   }
+
+  const chartData = useMemo(() => {
+    const months: Record<string, number> = {}
+
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date()
+      d.setMonth(d.getMonth() - i)
+      months[format(d, 'MMM/yy', { locale: ptBR })] = 0
+    }
+
+    referrals.forEach((r) => {
+      if (r.status === 'converted') {
+        try {
+          const monthStr = format(parseISO(r.created), 'MMM/yy', { locale: ptBR })
+          if (months[monthStr] !== undefined) {
+            months[monthStr] += r.conversion_value || 0
+          }
+        } catch (e) {
+          // ignore parsing error
+        }
+      }
+    })
+
+    return Object.keys(months).map((k) => ({
+      name: k,
+      value: months[k],
+    }))
+  }, [referrals])
 
   if (!customer)
     return <div className="min-h-screen flex items-center justify-center">Carregando...</div>
@@ -108,6 +140,54 @@ export default function PartnerDashboard() {
                 <Button onClick={copyLink} className="shadow-md h-auto px-6">
                   <Copy className="w-4 h-4 mr-2" /> Copiar
                 </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="mt-8">
+          <Card className="border-0 shadow-elevation">
+            <CardContent className="p-8">
+              <div className="flex items-center gap-2 mb-6">
+                <TrendingUp className="w-5 h-5 text-primary" />
+                <h3 className="font-semibold text-lg text-slate-800">
+                  Desempenho de Vendas Convertidas
+                </h3>
+              </div>
+              <div className="h-72">
+                <ChartContainer
+                  config={{ value: { label: 'Valor (R$)', color: 'hsl(var(--primary))' } }}
+                >
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={chartData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                      <XAxis
+                        dataKey="name"
+                        tickLine={false}
+                        axisLine={false}
+                        tickMargin={8}
+                        fontSize={12}
+                      />
+                      <YAxis
+                        tickLine={false}
+                        axisLine={false}
+                        tickFormatter={(val) => `R$ ${val}`}
+                        fontSize={12}
+                        width={80}
+                      />
+                      <ChartTooltip
+                        content={<ChartTooltipContent />}
+                        cursor={{ fill: 'rgba(0,0,0,0.05)' }}
+                      />
+                      <Bar
+                        dataKey="value"
+                        fill="var(--color-value)"
+                        radius={[4, 4, 0, 0]}
+                        maxBarSize={50}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </ChartContainer>
               </div>
             </CardContent>
           </Card>
