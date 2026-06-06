@@ -10,7 +10,6 @@ export function exportToCSV(filename: string, rows: Record<string, any>[]) {
   const separator = ','
   const keys = Object.keys(rows[0])
   const csvContent =
-    '\uFEFF' + // UTF-8 BOM
     keys.join(separator) +
     '\n' +
     rows
@@ -20,7 +19,7 @@ export function exportToCSV(filename: string, rows: Record<string, any>[]) {
             let cell = row[k] === null || row[k] === undefined ? '' : row[k]
             cell =
               cell instanceof Date ? cell.toLocaleString() : cell.toString().replace(/"/g, '""')
-            if (typeof cell === 'string' && cell.search(/("|,|\n)/g) >= 0) cell = `"${cell}"`
+            if (cell.search(/("|,|\n)/g) >= 0) cell = `"${cell}"`
             return cell
           })
           .join(separator)

@@ -36,6 +36,16 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from '@/components/ui/dropdown-menu'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 import { updateReferralCommissionStatus } from '@/services/referrals'
 import { toast } from 'sonner'
@@ -131,6 +141,7 @@ export default function Reports() {
       saleValue: ref.conversion_value || 0,
       commission: rewardMap.get(ref.id) || 0,
       commissionStatus: ref.commission_status || 'pending',
+      record: ref,
     }))
 
     return {
@@ -143,6 +154,39 @@ export default function Reports() {
       tableData,
     }
   }, [referrals, logs, period])
+
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false)
+  const [paymentReferralId, setPaymentReferralId] = useState<string | null>(null)
+  const [receiptFile, setReceiptFile] = useState<File | null>(null)
+  const [receiptUrl, setReceiptUrl] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const openPaymentModal = (id: string) => {
+    setPaymentReferralId(id)
+    setReceiptFile(null)
+    setReceiptUrl('')
+    setPaymentModalOpen(true)
+  }
+
+  const confirmPayment = async () => {
+    if (!paymentReferralId) return
+    setIsSubmitting(true)
+    try {
+      await updateReferralCommissionStatus(
+        paymentReferralId,
+        'paid',
+        receiptFile || undefined,
+        receiptUrl,
+      )
+      toast.success('Comissão marcada como paga e comprovante salvo!')
+      setPaymentModalOpen(false)
+      loadData()
+    } catch (err) {
+      toast.error('Erro ao registrar pagamento')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
 
   const handleUpdateStatus = async (id: string, status: string) => {
     try {
@@ -325,16 +369,38 @@ export default function Reports() {
                     {formatCurrency(row.commission)}
                   </TableCell>
                   <TableCell className="text-center">
-                    <Badge
-                      variant="outline"
-                      className={
-                        row.commissionStatus === 'paid'
-                          ? 'bg-emerald-50 text-emerald-600 border-emerald-200'
-                          : 'bg-orange-50 text-orange-600 border-orange-200'
-                      }
-                    >
-                      {row.commissionStatus === 'paid' ? 'Pago' : 'Pendente'}
-                    </Badge>
+                    <div className="flex flex-col items-center gap-1">
+                      <Badge
+                        variant="outline"
+                        className={
+                          row.commissionStatus === 'paid'
+                            ? 'bg-emerald-50 text-emerald-600 border-emerald-200'
+                            : 'bg-orange-50 text-orange-600 border-orange-200'
+                        }
+                      >
+                        {row.commissionStatus === 'paid' ? 'Pago' : 'Pendente'}
+                      </Badge>
+                      {row.record.receipt_file && (
+                        <a
+                          href={pb.files.getUrl(row.record, row.record.receipt_file)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-[10px] font-medium text-blue-600 hover:underline"
+                        >
+                          Ver Anexo
+                        </a>
+                      )}
+                      {!row.record.receipt_file && row.record.receipt_url && (
+                        <a
+                          href={row.record.receipt_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-[10px] font-medium text-blue-600 hover:underline"
+                        >
+                          Ver Link
+                        </a>
+                      )}
+                    </div>
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>
@@ -345,10 +411,10 @@ export default function Reports() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem
-                          onClick={() => handleUpdateStatus(row.id, 'paid')}
+                          onClick={() => openPaymentModal(row.id)}
                           disabled={row.commissionStatus === 'paid'}
                         >
-                          <CheckCircle2 className="w-4 h-4 mr-2" /> Marcar como Pago
+                          <CheckCircle2 className="w-4 h-4 mr-2" /> Registrar Pagamento
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => handleUpdateStatus(row.id, 'pending')}
@@ -372,6 +438,50 @@ export default function Reports() {
           </Table>
         </CardContent>
       </Card>
+
+      <Dialog open={paymentModalOpen} onOpenChange={setPaymentModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Registrar Pagamento de Comissão</DialogTitle>
+            <DialogDescription>
+              Marque esta comissão como paga e anexe o comprovante (opcional).
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="receiptFile">Anexar Arquivo</Label>
+              <Input
+                id="receiptFile"
+                type="file"
+                accept=".pdf,image/*"
+                onChange={(e) => setReceiptFile(e.target.files?.[0] || null)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="receiptUrl">Ou Link do Comprovante</Label>
+              <Input
+                id="receiptUrl"
+                type="url"
+                placeholder="https://..."
+                value={receiptUrl}
+                onChange={(e) => setReceiptUrl(e.target.value)}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setPaymentModalOpen(false)}
+              disabled={isSubmitting}
+            >
+              Cancelar
+            </Button>
+            <Button onClick={confirmPayment} disabled={isSubmitting}>
+              {isSubmitting ? 'Salvando...' : 'Confirmar Pagamento'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

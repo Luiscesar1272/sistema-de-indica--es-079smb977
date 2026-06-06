@@ -18,8 +18,18 @@ export const updateReferralStatus = (id: string, status: string, conversion_valu
   return pb.collection('referrals').update(id, data)
 }
 
-export const updateReferralCommissionStatus = async (id: string, commission_status: string) => {
-  const result = await pb.collection('referrals').update(id, { commission_status })
+export const updateReferralCommissionStatus = async (
+  id: string,
+  commission_status: string,
+  receiptFile?: File,
+  receiptUrl?: string,
+) => {
+  const formData = new FormData()
+  formData.append('commission_status', commission_status)
+  if (receiptFile) formData.append('receipt_file', receiptFile)
+  if (receiptUrl) formData.append('receipt_url', receiptUrl)
+
+  const result = await pb.collection('referrals').update(id, formData)
 
   try {
     await pb.collection('activity_logs').create({

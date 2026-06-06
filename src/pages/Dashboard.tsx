@@ -4,6 +4,7 @@ import { getReferrals } from '@/services/referrals'
 import { getCustomers } from '@/services/customers'
 import { useRealtime } from '@/hooks/use-realtime'
 import { RecordModel } from 'pocketbase'
+import pb from '@/lib/pocketbase/client'
 import { Link } from 'react-router-dom'
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Cell } from 'recharts'
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
@@ -13,13 +14,19 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 export default function Dashboard() {
   const [referrals, setReferrals] = useState<RecordModel[]>([])
   const [customers, setCustomers] = useState<RecordModel[]>([])
+  const [logs, setLogs] = useState<RecordModel[]>([])
   const [loading, setLoading] = useState(true)
 
   const loadData = async () => {
     try {
-      const [refsData, custData] = await Promise.all([getReferrals(), getCustomers()])
+      const [refsData, custData, logsData] = await Promise.all([
+        getReferrals(),
+        getCustomers(),
+        pb.collection('activity_logs').getFullList({ filter: `action="Referral Converted"` }),
+      ])
       setReferrals(refsData)
       setCustomers(custData)
+      setLogs(logsData)
     } finally {
       setLoading(false)
     }
@@ -82,6 +89,43 @@ export default function Dashboard() {
       .sort((a, b) => b.totalValue - a.totalValue || b.conversions - a.conversions)
       .slice(0, 5)
 
+    const monthlyDataMap = new Map<
+      string,
+      { month: string; monthKey: string; vendas: number; comissoesPagas: number }
+    >()
+    const rewardMap = new Map<string, number>()
+    logs.forEach((log) => {
+      if (log.details?.referral_id && typeof log.details?.reward === 'number') {
+        rewardMap.set(log.details.referral_id, log.details.reward)
+      }
+    })
+
+    referrals.forEach((r) => {
+      if (r.status === 'converted') {
+        const d = new Date(r.updated)
+        const monthKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+        const monthLabel = d.toLocaleString('pt-BR', { month: 'short', year: 'numeric' })
+
+        const existing = monthlyDataMap.get(monthKey) || {
+          month: monthLabel,
+          monthKey,
+          vendas: 0,
+          comissoesPagas: 0,
+        }
+
+        existing.vendas += r.conversion_value || 0
+        if (r.commission_status === 'paid') {
+          existing.comissoesPagas += rewardMap.get(r.id) || 0
+        }
+
+        monthlyDataMap.set(monthKey, existing)
+      }
+    })
+
+    const monthlyPerformance = Array.from(monthlyDataMap.values())
+      .sort((a, b) => a.monthKey.localeCompare(b.monthKey))
+      .slice(-12)
+
     return {
       totalCustomers,
       totalInvitesSent,
@@ -90,8 +134,9 @@ export default function Dashboard() {
       performanceData,
       funnelData,
       topReferrers,
+      monthlyPerformance,
     }
-  }, [referrals, customers])
+  }, [referrals, customers, logs])
 
   if (loading)
     return (
@@ -272,6 +317,58 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 gap-6">
+        <Card
+          className="border-0 shadow-elevation animate-slide-up"
+          style={{ animationDelay: '0.65s' }}
+        >
+          <CardHeader>
+            <CardTitle className="text-xl">Vendas vs Comissões Pagas (Mensal)</CardTitle>
+            <CardDescription>
+              Relação de faturamento gerado e comissões distribuídas ao longo do tempo.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {stats.monthlyPerformance.length === 0 ? (
+              <div className="text-center py-8 text-slate-500">Nenhum dado mensal disponível.</div>
+            ) : (
+              <ChartContainer
+                config={{
+                  vendas: { label: 'Vendas (R$)', color: '#3b82f6' },
+                  comissoesPagas: { label: 'Comissões (R$)', color: '#10b981' },
+                }}
+                className="h-[300px] w-full"
+              >
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={stats.monthlyPerformance}
+                    margin={{ top: 20, right: 0, left: -20, bottom: 0 }}
+                  >
+                    <XAxis
+                      dataKey="month"
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fill: '#94a3b8', fontSize: 13, fontWeight: 500 }}
+                      dy={10}
+                    />
+                    <YAxis hide />
+                    <ChartTooltip
+                      cursor={{ fill: 'transparent' }}
+                      content={<ChartTooltipContent />}
+                    />
+                    <Bar dataKey="vendas" fill="#3b82f6" radius={[4, 4, 0, 0]} maxBarSize={40} />
+                    <Bar
+                      dataKey="comissoesPagas"
+                      fill="#10b981"
+                      radius={[4, 4, 0, 0]}
+                      maxBarSize={40}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </ChartContainer>
+            )}
+          </CardContent>
+        </Card>
+
         <Card
           className="border-0 shadow-elevation animate-slide-up"
           style={{ animationDelay: '0.7s' }}

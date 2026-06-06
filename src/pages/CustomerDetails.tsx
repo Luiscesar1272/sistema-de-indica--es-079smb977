@@ -39,6 +39,16 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 
 export default function CustomerDetails() {
   const { id } = useParams()
@@ -134,6 +144,39 @@ export default function CustomerDetails() {
       rewardMap,
     }
   }, [referrals, logs])
+
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false)
+  const [paymentReferralId, setPaymentReferralId] = useState<string | null>(null)
+  const [receiptFile, setReceiptFile] = useState<File | null>(null)
+  const [receiptUrl, setReceiptUrl] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const openPaymentModal = (id: string) => {
+    setPaymentReferralId(id)
+    setReceiptFile(null)
+    setReceiptUrl('')
+    setPaymentModalOpen(true)
+  }
+
+  const confirmPayment = async () => {
+    if (!paymentReferralId) return
+    setIsSubmitting(true)
+    try {
+      await updateReferralCommissionStatus(
+        paymentReferralId,
+        'paid',
+        receiptFile || undefined,
+        receiptUrl,
+      )
+      toast.success('Comissão marcada como paga e comprovante salvo!')
+      setPaymentModalOpen(false)
+      loadData()
+    } catch (err) {
+      toast.error('Erro ao registrar pagamento')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
 
   const handleUpdateStatus = async (refId: string, status: string) => {
     try {
@@ -377,20 +420,42 @@ export default function CustomerDetails() {
                           : '-'}
                       </TableCell>
                       <TableCell className="text-center">
-                        {r.status === 'converted' ? (
-                          <Badge
-                            variant="outline"
-                            className={
-                              r.commission_status === 'paid'
-                                ? 'bg-emerald-50 text-emerald-600 border-emerald-200'
-                                : 'bg-orange-50 text-orange-600 border-orange-200'
-                            }
-                          >
-                            {r.commission_status === 'paid' ? 'Pago' : 'Pendente'}
-                          </Badge>
-                        ) : (
-                          '-'
-                        )}
+                        <div className="flex flex-col items-center gap-1">
+                          {r.status === 'converted' ? (
+                            <Badge
+                              variant="outline"
+                              className={
+                                r.commission_status === 'paid'
+                                  ? 'bg-emerald-50 text-emerald-600 border-emerald-200'
+                                  : 'bg-orange-50 text-orange-600 border-orange-200'
+                              }
+                            >
+                              {r.commission_status === 'paid' ? 'Pago' : 'Pendente'}
+                            </Badge>
+                          ) : (
+                            '-'
+                          )}
+                          {r.receipt_file && (
+                            <a
+                              href={pb.files.getUrl(r, r.receipt_file)}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-[10px] font-medium text-blue-600 hover:underline"
+                            >
+                              Ver Anexo
+                            </a>
+                          )}
+                          {!r.receipt_file && r.receipt_url && (
+                            <a
+                              href={r.receipt_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-[10px] font-medium text-blue-600 hover:underline"
+                            >
+                              Ver Link
+                            </a>
+                          )}
+                        </div>
                       </TableCell>
                       <TableCell>
                         {r.status === 'converted' && (
@@ -402,10 +467,10 @@ export default function CustomerDetails() {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                               <DropdownMenuItem
-                                onClick={() => handleUpdateStatus(r.id, 'paid')}
+                                onClick={() => openPaymentModal(r.id)}
                                 disabled={r.commission_status === 'paid'}
                               >
-                                <CheckCircle2 className="w-4 h-4 mr-2" /> Marcar como Pago
+                                <CheckCircle2 className="w-4 h-4 mr-2" /> Registrar Pagamento
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 onClick={() => handleUpdateStatus(r.id, 'pending')}
@@ -492,6 +557,50 @@ export default function CustomerDetails() {
           </div>
         </CardContent>
       </Card>
+
+      <Dialog open={paymentModalOpen} onOpenChange={setPaymentModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Registrar Pagamento de Comissão</DialogTitle>
+            <DialogDescription>
+              Marque esta comissão como paga e anexe o comprovante (opcional).
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="receiptFile">Anexar Arquivo</Label>
+              <Input
+                id="receiptFile"
+                type="file"
+                accept=".pdf,image/*"
+                onChange={(e) => setReceiptFile(e.target.files?.[0] || null)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="receiptUrl">Ou Link do Comprovante</Label>
+              <Input
+                id="receiptUrl"
+                type="url"
+                placeholder="https://..."
+                value={receiptUrl}
+                onChange={(e) => setReceiptUrl(e.target.value)}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setPaymentModalOpen(false)}
+              disabled={isSubmitting}
+            >
+              Cancelar
+            </Button>
+            <Button onClick={confirmPayment} disabled={isSubmitting}>
+              {isSubmitting ? 'Salvando...' : 'Confirmar Pagamento'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
