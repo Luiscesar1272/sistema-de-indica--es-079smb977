@@ -10,6 +10,7 @@ import {
   Search,
   Bell,
   ClipboardList,
+  BarChart,
 } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Input } from '@/components/ui/input'
@@ -42,6 +43,7 @@ export default function AdminLayout() {
     { href: '/', icon: LayoutDashboard, label: 'Dashboard' },
     { href: '/customers', icon: Users, label: 'Clientes' },
     { href: '/referrals', icon: UserPlus, label: 'Indicações' },
+    { href: '/reports', icon: BarChart, label: 'Relatórios' },
     { href: '/activity-logs', icon: ClipboardList, label: 'Logs de Atividade' },
     { href: '/settings', icon: Settings, label: 'Configurações' },
   ]
