@@ -15,7 +15,7 @@ routerAdd(
     }
 
     const referralCode = customer.getString('referral_code')
-    const inviteLink = `https://sistema-de-indicacoes-7549a.goskip.app/ref/${referralCode}`
+    const inviteLink = `https://www.indigueeganherodapex.com.br/ref/${referralCode}`
     const customerName = customer.getString('name')
 
     let subject = 'Participe do nosso programa de indicações!'
@@ -53,7 +53,7 @@ routerAdd(
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'Indicacoes <contato@indiqueeganhe.rodapex.com.br>',
+        from: 'Indicacoes <contato@indigueeganherodapex.com.br>',
         to: customer.getString('email'),
         subject: subject,
         html: htmlBody,

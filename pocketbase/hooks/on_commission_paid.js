@@ -24,7 +24,7 @@ onRecordAfterUpdateSuccess((e) => {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            from: 'Sistema de Indicações <onboarding@resend.dev>',
+            from: 'Sistema de Indicações <contato@indigueeganherodapex.com.br>',
             to: email,
             subject: 'Seu pagamento de comissão foi realizado!',
             html: `<p>Olá ${name},</p><p>O pagamento referente à indicação de <strong>${e.record.getString('referred_name')}</strong> foi realizado com sucesso.</p><p>Você pode acessar seu painel para verificar o comprovante ou acompanhar o histórico de indicações.</p>`,
