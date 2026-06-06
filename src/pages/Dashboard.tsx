@@ -8,7 +8,8 @@ import pb from '@/lib/pocketbase/client'
 import { Link } from 'react-router-dom'
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Cell } from 'recharts'
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
-import { ArrowUpRight, CheckCircle2, Mail, Users, Trophy } from 'lucide-react'
+import { ArrowUpRight, CheckCircle2, Mail, Users, Trophy, DollarSign, Tag } from 'lucide-react'
+import { PieChart, Pie, Legend } from 'recharts'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 
 export default function Dashboard() {
@@ -126,6 +127,34 @@ export default function Dashboard() {
       .sort((a, b) => a.monthKey.localeCompare(b.monthKey))
       .slice(-12)
 
+    let totalPendingCommissions = 0
+    const categoryStats: Record<string, { value: number; count: number }> = {}
+
+    referrals.forEach((r) => {
+      if (r.status === 'converted') {
+        const comm = rewardMap.get(r.id) || 0
+        if (r.commission_status !== 'paid') {
+          totalPendingCommissions += comm
+        }
+
+        const customer = customers.find((c) => c.id === r.referrer_id)
+        const cat = customer?.category || 'Sem Categoria'
+        if (!categoryStats[cat]) categoryStats[cat] = { value: 0, count: 0 }
+        categoryStats[cat].value += r.conversion_value || 0
+        categoryStats[cat].count += 1
+      }
+    })
+
+    const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#64748b']
+    const categoryData = Object.entries(categoryStats)
+      .map(([name, data], i) => ({
+        name,
+        value: data.value,
+        count: data.count,
+        fill: COLORS[i % COLORS.length],
+      }))
+      .sort((a, b) => b.value - a.value)
+
     return {
       totalCustomers,
       totalInvitesSent,
@@ -135,6 +164,8 @@ export default function Dashboard() {
       funnelData,
       topReferrers,
       monthlyPerformance,
+      totalPendingCommissions,
+      categoryData,
     }
   }, [referrals, customers, logs])
 
@@ -150,7 +181,7 @@ export default function Dashboard() {
         <p className="text-slate-500">Visão geral do desempenho do seu programa de indicações.</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
         <Card
           className="border-0 shadow-subtle animate-slide-up"
           style={{ animationDelay: '0.1s' }}
@@ -216,6 +247,28 @@ export default function Dashboard() {
               </div>
               <div className="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-500">
                 <CheckCircle2 className="w-6 h-6" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card
+          className="border-0 shadow-subtle animate-slide-up"
+          style={{ animationDelay: '0.45s' }}
+        >
+          <CardContent className="p-6">
+            <div className="flex justify-between items-start">
+              <div>
+                <p className="text-sm font-medium text-slate-500 mb-1">Provisão (A Pagar)</p>
+                <h3 className="text-3xl font-bold text-slate-800">
+                  {new Intl.NumberFormat('pt-BR', {
+                    style: 'currency',
+                    currency: 'BRL',
+                  }).format(stats.totalPendingCommissions)}
+                </h3>
+              </div>
+              <div className="w-12 h-12 rounded-2xl bg-rose-50 flex items-center justify-center text-rose-500">
+                <DollarSign className="w-6 h-6" />
               </div>
             </div>
           </CardContent>
@@ -316,7 +369,55 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card
+          className="border-0 shadow-elevation animate-slide-up"
+          style={{ animationDelay: '0.62s' }}
+        >
+          <CardHeader>
+            <CardTitle className="text-xl flex items-center gap-2">
+              <Tag className="w-5 h-5 text-purple-500" />
+              Vendas por Categoria
+            </CardTitle>
+            <CardDescription>
+              Distribuição do valor de vendas convertidas por categoria de parceiro.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {stats.categoryData.length === 0 ? (
+              <div className="text-center py-8 text-slate-500">Nenhum dado disponível.</div>
+            ) : (
+              <ChartContainer
+                config={Object.fromEntries(
+                  stats.categoryData.map((c) => [c.name, { label: c.name, color: c.fill }]),
+                )}
+                className="h-[300px] w-full"
+              >
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
+                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <Pie
+                      data={stats.categoryData}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={60}
+                      outerRadius={100}
+                      paddingAngle={2}
+                    >
+                      {stats.categoryData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.fill} />
+                      ))}
+                    </Pie>
+                    <Legend verticalAlign="bottom" height={36} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </ChartContainer>
+            )}
+          </CardContent>
+        </Card>
+
         <Card
           className="border-0 shadow-elevation animate-slide-up"
           style={{ animationDelay: '0.65s' }}
@@ -368,7 +469,9 @@ export default function Dashboard() {
             )}
           </CardContent>
         </Card>
+      </div>
 
+      <div className="grid grid-cols-1 gap-6">
         <Card
           className="border-0 shadow-elevation animate-slide-up"
           style={{ animationDelay: '0.7s' }}

@@ -57,12 +57,14 @@ export default function Customers() {
   const [searchTerm, setSearchTerm] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
+  const [categoryFilter, setCategoryFilter] = useState('all')
 
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
     last_purchase_date: '',
+    category: '',
   })
   const { toast } = useToast()
 
@@ -76,6 +78,7 @@ export default function Customers() {
     email: '',
     phone: '',
     referral_code: '',
+    category: '',
   })
   const [editErrors, setEditErrors] = useState<Record<string, string>>({})
 
@@ -102,9 +105,17 @@ export default function Customers() {
         (c.email || '').toLowerCase().includes(debouncedSearch.toLowerCase())
       const cStatus = c.invite_status || (c.email_sent ? 'manual' : 'pending')
       const matchesStatus = statusFilter === 'all' || cStatus === statusFilter
-      return matchesSearch && matchesStatus
+      const matchesCategory =
+        categoryFilter === 'all' || (c.category || 'Sem Categoria') === categoryFilter
+      return matchesSearch && matchesStatus && matchesCategory
     })
-  }, [customers, debouncedSearch, statusFilter])
+  }, [customers, debouncedSearch, statusFilter, categoryFilter])
+
+  const uniqueCategories = useMemo(() => {
+    const cats = new Set<string>()
+    customers.forEach((c) => cats.add(c.category || 'Sem Categoria'))
+    return Array.from(cats).sort()
+  }, [customers])
 
   const viewDetails = async (customer: RecordModel) => {
     setSelectedCustomer(customer)
@@ -125,6 +136,7 @@ export default function Customers() {
       email: customer.email || '',
       phone: customer.phone || '',
       referral_code: customer.referral_code || '',
+      category: customer.category || '',
     })
     setEditErrors({})
     setEditOpen(true)
@@ -156,7 +168,7 @@ export default function Customers() {
       })
       toast({ title: 'Cliente adicionado com sucesso!' })
       setOpen(false)
-      setFormData({ name: '', email: '', phone: '', last_purchase_date: '' })
+      setFormData({ name: '', email: '', phone: '', last_purchase_date: '', category: '' })
     } catch (error) {
       toast({ title: 'Erro ao adicionar cliente', variant: 'destructive' })
     }
@@ -199,6 +211,7 @@ export default function Customers() {
       'Ultima Compra': c.last_purchase_date
         ? format(new Date(c.last_purchase_date), 'dd/MM/yyyy')
         : '',
+      Categoria: c.category || '',
       'Codigo Indicacao': c.referral_code,
       Recompensas: c.total_rewards || 0,
       'Status Convite':
@@ -230,6 +243,19 @@ export default function Customers() {
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
+          <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+            <SelectTrigger className="w-[180px] h-10 bg-white border-primary/20 focus:ring-primary">
+              <SelectValue placeholder="Categoria" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todas as Categorias</SelectItem>
+              {uniqueCategories.map((cat) => (
+                <SelectItem key={cat} value={cat}>
+                  {cat}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="w-[200px] h-10 bg-white border-primary/20 focus:ring-primary">
               <SelectValue placeholder="Status do Convite" />
@@ -288,6 +314,15 @@ export default function Customers() {
                   />
                 </div>
                 <div className="space-y-2">
+                  <Label htmlFor="category">Categoria (Opcional)</Label>
+                  <Input
+                    id="category"
+                    placeholder="Ex: Afiliado, Cliente, Influenciador"
+                    value={formData.category}
+                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
                   <Label htmlFor="last_purchase">Última Compra</Label>
                   <Input
                     id="last_purchase"
@@ -313,6 +348,7 @@ export default function Customers() {
             <TableHeader className="bg-primary/5">
               <TableRow>
                 <TableHead className="text-primary font-semibold">Nome</TableHead>
+                <TableHead className="text-primary font-semibold">Categoria</TableHead>
                 <TableHead className="text-primary font-semibold">Última Compra</TableHead>
                 <TableHead className="text-primary font-semibold">Código Indicação</TableHead>
                 <TableHead className="text-primary font-semibold">Status do Convite</TableHead>
@@ -329,6 +365,15 @@ export default function Customers() {
                     <TableCell className="font-medium">
                       <div>{c.name}</div>
                       <div className="text-xs text-slate-400 font-normal">{c.email}</div>
+                    </TableCell>
+                    <TableCell>
+                      {c.category ? (
+                        <span className="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-xs font-medium border border-slate-200">
+                          {c.category}
+                        </span>
+                      ) : (
+                        '-'
+                      )}
                     </TableCell>
                     <TableCell>
                       {c.last_purchase_date
@@ -554,6 +599,15 @@ export default function Customers() {
                 onChange={(e) => setEditFormData({ ...editFormData, phone: e.target.value })}
               />
               {editErrors.phone && <p className="text-sm text-red-500">{editErrors.phone}</p>}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="edit_category">Categoria (Opcional)</Label>
+              <Input
+                id="edit_category"
+                placeholder="Ex: Afiliado, Cliente, Influenciador"
+                value={editFormData.category}
+                onChange={(e) => setEditFormData({ ...editFormData, category: e.target.value })}
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="edit_referral_code">Código de Indicação</Label>

@@ -226,8 +226,15 @@ export default function CustomerDetails() {
                 </AvatarFallback>
               </Avatar>
               <div>
-                <h2 className="text-2xl font-bold text-slate-900">{customer.name}</h2>
-                <p className="text-slate-500">
+                <div className="flex items-center gap-3">
+                  <h2 className="text-2xl font-bold text-slate-900">{customer.name}</h2>
+                  {customer.category && (
+                    <Badge variant="outline" className="text-xs bg-slate-50">
+                      {customer.category}
+                    </Badge>
+                  )}
+                </div>
+                <p className="text-slate-500 mt-1">
                   {customer.email} {customer.phone && `• ${customer.phone}`}
                 </p>
               </div>
