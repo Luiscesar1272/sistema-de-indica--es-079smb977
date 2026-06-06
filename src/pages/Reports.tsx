@@ -19,8 +19,27 @@ import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Cell } from 'recharts
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
 import pb from '@/lib/pocketbase/client'
 import { RecordModel } from 'pocketbase'
-import { DollarSign, TrendingUp, Users, Calendar } from 'lucide-react'
+import {
+  DollarSign,
+  TrendingUp,
+  Calendar,
+  MoreHorizontal,
+  CheckCircle2,
+  AlertCircle,
+  Clock,
+} from 'lucide-react'
 import { format, subDays, isAfter, startOfDay, parseISO } from 'date-fns'
+import { Badge } from '@/components/ui/badge'
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from '@/components/ui/dropdown-menu'
+import { Button } from '@/components/ui/button'
+import { updateReferralCommissionStatus } from '@/services/referrals'
+import { toast } from 'sonner'
+import { useRealtime } from '@/hooks/use-realtime'
 
 const formatCurrency = (val: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val)
@@ -31,28 +50,33 @@ export default function Reports() {
   const [logs, setLogs] = useState<RecordModel[]>([])
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    const loadData = async () => {
-      setLoading(true)
-      try {
-        const [refs, activityLogs] = await Promise.all([
-          pb
-            .collection('referrals')
-            .getFullList({ filter: `status="converted"`, expand: 'referrer_id', sort: '-updated' }),
-          pb
-            .collection('activity_logs')
-            .getFullList({ filter: `action="Referral Converted"`, sort: '-created' }),
-        ])
-        setReferrals(refs)
-        setLogs(activityLogs)
-      } catch (err) {
-        console.error(err)
-      } finally {
-        setLoading(false)
-      }
+  const loadData = async () => {
+    try {
+      const [refs, activityLogs] = await Promise.all([
+        pb
+          .collection('referrals')
+          .getFullList({ filter: `status="converted"`, expand: 'referrer_id', sort: '-updated' }),
+        pb
+          .collection('activity_logs')
+          .getFullList({ filter: `action="Referral Converted"`, sort: '-created' }),
+      ])
+      setReferrals(refs)
+      setLogs(activityLogs)
+    } catch (err) {
+      console.error(err)
+    } finally {
+      setLoading(false)
     }
+  }
+
+  useEffect(() => {
+    setLoading(true)
     loadData()
   }, [])
+
+  useRealtime('referrals', () => {
+    loadData()
+  })
 
   const filteredData = useMemo(() => {
     let startDate: Date | null = null
@@ -75,6 +99,11 @@ export default function Reports() {
       (acc, ref) => acc + (rewardMap.get(ref.id) || 0),
       0,
     )
+    const paidCommissions = filteredRefs.reduce(
+      (acc, ref) => acc + (ref.commission_status === 'paid' ? rewardMap.get(ref.id) || 0 : 0),
+      0,
+    )
+    const pendingCommissions = totalCommissions - paidCommissions
 
     const chartDataMap = new Map<string, { date: string; vendas: number; comissoes: number }>()
     filteredRefs.forEach((ref) => {
@@ -101,12 +130,33 @@ export default function Reports() {
       referred: ref.referred_name,
       saleValue: ref.conversion_value || 0,
       commission: rewardMap.get(ref.id) || 0,
+      commissionStatus: ref.commission_status || 'pending',
     }))
 
-    return { totalSales, totalCommissions, conversions: filteredRefs.length, chartData, tableData }
+    return {
+      totalSales,
+      totalCommissions,
+      paidCommissions,
+      pendingCommissions,
+      conversions: filteredRefs.length,
+      chartData,
+      tableData,
+    }
   }, [referrals, logs, period])
 
-  if (loading)
+  const handleUpdateStatus = async (id: string, status: string) => {
+    try {
+      await updateReferralCommissionStatus(id, status)
+      toast.success(
+        status === 'paid' ? 'Comissão marcada como paga' : 'Comissão marcada como pendente',
+      )
+      loadData()
+    } catch (error) {
+      toast.error('Erro ao atualizar status da comissão')
+    }
+  }
+
+  if (loading && referrals.length === 0)
     return (
       <div className="p-8 opacity-50 flex items-center justify-center">
         Carregando relatórios...
@@ -120,7 +170,9 @@ export default function Reports() {
           <h1 className="text-3xl font-bold text-slate-800 tracking-tight">
             Relatório de Comissões
           </h1>
-          <p className="text-slate-500">Acompanhe o total de vendas e comissões geradas.</p>
+          <p className="text-slate-500">
+            Acompanhe o total de vendas, comissões geradas e status de pagamento.
+          </p>
         </div>
 
         <div className="flex items-center gap-2 bg-white p-1 rounded-xl shadow-sm border border-slate-100">
@@ -139,18 +191,18 @@ export default function Reports() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card className="border-0 shadow-subtle">
           <CardContent className="p-6">
             <div className="flex justify-between items-start">
               <div>
                 <p className="text-sm font-medium text-slate-500 mb-1">Total em Vendas</p>
-                <h3 className="text-3xl font-bold text-slate-800">
+                <h3 className="text-2xl font-bold text-slate-800">
                   {formatCurrency(filteredData.totalSales)}
                 </h3>
               </div>
-              <div className="w-12 h-12 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-500">
-                <TrendingUp className="w-6 h-6" />
+              <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-500">
+                <TrendingUp className="w-5 h-5" />
               </div>
             </div>
           </CardContent>
@@ -161,12 +213,12 @@ export default function Reports() {
             <div className="flex justify-between items-start">
               <div>
                 <p className="text-sm font-medium text-slate-500 mb-1">Comissões Geradas</p>
-                <h3 className="text-3xl font-bold text-slate-800">
+                <h3 className="text-2xl font-bold text-slate-800">
                   {formatCurrency(filteredData.totalCommissions)}
                 </h3>
               </div>
-              <div className="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-500">
-                <DollarSign className="w-6 h-6" />
+              <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-purple-500">
+                <DollarSign className="w-5 h-5" />
               </div>
             </div>
           </CardContent>
@@ -176,11 +228,29 @@ export default function Reports() {
           <CardContent className="p-6">
             <div className="flex justify-between items-start">
               <div>
-                <p className="text-sm font-medium text-slate-500 mb-1">Conversões</p>
-                <h3 className="text-3xl font-bold text-slate-800">{filteredData.conversions}</h3>
+                <p className="text-sm font-medium text-slate-500 mb-1">Comissões Pagas</p>
+                <h3 className="text-2xl font-bold text-slate-800">
+                  {formatCurrency(filteredData.paidCommissions)}
+                </h3>
               </div>
-              <div className="w-12 h-12 rounded-2xl bg-purple-50 flex items-center justify-center text-purple-500">
-                <Users className="w-6 h-6" />
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-500">
+                <CheckCircle2 className="w-5 h-5" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border-0 shadow-subtle">
+          <CardContent className="p-6">
+            <div className="flex justify-between items-start">
+              <div>
+                <p className="text-sm font-medium text-slate-500 mb-1">Comissões Pendentes</p>
+                <h3 className="text-2xl font-bold text-slate-800">
+                  {formatCurrency(filteredData.pendingCommissions)}
+                </h3>
+              </div>
+              <div className="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center text-orange-500">
+                <Clock className="w-5 h-5" />
               </div>
             </div>
           </CardContent>
@@ -225,7 +295,9 @@ export default function Reports() {
       <Card className="border-0 shadow-subtle">
         <CardHeader>
           <CardTitle className="text-xl">Histórico Detalhado</CardTitle>
-          <CardDescription>Lista de todas as indicações convertidas no período.</CardDescription>
+          <CardDescription>
+            Lista de todas as indicações convertidas e o status do pagamento da comissão.
+          </CardDescription>
         </CardHeader>
         <CardContent className="p-0">
           <Table>
@@ -236,6 +308,8 @@ export default function Reports() {
                 <TableHead>Indicado</TableHead>
                 <TableHead className="text-right">Valor da Venda</TableHead>
                 <TableHead className="text-right">Comissão</TableHead>
+                <TableHead className="text-center">Status do Pagamento</TableHead>
+                <TableHead className="w-[50px]"></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -247,14 +321,49 @@ export default function Reports() {
                   <TableCell className="text-right font-medium text-slate-700">
                     {formatCurrency(row.saleValue)}
                   </TableCell>
-                  <TableCell className="text-right font-bold text-emerald-600">
+                  <TableCell className="text-right font-bold text-slate-800">
                     {formatCurrency(row.commission)}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    <Badge
+                      variant="outline"
+                      className={
+                        row.commissionStatus === 'paid'
+                          ? 'bg-emerald-50 text-emerald-600 border-emerald-200'
+                          : 'bg-orange-50 text-orange-600 border-orange-200'
+                      }
+                    >
+                      {row.commissionStatus === 'paid' ? 'Pago' : 'Pendente'}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="h-8 w-8 p-0">
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                          onClick={() => handleUpdateStatus(row.id, 'paid')}
+                          disabled={row.commissionStatus === 'paid'}
+                        >
+                          <CheckCircle2 className="w-4 h-4 mr-2" /> Marcar como Pago
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={() => handleUpdateStatus(row.id, 'pending')}
+                          disabled={row.commissionStatus === 'pending' || !row.commissionStatus}
+                        >
+                          <AlertCircle className="w-4 h-4 mr-2" /> Marcar como Pendente
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </TableCell>
                 </TableRow>
               ))}
               {filteredData.tableData.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center py-8 text-slate-500">
+                  <TableCell colSpan={7} className="text-center py-8 text-slate-500">
                     Nenhuma conversão encontrada.
                   </TableCell>
                 </TableRow>

@@ -18,4 +18,8 @@ export const updateReferralStatus = (id: string, status: string, conversion_valu
   return pb.collection('referrals').update(id, data)
 }
 
+export const updateReferralCommissionStatus = (id: string, commission_status: string) => {
+  return pb.collection('referrals').update(id, { commission_status })
+}
+
 export const deleteReferral = (id: string) => pb.collection('referrals').delete(id)
