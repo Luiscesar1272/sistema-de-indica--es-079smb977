@@ -12,8 +12,11 @@ onRecordAfterUpdateSuccess((e) => {
     const name = customer.getString('name')
     const phone = customer.getString('phone')
 
+    const prefEmail = customer.getBool('pref_email') !== false
+    const prefWhatsapp = customer.getBool('pref_whatsapp') !== false
+
     // EMAIL NOTIFICATION
-    if (email) {
+    if (email && prefEmail) {
       const resendKey = $secrets.get('RESEND_API_KEY')
       if (resendKey) {
         const res = $http.send({
@@ -24,7 +27,7 @@ onRecordAfterUpdateSuccess((e) => {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            from: 'Sistema de Indicações <contato@indigueeganherodapex.com.br>',
+            from: 'Sistema de Indicações <contato@indiqueeganherodapex.com.br>',
             to: email,
             subject: 'Seu pagamento de comissão foi realizado!',
             html: `<p>Olá ${name},</p><p>O pagamento referente à indicação de <strong>${e.record.getString('referred_name')}</strong> foi realizado com sucesso.</p><p>Você pode acessar seu painel para verificar o comprovante ou acompanhar o histórico de indicações.</p>`,
@@ -41,7 +44,7 @@ onRecordAfterUpdateSuccess((e) => {
     }
 
     // WHATSAPP NOTIFICATION
-    if (phone) {
+    if (phone && prefWhatsapp) {
       const waApiUrl = $secrets.get('WHATSAPP_API_URL')
       const waApiKey = $secrets.get('WHATSAPP_API_KEY')
 

@@ -2,9 +2,20 @@ import { useEffect, useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getReferralsByCustomer } from '@/services/referrals'
 import { RecordModel } from 'pocketbase'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Copy, Gift, Users, LogOut, FileText, TrendingUp } from 'lucide-react'
+import {
+  Copy,
+  Gift,
+  Users,
+  LogOut,
+  FileText,
+  TrendingUp,
+  Star,
+  Settings,
+  Upload,
+  CheckCircle2,
+} from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 import pb from '@/lib/pocketbase/client'
 import logoImg from '@/assets/editedimage1780681866880-d9677.png'
@@ -12,12 +23,41 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from 
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Switch } from '@/components/ui/switch'
+import { Label } from '@/components/ui/label'
+import { Input } from '@/components/ui/input'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Textarea } from '@/components/ui/textarea'
 
 export default function PartnerDashboard() {
   const [customer, setCustomer] = useState<RecordModel | null>(null)
   const [referrals, setReferrals] = useState<RecordModel[]>([])
   const { toast } = useToast()
   const navigate = useNavigate()
+
+  const [prefEmail, setPrefEmail] = useState(true)
+  const [prefWhatsapp, setPrefWhatsapp] = useState(true)
+  const [documentFile, setDocumentFile] = useState<File | null>(null)
+  const [uploadingDoc, setUploadingDoc] = useState(false)
+
+  const [evalModalOpen, setEvalModalOpen] = useState(false)
+  const [evalReferralId, setEvalReferralId] = useState<string | null>(null)
+  const [evalRating, setEvalRating] = useState(0)
+  const [evalComment, setEvalComment] = useState('')
+  const [submittingEval, setSubmittingEval] = useState(false)
+
+  const [invoiceModalOpen, setInvoiceModalOpen] = useState(false)
+  const [invoiceReferralId, setInvoiceReferralId] = useState<string | null>(null)
+  const [invoiceFile, setInvoiceFile] = useState<File | null>(null)
+  const [submittingInvoice, setSubmittingInvoice] = useState(false)
 
   useEffect(() => {
     const authData = localStorage.getItem('partnerAuth')
@@ -30,7 +70,11 @@ export default function PartnerDashboard() {
       setCustomer(parsed)
       pb.collection('customers')
         .getOne(parsed.id)
-        .then((c) => setCustomer(c))
+        .then((c) => {
+          setCustomer(c)
+          setPrefEmail(c.pref_email !== false)
+          setPrefWhatsapp(c.pref_whatsapp !== false)
+        })
       getReferralsByCustomer(parsed.id).then(setReferrals)
     } catch (e) {
       navigate('/partner/login')
@@ -39,7 +83,7 @@ export default function PartnerDashboard() {
 
   const copyLink = () => {
     if (!customer) return
-    const url = `${window.location.origin}/ref/${customer.referral_code}`
+    const url = `https://www.indiqueeganherodapex.com.br/ref/${customer.referral_code}`
     navigator.clipboard.writeText(url)
     toast({ title: 'Link copiado!', description: 'Envie para seus amigos.' })
   }
@@ -77,6 +121,114 @@ export default function PartnerDashboard() {
     }))
   }, [referrals])
 
+  const handleToggleEmail = async (val: boolean) => {
+    setPrefEmail(val)
+    if (customer) {
+      try {
+        await pb.send(`/backend/v1/partner/customers/${customer.id}/preferences`, {
+          method: 'POST',
+          body: JSON.stringify({
+            code: customer.referral_code,
+            pref_email: val,
+            pref_whatsapp: prefWhatsapp,
+          }),
+          headers: { 'Content-Type': 'application/json' },
+        })
+        toast({ title: 'Preferências de e-mail salvas!' })
+      } catch (e) {
+        toast({ title: 'Erro ao salvar preferências.', variant: 'destructive' })
+      }
+    }
+  }
+
+  const handleToggleWhatsapp = async (val: boolean) => {
+    setPrefWhatsapp(val)
+    if (customer) {
+      try {
+        await pb.send(`/backend/v1/partner/customers/${customer.id}/preferences`, {
+          method: 'POST',
+          body: JSON.stringify({
+            code: customer.referral_code,
+            pref_email: prefEmail,
+            pref_whatsapp: val,
+          }),
+          headers: { 'Content-Type': 'application/json' },
+        })
+        toast({ title: 'Preferências de WhatsApp salvas!' })
+      } catch (e) {
+        toast({ title: 'Erro ao salvar preferências.', variant: 'destructive' })
+      }
+    }
+  }
+
+  const handleUploadDoc = async () => {
+    if (!documentFile || !customer) return
+    setUploadingDoc(true)
+    try {
+      const fd = new FormData()
+      fd.append('document_file', documentFile)
+      await pb.send(`/backend/v1/partner/customers/${customer.id}/document`, {
+        method: 'POST',
+        body: fd,
+        headers: { 'X-Partner-Code': customer.referral_code },
+      })
+      toast({ title: 'Documento enviado com sucesso!' })
+      const c = await pb.collection('customers').getOne(customer.id)
+      setCustomer(c)
+      setDocumentFile(null)
+    } catch (e) {
+      toast({ title: 'Erro ao enviar documento.', variant: 'destructive' })
+    } finally {
+      setUploadingDoc(false)
+    }
+  }
+
+  const submitEval = async () => {
+    if (!evalReferralId || !customer || evalRating === 0) return
+    setSubmittingEval(true)
+    try {
+      await pb.send(`/backend/v1/partner/referrals/${evalReferralId}/evaluate`, {
+        method: 'POST',
+        body: JSON.stringify({
+          code: customer.referral_code,
+          rating: evalRating,
+          comment: evalComment,
+        }),
+        headers: { 'Content-Type': 'application/json' },
+      })
+      toast({ title: 'Avaliação enviada com sucesso!' })
+      setEvalModalOpen(false)
+      const refs = await getReferralsByCustomer(customer.id)
+      setReferrals(refs)
+    } catch (e) {
+      toast({ title: 'Erro ao avaliar', variant: 'destructive' })
+    } finally {
+      setSubmittingEval(false)
+    }
+  }
+
+  const submitInvoice = async () => {
+    if (!invoiceReferralId || !customer || !invoiceFile) return
+    setSubmittingInvoice(true)
+    try {
+      const fd = new FormData()
+      fd.append('invoice_file', invoiceFile)
+      await pb.send(`/backend/v1/partner/referrals/${invoiceReferralId}/invoice`, {
+        method: 'POST',
+        body: fd,
+        headers: { 'X-Partner-Code': customer.referral_code },
+      })
+      toast({ title: 'Nota Fiscal enviada com sucesso!' })
+      setInvoiceModalOpen(false)
+      const refs = await getReferralsByCustomer(customer.id)
+      setReferrals(refs)
+    } catch (e) {
+      toast({ title: 'Erro ao enviar nota', variant: 'destructive' })
+    } finally {
+      setSubmittingInvoice(false)
+    }
+  }
+
   if (!customer)
     return <div className="min-h-screen flex items-center justify-center">Carregando...</div>
 
@@ -101,173 +253,396 @@ export default function PartnerDashboard() {
         </Button>
       </header>
 
-      <main className="max-w-5xl mx-auto mt-8 px-4 space-y-8 animate-slide-up">
-        <div className="text-center space-y-2">
+      <main className="max-w-5xl mx-auto mt-8 px-4 animate-slide-up">
+        <div className="text-center space-y-2 mb-10">
           <h1 className="text-3xl font-bold text-slate-800">
             Olá, {customer.name.split(' ')[0]}! 👋
           </h1>
           <p className="text-slate-500 text-lg">
-            Acompanhe suas comissões e baixe seus comprovantes.
+            Acompanhe suas comissões, gerencie suas indicações e configurações.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Card className="border-0 shadow-elevation bg-gradient-to-br from-primary to-teal-500 text-white">
-            <CardContent className="p-8">
-              <div className="flex items-center gap-4 mb-4 opacity-80">
-                <Gift className="w-8 h-8" />
-                <h3 className="font-semibold text-lg">Comissões Pagas</h3>
-              </div>
-              <p className="text-5xl font-bold tracking-tight">
-                {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
-                  customer.total_rewards || 0,
-                )}
-              </p>
-              <p className="mt-4 text-sm opacity-90">Total de recompensas recebidas até agora!</p>
-            </CardContent>
-          </Card>
+        <Tabs defaultValue="dashboard" className="w-full">
+          <TabsList className="grid w-full grid-cols-3 max-w-lg mx-auto mb-8 h-12">
+            <TabsTrigger value="dashboard" className="text-base">
+              Painel
+            </TabsTrigger>
+            <TabsTrigger value="referrals" className="text-base">
+              Indicações
+            </TabsTrigger>
+            <TabsTrigger value="settings" className="text-base">
+              Ajustes
+            </TabsTrigger>
+          </TabsList>
 
-          <Card className="border-0 shadow-elevation">
-            <CardContent className="p-8 flex flex-col justify-center h-full">
-              <h3 className="font-semibold text-lg text-slate-800 mb-2">Seu link exclusivo</h3>
-              <p className="text-sm text-slate-500 mb-6">
-                Compartilhe este link com sua rede. Você ganha quando eles compram!
-              </p>
-              <div className="flex gap-2">
-                <div className="bg-slate-100 p-3 rounded-lg flex-1 text-sm text-slate-600 truncate border">
-                  {window.location.origin}/ref/{customer.referral_code}
+          <TabsContent value="dashboard" className="space-y-8 mt-4 animate-fade-in-up">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card className="border-0 shadow-elevation bg-gradient-to-br from-primary to-teal-500 text-white">
+                <CardContent className="p-8">
+                  <div className="flex items-center gap-4 mb-4 opacity-80">
+                    <Gift className="w-8 h-8" />
+                    <h3 className="font-semibold text-lg">Comissões Pagas</h3>
+                  </div>
+                  <p className="text-5xl font-bold tracking-tight">
+                    {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
+                      customer.total_rewards || 0,
+                    )}
+                  </p>
+                  <p className="mt-4 text-sm opacity-90">
+                    Total de recompensas recebidas até agora!
+                  </p>
+                </CardContent>
+              </Card>
+
+              <Card className="border-0 shadow-elevation">
+                <CardContent className="p-8 flex flex-col justify-center h-full">
+                  <h3 className="font-semibold text-lg text-slate-800 mb-2">Seu link exclusivo</h3>
+                  <p className="text-sm text-slate-500 mb-6">
+                    Compartilhe este link com sua rede. Você ganha quando eles compram!
+                  </p>
+                  <div className="flex gap-2">
+                    <div className="bg-slate-100 p-3 rounded-lg flex-1 text-sm text-slate-600 truncate border">
+                      https://www.indiqueeganherodapex.com.br/ref/{customer.referral_code}
+                    </div>
+                    <Button onClick={copyLink} className="shadow-md h-auto px-6">
+                      <Copy className="w-4 h-4 mr-2" /> Copiar
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            <Card className="border-0 shadow-elevation">
+              <CardContent className="p-8">
+                <div className="flex items-center gap-2 mb-6">
+                  <TrendingUp className="w-5 h-5 text-primary" />
+                  <h3 className="font-semibold text-lg text-slate-800">
+                    Desempenho de Vendas Convertidas
+                  </h3>
                 </div>
-                <Button onClick={copyLink} className="shadow-md h-auto px-6">
-                  <Copy className="w-4 h-4 mr-2" /> Copiar
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+                <div className="h-72">
+                  <ChartContainer
+                    config={{ value: { label: 'Valor (R$)', color: 'hsl(var(--primary))' } }}
+                  >
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart
+                        data={chartData}
+                        margin={{ top: 10, right: 10, left: 10, bottom: 0 }}
+                      >
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                        <XAxis
+                          dataKey="name"
+                          tickLine={false}
+                          axisLine={false}
+                          tickMargin={8}
+                          fontSize={12}
+                        />
+                        <YAxis
+                          tickLine={false}
+                          axisLine={false}
+                          tickFormatter={(val) => `R$ ${val}`}
+                          fontSize={12}
+                          width={80}
+                        />
+                        <ChartTooltip
+                          content={<ChartTooltipContent />}
+                          cursor={{ fill: 'rgba(0,0,0,0.05)' }}
+                        />
+                        <Bar
+                          dataKey="value"
+                          fill="var(--color-value)"
+                          radius={[4, 4, 0, 0]}
+                          maxBarSize={50}
+                        />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </ChartContainer>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
 
-        <div className="mt-8">
-          <Card className="border-0 shadow-elevation">
-            <CardContent className="p-8">
-              <div className="flex items-center gap-2 mb-6">
-                <TrendingUp className="w-5 h-5 text-primary" />
-                <h3 className="font-semibold text-lg text-slate-800">
-                  Desempenho de Vendas Convertidas
+          <TabsContent value="referrals" className="mt-4 animate-fade-in-up">
+            <div className="bg-white rounded-2xl shadow-subtle overflow-hidden">
+              <div className="p-6 border-b bg-slate-50 flex items-center gap-2">
+                <Users className="w-5 h-5 text-primary" />
+                <h3 className="text-xl font-bold text-slate-800">
+                  Seu Histórico de Indicações ({referrals.length})
                 </h3>
               </div>
-              <div className="h-72">
-                <ChartContainer
-                  config={{ value: { label: 'Valor (R$)', color: 'hsl(var(--primary))' } }}
-                >
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={chartData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                      <XAxis
-                        dataKey="name"
-                        tickLine={false}
-                        axisLine={false}
-                        tickMargin={8}
-                        fontSize={12}
-                      />
-                      <YAxis
-                        tickLine={false}
-                        axisLine={false}
-                        tickFormatter={(val) => `R$ ${val}`}
-                        fontSize={12}
-                        width={80}
-                      />
-                      <ChartTooltip
-                        content={<ChartTooltipContent />}
-                        cursor={{ fill: 'rgba(0,0,0,0.05)' }}
-                      />
-                      <Bar
-                        dataKey="value"
-                        fill="var(--color-value)"
-                        radius={[4, 4, 0, 0]}
-                        maxBarSize={50}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </ChartContainer>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+              {referrals.length === 0 ? (
+                <div className="p-10 text-center text-slate-500">
+                  Você ainda não fez nenhuma indicação. Use o link do Painel para começar!
+                </div>
+              ) : (
+                <div className="divide-y">
+                  {referrals.map((r) => (
+                    <div
+                      key={r.id}
+                      className="p-6 flex flex-col lg:flex-row items-start lg:items-center justify-between hover:bg-slate-50 transition-colors gap-4"
+                    >
+                      <div className="flex-1">
+                        <p className="font-semibold text-slate-800 text-lg">{r.referred_name}</p>
+                        <p className="text-sm text-slate-500">
+                          {new Date(r.created).toLocaleDateString('pt-BR')}
+                        </p>
+                      </div>
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                        {r.status === 'converted' && r.commission_status === 'paid' && (
+                          <span className="px-3 py-1.5 bg-emerald-100 text-emerald-700 rounded-full text-sm font-semibold flex items-center gap-2">
+                            Comissão Paga
+                            {r.receipt_file && (
+                              <a
+                                href={pb.files.getURL(r, r.receipt_file)}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="bg-white/80 p-1 rounded hover:bg-white transition-colors"
+                                title="Baixar Comprovante"
+                              >
+                                <FileText className="w-4 h-4" />
+                              </a>
+                            )}
+                            {!r.receipt_file && r.receipt_url && (
+                              <a
+                                href={r.receipt_url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="bg-white/80 p-1 rounded hover:bg-white transition-colors"
+                                title="Ver Comprovante"
+                              >
+                                <FileText className="w-4 h-4" />
+                              </a>
+                            )}
+                          </span>
+                        )}
+                        {r.status === 'converted' && r.commission_status !== 'paid' && (
+                          <span className="px-3 py-1.5 bg-blue-100 text-blue-700 rounded-full text-sm font-semibold">
+                            Aguardando Pagamento
+                          </span>
+                        )}
+                        {r.status === 'pending' && (
+                          <span className="px-3 py-1.5 bg-orange-100 text-orange-700 rounded-full text-sm font-semibold">
+                            Em Negociação
+                          </span>
+                        )}
+                        {r.status === 'lost' && (
+                          <span className="px-3 py-1.5 bg-red-100 text-red-700 rounded-full text-sm font-semibold">
+                            Não Converteu
+                          </span>
+                        )}
 
-        <div className="mt-12">
-          <h3 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
-            <Users className="w-5 h-5 text-primary" />
-            Seu Histórico de Indicações ({referrals.length})
-          </h3>
+                        {r.status === 'converted' && r.commission_status === 'paid' && (
+                          <div className="flex gap-2 w-full sm:w-auto mt-2 sm:mt-0">
+                            {!r.evaluation_rating ? (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  setEvalReferralId(r.id)
+                                  setEvalRating(0)
+                                  setEvalComment('')
+                                  setEvalModalOpen(true)
+                                }}
+                              >
+                                <Star className="w-4 h-4 mr-2" /> Avaliar
+                              </Button>
+                            ) : (
+                              <div
+                                className="flex items-center text-yellow-600 text-sm font-medium px-2 bg-yellow-50 rounded border border-yellow-200 h-9"
+                                title={r.evaluation_comment}
+                              >
+                                <Star className="w-4 h-4 mr-1 fill-current" /> {r.evaluation_rating}
+                                /5
+                              </div>
+                            )}
 
-          <div className="bg-white rounded-2xl shadow-subtle overflow-hidden">
-            {referrals.length === 0 ? (
-              <div className="p-10 text-center text-slate-500">
-                Você ainda não fez nenhuma indicação. Use o link acima para começar!
-              </div>
-            ) : (
-              <div className="divide-y">
-                {referrals.map((r) => (
-                  <div
-                    key={r.id}
-                    className="p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between hover:bg-slate-50 transition-colors gap-4"
-                  >
-                    <div>
-                      <p className="font-semibold text-slate-800 text-lg">{r.referred_name}</p>
-                      <p className="text-sm text-slate-500">
-                        {new Date(r.created).toLocaleDateString('pt-BR')}
-                      </p>
+                            {!r.invoice_file ? (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  setInvoiceReferralId(r.id)
+                                  setInvoiceFile(null)
+                                  setInvoiceModalOpen(true)
+                                }}
+                              >
+                                <Upload className="w-4 h-4 mr-2" /> Enviar NF
+                              </Button>
+                            ) : (
+                              <span className="text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded flex items-center text-sm font-medium h-9">
+                                <CheckCircle2 className="w-4 h-4 mr-1" /> NF Enviada
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
                     </div>
-                    <div className="flex items-center gap-3">
-                      {r.status === 'converted' && r.commission_status === 'paid' && (
-                        <span className="px-3 py-1.5 bg-emerald-100 text-emerald-700 rounded-full text-sm font-semibold flex items-center gap-2">
-                          Comissão Paga
-                          {r.receipt_file && (
-                            <a
-                              href={pb.files.getURL(r, r.receipt_file)}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="bg-white/80 p-1 rounded hover:bg-white transition-colors"
-                              title="Baixar Comprovante"
-                            >
-                              <FileText className="w-4 h-4" />
-                            </a>
-                          )}
-                          {!r.receipt_file && r.receipt_url && (
-                            <a
-                              href={r.receipt_url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="bg-white/80 p-1 rounded hover:bg-white transition-colors"
-                              title="Ver Comprovante"
-                            >
-                              <FileText className="w-4 h-4" />
-                            </a>
-                          )}
-                        </span>
-                      )}
-                      {r.status === 'converted' && r.commission_status !== 'paid' && (
-                        <span className="px-3 py-1.5 bg-blue-100 text-blue-700 rounded-full text-sm font-semibold">
-                          Aguardando Pagamento
-                        </span>
-                      )}
-                      {r.status === 'pending' && (
-                        <span className="px-3 py-1.5 bg-orange-100 text-orange-700 rounded-full text-sm font-semibold">
-                          Em Negociação
-                        </span>
-                      )}
-                      {r.status === 'lost' && (
-                        <span className="px-3 py-1.5 bg-red-100 text-red-700 rounded-full text-sm font-semibold">
-                          Não Converteu
-                        </span>
-                      )}
-                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="settings" className="space-y-6 mt-4 animate-fade-in-up">
+            <Card className="border-0 shadow-elevation">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Settings className="w-5 h-5 text-primary" /> Preferências de Notificação
+                </CardTitle>
+                <CardDescription>
+                  Escolha como deseja receber atualizações de pagamentos e indicações.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="flex items-center justify-between border-b pb-4">
+                  <div className="space-y-0.5">
+                    <Label className="text-base">Receber por E-mail</Label>
+                    <p className="text-sm text-slate-500">
+                      Notificações enviadas para seu e-mail cadastrado.
+                    </p>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+                  <Switch checked={prefEmail} onCheckedChange={handleToggleEmail} />
+                </div>
+                <div className="flex items-center justify-between pb-2">
+                  <div className="space-y-0.5">
+                    <Label className="text-base">Receber por WhatsApp</Label>
+                    <p className="text-sm text-slate-500">
+                      Mensagens enviadas para seu número de telefone.
+                    </p>
+                  </div>
+                  <Switch checked={prefWhatsapp} onCheckedChange={handleToggleWhatsapp} />
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-0 shadow-elevation">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-primary" /> Documento de Identificação
+                </CardTitle>
+                <CardDescription>
+                  Envie seu RG, CNH ou CNH digital para validação do seu cadastro de parceiro.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {customer.document_file ? (
+                  <div className="p-4 bg-emerald-50 rounded-lg flex items-center gap-3 border border-emerald-100">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+                    <span className="text-emerald-700 font-medium">
+                      Documento enviado com sucesso.
+                    </span>
+                    <a
+                      href={pb.files.getURL(customer, customer.document_file)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="ml-auto text-sm font-semibold underline text-emerald-700 hover:text-emerald-800"
+                    >
+                      Ver arquivo
+                    </a>
+                  </div>
+                ) : (
+                  <div className="space-y-4 border p-4 rounded-xl bg-slate-50/50">
+                    <Input
+                      type="file"
+                      accept=".pdf,image/png,image/jpeg"
+                      onChange={(e) => setDocumentFile(e.target.files?.[0] || null)}
+                      className="bg-white"
+                    />
+                    <Button onClick={handleUploadDoc} disabled={!documentFile || uploadingDoc}>
+                      <Upload className="w-4 h-4 mr-2" />
+                      {uploadingDoc ? 'Enviando...' : 'Enviar Documento'}
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </main>
+
+      {/* Evaluation Modal */}
+      <Dialog open={evalModalOpen} onOpenChange={setEvalModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Avaliar Pagamento</DialogTitle>
+            <DialogDescription>
+              Como foi sua experiência ao receber a comissão desta indicação?
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-6 py-4">
+            <div className="flex justify-center gap-2">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  onClick={() => setEvalRating(star)}
+                  className="focus:outline-none transition-transform hover:scale-110"
+                >
+                  <Star
+                    className={`w-10 h-10 ${evalRating >= star ? 'fill-yellow-400 text-yellow-400' : 'text-slate-300'}`}
+                  />
+                </button>
+              ))}
+            </div>
+            <div className="space-y-2">
+              <Label>Comentário (Opcional)</Label>
+              <Textarea
+                placeholder="Deixe um comentário sobre o processo..."
+                value={evalComment}
+                onChange={(e) => setEvalComment(e.target.value)}
+                className="resize-none h-24"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setEvalModalOpen(false)}
+              disabled={submittingEval}
+            >
+              Cancelar
+            </Button>
+            <Button onClick={submitEval} disabled={submittingEval || evalRating === 0}>
+              {submittingEval ? 'Enviando...' : 'Enviar Avaliação'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Invoice Modal */}
+      <Dialog open={invoiceModalOpen} onOpenChange={setInvoiceModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Enviar Nota Fiscal</DialogTitle>
+            <DialogDescription>
+              Envie a Nota Fiscal referente à comissão recebida por esta indicação.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label>Arquivo da Nota Fiscal</Label>
+              <Input
+                type="file"
+                accept=".pdf,image/png,image/jpeg"
+                onChange={(e) => setInvoiceFile(e.target.files?.[0] || null)}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setInvoiceModalOpen(false)}
+              disabled={submittingInvoice}
+            >
+              Cancelar
+            </Button>
+            <Button onClick={submitInvoice} disabled={submittingInvoice || !invoiceFile}>
+              {submittingInvoice ? 'Enviando...' : 'Enviar Nota Fiscal'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

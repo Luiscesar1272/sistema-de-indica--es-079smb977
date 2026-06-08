@@ -17,7 +17,7 @@ routerAdd('POST', '/backend/v1/partner/recover', (e) => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: 'Sistema de Indicações <contato@indigueeganherodapex.com.br>',
+          from: 'Sistema de Indicações <contato@indiqueeganherodapex.com.br>',
           to: body.email,
           subject: 'Recuperação do seu Código de Parceiro',
           html: `<p>Olá ${name},</p><p>Seu código de parceiro exclusivo para acesso ao portal é: <strong>${code}</strong></p><p>Utilize este código junto ao seu e-mail para entrar.</p>`,

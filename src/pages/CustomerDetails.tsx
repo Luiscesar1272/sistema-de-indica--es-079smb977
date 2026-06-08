@@ -237,6 +237,19 @@ export default function CustomerDetails() {
                 <p className="text-slate-500 mt-1">
                   {customer.email} {customer.phone && `• ${customer.phone}`}
                 </p>
+                {customer.document_file && (
+                  <div className="mt-3">
+                    <Button variant="outline" size="sm" asChild>
+                      <a
+                        href={pb.files.getURL(customer, customer.document_file)}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <FileText className="w-4 h-4 mr-2" /> Ver Documento de ID
+                      </a>
+                    </Button>
+                  </div>
+                )}
               </div>
             </div>
             <div className="text-right">
@@ -367,6 +380,7 @@ export default function CustomerDetails() {
                   <TableHead className="text-right">Valor Venda</TableHead>
                   <TableHead className="text-right">Comissão</TableHead>
                   <TableHead className="text-center">Status Comissão</TableHead>
+                  <TableHead className="text-center">NF & Avaliação</TableHead>
                   <TableHead className="w-[50px]"></TableHead>
                 </TableRow>
               </TableHeader>
@@ -461,6 +475,32 @@ export default function CustomerDetails() {
                             >
                               Ver Link
                             </a>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <div className="flex flex-col items-center gap-2">
+                          {r.invoice_file && (
+                            <a
+                              href={pb.files.getURL(r, r.invoice_file)}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-[10px] font-medium text-purple-600 hover:underline bg-purple-50 px-2 py-1 rounded"
+                            >
+                              Ver NF
+                            </a>
+                          )}
+                          {r.evaluation_rating ? (
+                            <div className="flex flex-col items-center">
+                              <span
+                                className="text-xs font-semibold text-yellow-600 flex items-center"
+                                title={r.evaluation_comment}
+                              >
+                                ★ {r.evaluation_rating}/5
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="text-[10px] text-slate-400">-</span>
                           )}
                         </div>
                       </TableCell>

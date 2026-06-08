@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-06-06T16:30:09.492Z",
+  "generatedAt": "2026-06-08T19:05:59.892Z",
   "collections": [
     {
       "name": "users",
@@ -123,6 +123,24 @@
           "type": "text",
           "required": false,
           "system": false
+        },
+        {
+          "name": "document_file",
+          "type": "file",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "pref_email",
+          "type": "bool",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "pref_whatsapp",
+          "type": "bool",
+          "required": false,
+          "system": false
         }
       ],
       "indexes": ["CREATE UNIQUE INDEX idx_customers_code ON customers (referral_code)"]
@@ -206,6 +224,24 @@
         {
           "name": "receipt_url",
           "type": "url",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "invoice_file",
+          "type": "file",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "evaluation_rating",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "evaluation_comment",
+          "type": "text",
           "required": false,
           "system": false
         }
