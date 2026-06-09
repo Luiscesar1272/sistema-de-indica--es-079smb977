@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-06-09T20:41:05.515Z",
+  "generatedAt": "2026-06-09T20:49:51.898Z",
   "collections": [
     {
       "name": "users",
@@ -48,8 +48,8 @@
       "name": "customers",
       "type": "base",
       "apiRules": {
-        "list": "",
-        "view": "",
+        "list": "@request.auth.id != ''",
+        "view": "@request.auth.id != ''",
         "create": "",
         "update": "@request.auth.id != ''",
         "delete": "@request.auth.id != ''"
@@ -148,6 +148,12 @@
           "required": false,
           "system": false,
           "selectValues": ["pending", "active", "rejected"]
+        },
+        {
+          "name": "click_count",
+          "type": "number",
+          "required": false,
+          "system": false
         }
       ],
       "indexes": [

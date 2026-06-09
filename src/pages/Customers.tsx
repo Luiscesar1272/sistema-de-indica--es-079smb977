@@ -80,6 +80,7 @@ export default function Customers() {
     phone: true,
     referral_code: true,
     total_rewards: true,
+    click_count: true,
     category: true,
     last_purchase_date: true,
     invite_status: true,
@@ -91,6 +92,7 @@ export default function Customers() {
     phone: 'Telefone',
     referral_code: 'Código Indicação',
     total_rewards: 'Recompensas',
+    click_count: 'Cliques',
     category: 'Categoria',
     last_purchase_date: 'Última Compra',
     invite_status: 'Status Convite',
@@ -183,6 +185,7 @@ export default function Customers() {
         return new Date(a.created).getTime() - new Date(b.created).getTime()
       if (sortBy === 'rewards_desc') return (b.total_rewards || 0) - (a.total_rewards || 0)
       if (sortBy === 'rewards_asc') return (a.total_rewards || 0) - (b.total_rewards || 0)
+      if (sortBy === 'clicks_desc') return (b.click_count || 0) - (a.click_count || 0)
       return 0
     })
   }, [
@@ -309,6 +312,7 @@ export default function Customers() {
       if (exportFields.phone) row['Telefone'] = c.phone || ''
       if (exportFields.referral_code) row['Código Indicação'] = c.referral_code
       if (exportFields.total_rewards) row['Recompensas'] = c.total_rewards || 0
+      if (exportFields.click_count) row['Cliques'] = c.click_count || 0
       if (exportFields.category) row['Categoria'] = c.category || ''
       if (exportFields.last_purchase_date)
         row['Última Compra'] = c.last_purchase_date
@@ -506,6 +510,7 @@ export default function Customers() {
                 <SelectItem value="created_asc">Mais Antigos</SelectItem>
                 <SelectItem value="rewards_desc">Maior Recompensa</SelectItem>
                 <SelectItem value="rewards_asc">Menor Recompensa</SelectItem>
+                <SelectItem value="clicks_desc">Mais Cliques</SelectItem>
               </SelectContent>
             </Select>
 
@@ -694,6 +699,7 @@ export default function Customers() {
                     <TableHead className="text-primary font-semibold">Status da Conta</TableHead>
                     <TableHead className="text-primary font-semibold">Código</TableHead>
                     <TableHead className="text-primary font-semibold">Convite</TableHead>
+                    <TableHead className="text-right text-primary font-semibold">Cliques</TableHead>
                     <TableHead className="text-right text-primary font-semibold">
                       Recompensas
                     </TableHead>
@@ -756,6 +762,9 @@ export default function Customers() {
                           ) : (
                             <span className="text-xs text-slate-500 font-medium">Pendente</span>
                           )}
+                        </TableCell>
+                        <TableCell className="text-right font-semibold text-slate-700">
+                          {c.click_count || 0}
                         </TableCell>
                         <TableCell className="text-right font-semibold text-primary">
                           {new Intl.NumberFormat('pt-BR', {

@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import { getCustomerByCode } from '@/services/customers'
 import { createReferral } from '@/services/referrals'
 import { RecordModel } from 'pocketbase'
+import pb from '@/lib/pocketbase/client'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -23,7 +24,14 @@ export default function ReferralLanding() {
   useEffect(() => {
     if (!code) return
     getCustomerByCode(code)
-      .then(setReferrer)
+      .then((c) => {
+        setReferrer(c)
+        const tracked = sessionStorage.getItem(`tracked_${code}`)
+        if (!tracked) {
+          pb.send(`/backend/v1/track-click/${code}`, { method: 'POST' }).catch(() => {})
+          sessionStorage.setItem(`tracked_${code}`, 'true')
+        }
+      })
       .catch(() => setError(true))
   }, [code])
 

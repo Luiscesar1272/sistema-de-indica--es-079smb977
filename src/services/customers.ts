@@ -6,7 +6,7 @@ export const getCustomers = () => pb.collection('customers').getFullList({ sort:
 export const getCustomer = (id: string) => pb.collection('customers').getOne(id)
 
 export const getCustomerByCode = async (code: string) => {
-  return await pb.collection('customers').getFirstListItem(`referral_code="${code}"`)
+  return await pb.send(`/backend/v1/referral-info/${code}`, { method: 'GET' })
 }
 
 export const createCustomer = (data: Partial<RecordModel>) => {

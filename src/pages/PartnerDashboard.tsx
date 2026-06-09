@@ -15,6 +15,7 @@ import {
   Settings,
   Upload,
   CheckCircle2,
+  MousePointerClick,
 } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 import pb from '@/lib/pocketbase/client'
@@ -68,13 +69,13 @@ export default function PartnerDashboard() {
     try {
       const parsed = JSON.parse(authData)
       setCustomer(parsed)
-      pb.collection('customers')
-        .getOne(parsed.id)
-        .then((c) => {
+      pb.send(`/backend/v1/partner-profile/${parsed.referral_code}`, { method: 'GET' }).then(
+        (c) => {
           setCustomer(c)
           setPrefEmail(c.pref_email !== false)
           setPrefWhatsapp(c.pref_whatsapp !== false)
-        })
+        },
+      )
       getReferralsByCustomer(parsed.id).then(setReferrals)
     } catch (e) {
       navigate('/partner/login')
@@ -277,21 +278,40 @@ export default function PartnerDashboard() {
           </TabsList>
 
           <TabsContent value="dashboard" className="space-y-8 mt-4 animate-fade-in-up">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card className="border-0 shadow-elevation bg-gradient-to-br from-primary to-teal-500 text-white">
-                <CardContent className="p-8">
-                  <div className="flex items-center gap-4 mb-4 opacity-80">
-                    <Gift className="w-8 h-8" />
-                    <h3 className="font-semibold text-lg">Comissões Pagas</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <Card className="border-0 shadow-elevation bg-gradient-to-br from-primary to-teal-500 text-white md:col-span-2">
+                <CardContent className="p-8 flex flex-col justify-between h-full">
+                  <div>
+                    <div className="flex items-center gap-4 mb-4 opacity-80">
+                      <Gift className="w-8 h-8" />
+                      <h3 className="font-semibold text-lg">Comissões Pagas</h3>
+                    </div>
+                    <p className="text-5xl font-bold tracking-tight">
+                      {new Intl.NumberFormat('pt-BR', {
+                        style: 'currency',
+                        currency: 'BRL',
+                      }).format(customer.total_rewards || 0)}
+                    </p>
+                    <p className="mt-4 text-sm opacity-90">
+                      Total de recompensas recebidas até agora!
+                    </p>
                   </div>
-                  <p className="text-5xl font-bold tracking-tight">
-                    {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
-                      customer.total_rewards || 0,
-                    )}
-                  </p>
-                  <p className="mt-4 text-sm opacity-90">
-                    Total de recompensas recebidas até agora!
-                  </p>
+                  <div className="mt-6 pt-6 border-t border-white/20 grid grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-sm opacity-80 mb-1">Total de Indicações</p>
+                      <p className="text-2xl font-bold flex items-center gap-2">
+                        <Users className="w-5 h-5 opacity-80" />
+                        {referrals.length}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm opacity-80 mb-1">Cliques no Link</p>
+                      <p className="text-2xl font-bold flex items-center gap-2">
+                        <MousePointerClick className="w-5 h-5 opacity-80" />
+                        {customer.click_count || 0}
+                      </p>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
 
@@ -299,14 +319,14 @@ export default function PartnerDashboard() {
                 <CardContent className="p-8 flex flex-col justify-center h-full">
                   <h3 className="font-semibold text-lg text-slate-800 mb-2">Seu link exclusivo</h3>
                   <p className="text-sm text-slate-500 mb-6">
-                    Compartilhe este link com sua rede. Você ganha quando eles compram!
+                    Compartilhe com sua rede e comece a ganhar comissões pelas vendas!
                   </p>
-                  <div className="flex gap-2">
-                    <div className="bg-slate-100 p-3 rounded-lg flex-1 text-sm text-slate-600 truncate border">
+                  <div className="flex flex-col gap-3">
+                    <div className="bg-slate-100 p-3 rounded-lg w-full text-xs text-slate-600 truncate border font-mono">
                       https://www.indiqueeganherodapex.com.br/ref/{customer.referral_code}
                     </div>
-                    <Button onClick={copyLink} className="shadow-md h-auto px-6">
-                      <Copy className="w-4 h-4 mr-2" /> Copiar
+                    <Button onClick={copyLink} className="shadow-md h-auto py-3 w-full">
+                      <Copy className="w-4 h-4 mr-2" /> Copiar Link
                     </Button>
                   </div>
                 </CardContent>
