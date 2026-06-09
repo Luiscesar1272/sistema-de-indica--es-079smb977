@@ -11,6 +11,9 @@ import {
   Clock,
   History,
   MoreHorizontal,
+  FileText,
+  Mail,
+  MessageCircle,
 } from 'lucide-react'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
@@ -237,6 +240,30 @@ export default function CustomerDetails() {
                 <p className="text-slate-500 mt-1">
                   {customer.email} {customer.phone && `• ${customer.phone}`}
                 </p>
+                <div className="flex items-center gap-4 mt-2">
+                  <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                    <Mail className="w-3.5 h-3.5" />
+                    <span>
+                      Email:{' '}
+                      {customer.pref_email ? (
+                        <span className="text-emerald-600 font-medium">Ativo</span>
+                      ) : (
+                        <span className="text-slate-400">Inativo</span>
+                      )}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>
+                      WhatsApp:{' '}
+                      {customer.pref_whatsapp ? (
+                        <span className="text-emerald-600 font-medium">Ativo</span>
+                      ) : (
+                        <span className="text-slate-400">Inativo</span>
+                      )}
+                    </span>
+                  </div>
+                </div>
                 {customer.document_file && (
                   <div className="mt-3">
                     <Button variant="outline" size="sm" asChild>
@@ -458,7 +485,7 @@ export default function CustomerDetails() {
                           )}
                           {r.receipt_file && (
                             <a
-                              href={pb.files.getUrl(r, r.receipt_file)}
+                              href={pb.files.getURL(r, r.receipt_file)}
                               target="_blank"
                               rel="noreferrer"
                               className="text-[10px] font-medium text-blue-600 hover:underline"
@@ -491,13 +518,18 @@ export default function CustomerDetails() {
                             </a>
                           )}
                           {r.evaluation_rating ? (
-                            <div className="flex flex-col items-center">
-                              <span
-                                className="text-xs font-semibold text-yellow-600 flex items-center"
-                                title={r.evaluation_comment}
-                              >
+                            <div className="flex flex-col items-center text-center max-w-[120px]">
+                              <span className="text-xs font-semibold text-yellow-600 flex items-center">
                                 ★ {r.evaluation_rating}/5
                               </span>
+                              {r.evaluation_comment && (
+                                <span
+                                  className="text-[10px] text-slate-500 truncate w-full"
+                                  title={r.evaluation_comment}
+                                >
+                                  "{r.evaluation_comment}"
+                                </span>
+                              )}
                             </div>
                           ) : (
                             <span className="text-[10px] text-slate-400">-</span>

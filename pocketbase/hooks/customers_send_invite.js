@@ -17,6 +17,8 @@ routerAdd(
     const referralCode = customer.getString('referral_code')
     const inviteLink = `https://www.indiqueeganherodapex.com.br/ref/${referralCode}`
     const customerName = customer.getString('name')
+    const customerEmail = customer.getString('email')
+    const portalUrl = 'https://www.indiqueeganherodapex.com.br/partner/login'
 
     let subject = 'Participe do nosso programa de indicações!'
     let htmlBody = `
@@ -24,6 +26,14 @@ routerAdd(
     <p>Temos um programa de indicações especial para você.</p>
     <p>Indique amigos e ganhe recompensas exclusivas!</p>
     <p>Seu link de indicação: <a href="${inviteLink}">${inviteLink}</a></p>
+    <br/>
+    <h3>Acesso ao Portal do Parceiro</h3>
+    <p>Acesse seu painel para acompanhar suas indicações e comissões:</p>
+    <ul>
+      <li><strong>Link de acesso:</strong> <a href="${portalUrl}">${portalUrl}</a></li>
+      <li><strong>Email:</strong> ${customerEmail}</li>
+      <li><strong>Código de acesso:</strong> ${referralCode}</li>
+    </ul>
   `
 
     try {
@@ -35,12 +45,18 @@ routerAdd(
             .getString('email_subject')
             .replace(/{nome}/g, customerName)
             .replace(/{link}/g, inviteLink)
+            .replace(/{portal_url}/g, portalUrl)
+            .replace(/{login_email}/g, customerEmail)
+            .replace(/{referral_code}/g, referralCode)
         }
         if (setting.getString('email_body')) {
           htmlBody = setting
             .getString('email_body')
             .replace(/{nome}/g, customerName)
             .replace(/{link}/g, inviteLink)
+            .replace(/{portal_url}/g, portalUrl)
+            .replace(/{login_email}/g, customerEmail)
+            .replace(/{referral_code}/g, referralCode)
         }
       }
     } catch (_) {}

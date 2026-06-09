@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getReferrals, updateReferralStatus } from '@/services/referrals'
 import { RecordModel } from 'pocketbase'
+import pb from '@/lib/pocketbase/client'
 import { Card, CardContent } from '@/components/ui/card'
 import {
   Table,
@@ -106,6 +107,7 @@ export default function Referrals() {
                 <TableHead>Contato</TableHead>
                 <TableHead>Quem Indicou</TableHead>
                 <TableHead>Data</TableHead>
+                <TableHead className="text-center">NF & Avaliação</TableHead>
                 <TableHead className="w-[180px]">Status</TableHead>
               </TableRow>
             </TableHeader>
@@ -114,11 +116,42 @@ export default function Referrals() {
                 <TableRow key={r.id}>
                   <TableCell className="font-medium">{r.referred_name}</TableCell>
                   <TableCell>
-                    <div className="text-sm">{r.referred_email}</div>
-                    <div className="text-xs text-slate-500">{r.referred_phone}</div>
+                    <div className="text-sm">{r.referred_email || '-'}</div>
+                    <div className="text-xs text-slate-500">{r.referred_phone || '-'}</div>
                   </TableCell>
                   <TableCell>{r.expand?.referrer_id?.name}</TableCell>
                   <TableCell>{new Date(r.created).toLocaleDateString('pt-BR')}</TableCell>
+                  <TableCell className="text-center">
+                    <div className="flex flex-col items-center gap-2">
+                      {r.invoice_file && (
+                        <a
+                          href={pb.files.getURL(r, r.invoice_file)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-[10px] font-medium text-purple-600 hover:underline bg-purple-50 px-2 py-1 rounded"
+                        >
+                          Ver NF
+                        </a>
+                      )}
+                      {r.evaluation_rating ? (
+                        <div className="flex flex-col items-center text-center max-w-[150px]">
+                          <span className="text-xs font-semibold text-yellow-600 flex items-center">
+                            ★ {r.evaluation_rating}/5
+                          </span>
+                          {r.evaluation_comment && (
+                            <span
+                              className="text-[10px] text-slate-500 truncate w-full"
+                              title={r.evaluation_comment}
+                            >
+                              "{r.evaluation_comment}"
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="text-[10px] text-slate-400">-</span>
+                      )}
+                    </div>
+                  </TableCell>
                   <TableCell>
                     <Select value={r.status} onValueChange={(val) => handleStatusChange(r.id, val)}>
                       <SelectTrigger
@@ -143,7 +176,7 @@ export default function Referrals() {
               ))}
               {referrals.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center py-8 text-slate-500">
+                  <TableCell colSpan={6} className="text-center py-8 text-slate-500">
                     Nenhuma indicação ainda.
                   </TableCell>
                 </TableRow>
