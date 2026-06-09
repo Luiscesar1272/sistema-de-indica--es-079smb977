@@ -20,6 +20,7 @@ export const createCustomer = (data: Partial<RecordModel>) => {
     total_rewards: 0,
     email_sent: false,
     invite_status: 'pending',
+    status: 'pending',
   })
 }
 

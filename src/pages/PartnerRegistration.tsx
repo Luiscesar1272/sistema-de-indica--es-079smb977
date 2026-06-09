@@ -3,11 +3,10 @@ import { Link } from 'react-router-dom'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Check, Copy, ArrowRight, UserPlus } from 'lucide-react'
+import { Check, UserPlus, Gift, TrendingUp, HeartHandshake } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import {
   Card,
   CardContent,
@@ -40,8 +39,7 @@ type FormData = z.infer<typeof schema>
 export default function PartnerRegistration() {
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
-  const [successData, setSuccessData] = useState<{ code: string } | null>(null)
-  const [copied, setCopied] = useState(false)
+  const [success, setSuccess] = useState(false)
 
   const form = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -51,13 +49,20 @@ export default function PartnerRegistration() {
   const onSubmit = async (data: FormData) => {
     setLoading(true)
     try {
-      const record = await pb.collection('customers').create({
+      const slug =
+        data.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') +
+        '-' +
+        Math.random().toString(36).substring(2, 6)
+
+      await pb.collection('customers').create({
         name: data.name,
         email: data.email,
         phone: data.phone,
         invite_status: 'pending',
+        status: 'pending',
+        referral_code: slug,
       })
-      setSuccessData({ code: record.referral_code })
+      setSuccess(true)
     } catch (error: any) {
       const fieldErrors = extractFieldErrors(error)
       if (
@@ -93,64 +98,23 @@ export default function PartnerRegistration() {
     onChange(val)
   }
 
-  const copyToClipboard = () => {
-    if (!successData?.code) return
-    navigator.clipboard.writeText(successData.code)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-    toast({
-      title: 'Código copiado!',
-      description: 'Código de indicação copiado para a área de transferência.',
-    })
-  }
-
-  if (successData) {
+  if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-muted/40 p-4">
-        <Card className="w-full max-w-md shadow-lg border-primary/20">
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
+        <Card className="w-full max-w-md shadow-xl border-0 ring-1 ring-slate-200">
           <CardHeader className="text-center pb-2">
-            <div className="mx-auto w-16 h-16 bg-green-100 text-green-600 flex items-center justify-center rounded-full mb-4">
+            <div className="mx-auto w-16 h-16 bg-blue-100 text-blue-600 flex items-center justify-center rounded-full mb-4">
               <Check className="h-8 w-8" />
             </div>
-            <CardTitle className="text-2xl">Cadastro realizado com sucesso!</CardTitle>
+            <CardTitle className="text-2xl">Cadastro em Análise!</CardTitle>
             <CardDescription className="text-base mt-2">
-              Você já pode começar a indicar novos clientes e ganhar recompensas.
+              Recebemos suas informações com sucesso. Nossa equipe fará a análise do seu cadastro e
+              em breve você receberá um e-mail com as próximas etapas.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6 pt-4">
-            <div className="bg-muted p-4 rounded-lg space-y-3">
-              <Label className="text-center block text-muted-foreground">
-                Seu código de indicação é:
-              </Label>
-              <div className="flex gap-2">
-                <Input
-                  value={successData.code}
-                  readOnly
-                  className="font-mono text-center font-bold text-lg bg-background"
-                />
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={copyToClipboard}
-                  title="Copiar código"
-                >
-                  {copied ? (
-                    <Check className="h-4 w-4 text-green-500" />
-                  ) : (
-                    <Copy className="h-4 w-4" />
-                  )}
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-          <CardFooter className="flex flex-col gap-3">
-            <Button className="w-full" size="lg" asChild>
-              <Link to={`/client/${successData.code}`}>
-                Acessar meu painel <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
+          <CardFooter className="flex flex-col gap-3 mt-6">
             <Button variant="ghost" className="w-full" asChild>
-              <Link to={`/ref/${successData.code}`}>Ver página de indicação pública</Link>
+              <Link to="/">Voltar para a página inicial</Link>
             </Button>
           </CardFooter>
         </Card>
@@ -159,81 +123,142 @@ export default function PartnerRegistration() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-muted/40 p-4">
-      <Card className="w-full max-w-md shadow-lg">
-        <CardHeader>
-          <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 bg-primary/10 text-primary flex items-center justify-center rounded-lg">
-              <UserPlus className="h-5 w-5" />
-            </div>
-            <CardTitle className="text-2xl">Seja um Parceiro</CardTitle>
+    <div className="min-h-screen bg-slate-50 relative overflow-hidden">
+      <div className="absolute top-0 left-0 right-0 h-[500px] bg-gradient-to-br from-primary/10 to-transparent -z-10" />
+
+      <div className="max-w-6xl mx-auto px-4 py-12 md:py-24 grid lg:grid-cols-2 gap-12 items-center">
+        <div className="space-y-8 animate-fade-in-up">
+          <div>
+            <h1 className="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              Seja nosso Parceiro e <span className="text-primary">Ganhe Recompensas</span>
+            </h1>
+            <p className="mt-4 text-lg text-slate-600 max-w-lg">
+              Indique nossos serviços para sua rede de contatos e seja recompensado a cada novo
+              cliente que fechar negócio conosco.
+            </p>
           </div>
-          <CardDescription>
-            Cadastre-se no nosso programa de indicações e ganhe recompensas a cada novo cliente que
-            você trouxer.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Nome completo</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Seu nome" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>E-mail</FormLabel>
-                    <FormControl>
-                      <Input placeholder="seu@email.com" type="email" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="phone"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Telefone (Opcional)</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="(00) 00000-0000"
-                        {...field}
-                        onChange={(e) => handlePhoneChange(e, field.onChange)}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <Button type="submit" className="w-full mt-6" size="lg" disabled={loading}>
-                {loading ? 'Cadastrando...' : 'Finalizar Cadastro'}
-              </Button>
-            </form>
-          </Form>
-        </CardContent>
-        <CardFooter className="justify-center border-t p-4 mt-2">
-          <p className="text-sm text-muted-foreground text-center">
-            Já é parceiro?{' '}
-            <Link to="/partner/login" className="text-primary hover:underline font-medium">
-              Faça login
-            </Link>
-          </p>
-        </CardFooter>
-      </Card>
+
+          <div className="space-y-8">
+            <div className="flex gap-4">
+              <div className="w-12 h-12 rounded-xl bg-white shadow-sm ring-1 ring-slate-100 flex items-center justify-center shrink-0">
+                <Gift className="w-6 h-6 text-primary" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-lg text-slate-900">Comissões Atrativas</h3>
+                <p className="text-slate-600">
+                  Ganhe uma comissão ou valor fixo para cada cliente convertido através da sua
+                  indicação.
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-4">
+              <div className="w-12 h-12 rounded-xl bg-white shadow-sm ring-1 ring-slate-100 flex items-center justify-center shrink-0">
+                <TrendingUp className="w-6 h-6 text-primary" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-lg text-slate-900">
+                  Acompanhamento em Tempo Real
+                </h3>
+                <p className="text-slate-600">
+                  Tenha acesso a um painel exclusivo para monitorar o status das suas indicações e
+                  seus ganhos.
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-4">
+              <div className="w-12 h-12 rounded-xl bg-white shadow-sm ring-1 ring-slate-100 flex items-center justify-center shrink-0">
+                <HeartHandshake className="w-6 h-6 text-primary" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-lg text-slate-900">Suporte Dedicado</h3>
+                <p className="text-slate-600">
+                  Conte com nossa equipe para ajudar você e seus indicados em cada etapa da jornada.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="animate-fade-in-up" style={{ animationDelay: '150ms' }}>
+          <Card className="w-full max-w-md mx-auto shadow-xl border-0 ring-1 ring-slate-200 bg-white/80 backdrop-blur-sm">
+            <CardHeader className="text-center pb-6">
+              <div className="mx-auto w-12 h-12 bg-primary/10 text-primary flex items-center justify-center rounded-xl mb-4">
+                <UserPlus className="h-6 w-6" />
+              </div>
+              <CardTitle className="text-2xl">Cadastre-se Agora</CardTitle>
+              <CardDescription>
+                Preencha o formulário abaixo para solicitar sua entrada no programa.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Nome completo</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Seu nome" {...field} className="bg-white" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>E-mail</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="seu@email.com"
+                            type="email"
+                            {...field}
+                            className="bg-white"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="phone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Telefone (Opcional)</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="(00) 00000-0000"
+                            {...field}
+                            className="bg-white"
+                            onChange={(e) => handlePhoneChange(e, field.onChange)}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button type="submit" className="w-full mt-6" size="lg" disabled={loading}>
+                    {loading ? 'Enviando...' : 'Solicitar Entrada'}
+                  </Button>
+                </form>
+              </Form>
+            </CardContent>
+            <CardFooter className="justify-center border-t p-4 mt-2">
+              <p className="text-sm text-slate-500 text-center">
+                Já é parceiro?{' '}
+                <Link to="/partner/login" className="text-primary hover:underline font-medium">
+                  Faça login aqui
+                </Link>
+              </p>
+            </CardFooter>
+          </Card>
+        </div>
+      </div>
     </div>
   )
 }

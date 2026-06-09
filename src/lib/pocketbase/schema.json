@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-06-09T15:50:09.939Z",
+  "generatedAt": "2026-06-09T16:09:12.039Z",
   "collections": [
     {
       "name": "users",
@@ -141,11 +141,19 @@
           "type": "bool",
           "required": false,
           "system": false
+        },
+        {
+          "name": "status",
+          "type": "select",
+          "required": false,
+          "system": false,
+          "selectValues": ["pending", "active", "rejected"]
         }
       ],
       "indexes": [
         "CREATE UNIQUE INDEX idx_customers_code ON customers (referral_code)",
-        "CREATE UNIQUE INDEX `idx_customers_email` ON `customers` (email) WHERE email != ''"
+        "CREATE UNIQUE INDEX `idx_customers_email` ON `customers` (email) WHERE email != ''",
+        "CREATE INDEX `idx_customers_status` ON `customers` (status)"
       ]
     },
     {
@@ -299,6 +307,18 @@
           "name": "email_body",
           "type": "text",
           "required": true,
+          "system": false
+        },
+        {
+          "name": "welcome_email_subject",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "welcome_email_body",
+          "type": "text",
+          "required": false,
           "system": false
         }
       ],

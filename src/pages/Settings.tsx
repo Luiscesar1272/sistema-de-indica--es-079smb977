@@ -22,6 +22,8 @@ export default function Settings() {
     reward_amount: 0,
     email_subject: '',
     email_body: '',
+    welcome_email_subject: '',
+    welcome_email_body: '',
   })
   const { toast } = useToast()
 
@@ -35,6 +37,8 @@ export default function Settings() {
           reward_amount: data.reward_amount,
           email_subject: data.email_subject || '',
           email_body: data.email_body || '',
+          welcome_email_subject: data.welcome_email_subject || '',
+          welcome_email_body: data.welcome_email_body || '',
         })
       }
     }
@@ -50,6 +54,8 @@ export default function Settings() {
         reward_amount: Number(formData.reward_amount),
         email_subject: formData.email_subject,
         email_body: formData.email_body,
+        welcome_email_subject: formData.welcome_email_subject,
+        welcome_email_body: formData.welcome_email_body,
       })
       toast({ title: 'Configurações salvas' })
     } catch (err) {
@@ -134,6 +140,40 @@ export default function Settings() {
                 value={formData.email_body}
                 onChange={(e) => setFormData({ ...formData, email_body: e.target.value })}
                 placeholder="<h2>Olá, {nome}!</h2>..."
+                className="font-mono text-sm"
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="shadow-subtle border-0">
+          <CardHeader>
+            <CardTitle>Template de Email (Boas-vindas Parceiros)</CardTitle>
+            <CardDescription>
+              Personalize o email de boas-vindas enviado automaticamente ao aprovar um parceiro.{' '}
+              <br />
+              Variáveis disponíveis: <strong>{`{{name}}`}</strong> (nome do parceiro),{' '}
+              <strong>{`{{referral_code}}`}</strong> (código de indicação).
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-2">
+              <Label>Assunto do Email</Label>
+              <Input
+                value={formData.welcome_email_subject || ''}
+                onChange={(e) =>
+                  setFormData({ ...formData, welcome_email_subject: e.target.value })
+                }
+                placeholder="Ex: Seu cadastro foi aprovado!"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Corpo do Email (HTML)</Label>
+              <Textarea
+                rows={8}
+                value={formData.welcome_email_body || ''}
+                onChange={(e) => setFormData({ ...formData, welcome_email_body: e.target.value })}
+                placeholder="<h2>Olá, {{name}}!</h2>..."
                 className="font-mono text-sm"
               />
             </div>

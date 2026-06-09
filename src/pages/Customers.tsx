@@ -55,6 +55,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useDateFilter } from '@/hooks/use-date-filter'
 import { CustomersAudit } from '@/components/CustomersAudit'
 import { CustomersAlerts } from '@/components/CustomersAlerts'
+import { Badge } from '@/components/ui/badge'
 
 export default function Customers() {
   const [customers, setCustomers] = useState<RecordModel[]>([])
@@ -98,6 +99,7 @@ export default function Customers() {
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [categoryFilter, setCategoryFilter] = useState('all')
+  const [accountStatusFilter, setAccountStatusFilter] = useState('all')
 
   const [formData, setFormData] = useState({
     name: '',
@@ -154,9 +156,13 @@ export default function Customers() {
       const matchesStatus = statusFilter === 'all' || cStatus === statusFilter
       const matchesCategory =
         categoryFilter === 'all' || (c.category || 'Sem Categoria') === categoryFilter
-      return matchesDate && matchesSearch && matchesStatus && matchesCategory
+      const matchesAccountStatus =
+        accountStatusFilter === 'all' || (c.status || 'pending') === accountStatusFilter
+      return (
+        matchesDate && matchesSearch && matchesStatus && matchesCategory && matchesAccountStatus
+      )
     })
-  }, [customers, debouncedSearch, statusFilter, categoryFilter, isDateInRange])
+  }, [customers, debouncedSearch, statusFilter, categoryFilter, accountStatusFilter, isDateInRange])
 
   const uniqueCategories = useMemo(() => {
     const cats = new Set<string>()
@@ -181,6 +187,16 @@ export default function Customers() {
   const handleCopyLink = (code: string) => {
     navigator.clipboard.writeText(`https://sistema-de-indicacoes-7549a.goskip.app/ref/${code}`)
     toast({ title: 'Link copiado para a área de transferência!' })
+  }
+
+  const handleUpdateStatus = async (id: string, newStatus: string) => {
+    try {
+      await updateCustomer(id, { status: newStatus })
+      toast({ title: 'Status da conta atualizado!' })
+      loadData()
+    } catch (error) {
+      toast({ title: 'Erro ao atualizar status', variant: 'destructive' })
+    }
   }
 
   const handleEdit = (customer: RecordModel) => {
@@ -422,14 +438,25 @@ export default function Customers() {
               </SelectContent>
             </Select>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-[200px] h-10 bg-white border-primary/20 shadow-sm">
-                <SelectValue placeholder="Status do Convite" />
+              <SelectTrigger className="w-[180px] h-10 bg-white border-primary/20 shadow-sm">
+                <SelectValue placeholder="Convite" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todos os Status</SelectItem>
+                <SelectItem value="all">Todos (Convite)</SelectItem>
                 <SelectItem value="pending">Pendente</SelectItem>
-                <SelectItem value="manual">Enviado Manualmente</SelectItem>
-                <SelectItem value="automatic">Enviado Automaticamente</SelectItem>
+                <SelectItem value="manual">Manual</SelectItem>
+                <SelectItem value="automatic">Automático</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={accountStatusFilter} onValueChange={setAccountStatusFilter}>
+              <SelectTrigger className="w-[160px] h-10 bg-white border-primary/20 shadow-sm">
+                <SelectValue placeholder="Status da Conta" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todas as Contas</SelectItem>
+                <SelectItem value="pending">Pendente</SelectItem>
+                <SelectItem value="active">Ativa</SelectItem>
+                <SelectItem value="rejected">Rejeitada</SelectItem>
               </SelectContent>
             </Select>
 
@@ -606,10 +633,9 @@ export default function Customers() {
                 <TableHeader className="bg-primary/5">
                   <TableRow>
                     <TableHead className="text-primary font-semibold">Nome</TableHead>
-                    <TableHead className="text-primary font-semibold">Categoria</TableHead>
-                    <TableHead className="text-primary font-semibold">Última Compra</TableHead>
-                    <TableHead className="text-primary font-semibold">Código Indicação</TableHead>
-                    <TableHead className="text-primary font-semibold">Status do Convite</TableHead>
+                    <TableHead className="text-primary font-semibold">Status da Conta</TableHead>
+                    <TableHead className="text-primary font-semibold">Código</TableHead>
+                    <TableHead className="text-primary font-semibold">Convite</TableHead>
                     <TableHead className="text-right text-primary font-semibold">
                       Recompensas
                     </TableHead>
@@ -620,29 +646,36 @@ export default function Customers() {
                   {filteredCustomers.map((c) => {
                     const cStatus = c.invite_status || (c.email_sent ? 'manual' : 'pending')
                     const hasBeenSent = cStatus === 'manual' || cStatus === 'automatic'
+                    const accountStatus = c.status || 'pending'
                     return (
                       <TableRow key={c.id} className="group">
                         <TableCell className="font-medium">
                           <div>{c.name}</div>
                           <div className="text-xs text-slate-400 font-normal">{c.email}</div>
-                        </TableCell>
-                        <TableCell>
-                          {c.category ? (
-                            <span className="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-xs font-medium border border-slate-200">
+                          {c.category && (
+                            <span className="mt-1 inline-block px-1.5 py-0.5 bg-slate-100 text-slate-600 rounded text-[10px] font-medium border border-slate-200">
                               {c.category}
                             </span>
-                          ) : (
-                            '-'
                           )}
                         </TableCell>
                         <TableCell>
-                          {c.last_purchase_date
-                            ? format(new Date(c.last_purchase_date), 'dd/MM/yyyy', { locale: ptBR })
-                            : '-'}
+                          {accountStatus === 'active' ? (
+                            <Badge className="bg-green-100 text-green-700 hover:bg-green-100 shadow-none font-medium">
+                              Ativo
+                            </Badge>
+                          ) : accountStatus === 'rejected' ? (
+                            <Badge className="bg-red-100 text-red-700 hover:bg-red-100 shadow-none font-medium">
+                              Rejeitado
+                            </Badge>
+                          ) : (
+                            <Badge className="bg-yellow-100 text-yellow-700 hover:bg-yellow-100 shadow-none font-medium">
+                              Pendente
+                            </Badge>
+                          )}
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-sm text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
+                            <span className="font-mono text-xs text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded">
                               {c.referral_code}
                             </span>
                             <Button
@@ -657,17 +690,13 @@ export default function Customers() {
                         </TableCell>
                         <TableCell>
                           {cStatus === 'manual' ? (
-                            <span className="px-2.5 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium whitespace-nowrap">
-                              Enviado Man.
-                            </span>
+                            <span className="text-xs text-blue-600 font-medium">Enviado Man.</span>
                           ) : cStatus === 'automatic' ? (
-                            <span className="px-2.5 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium whitespace-nowrap">
+                            <span className="text-xs text-green-600 font-medium">
                               Enviado Auto.
                             </span>
                           ) : (
-                            <span className="px-2.5 py-1 bg-slate-100 text-slate-600 rounded-full text-xs font-medium whitespace-nowrap">
-                              Pendente
-                            </span>
+                            <span className="text-xs text-slate-500 font-medium">Pendente</span>
                           )}
                         </TableCell>
                         <TableCell className="text-right font-semibold text-primary">
@@ -677,39 +706,61 @@ export default function Customers() {
                           }).format(c.total_rewards || 0)}
                         </TableCell>
                         <TableCell>
-                          <div className="flex items-center gap-2 justify-end">
+                          <div className="flex items-center gap-1 justify-end opacity-0 group-hover:opacity-100 transition-opacity">
+                            {accountStatus === 'pending' && (
+                              <>
+                                <Button
+                                  variant="outline"
+                                  size="icon"
+                                  title="Aprovar Parceiro"
+                                  className="h-7 w-7 text-green-600 hover:text-green-700 hover:bg-green-50"
+                                  onClick={() => handleUpdateStatus(c.id, 'active')}
+                                >
+                                  <Check className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="icon"
+                                  title="Rejeitar Parceiro"
+                                  className="h-7 w-7 text-red-600 hover:text-red-700 hover:bg-red-50"
+                                  onClick={() => handleUpdateStatus(c.id, 'rejected')}
+                                >
+                                  <X className="h-4 w-4" />
+                                </Button>
+                              </>
+                            )}
                             <Button
-                              variant="outline"
-                              size="sm"
+                              variant="ghost"
+                              size="icon"
+                              title="Enviar Convite"
                               onClick={() => handleSendInvite(c.id, hasBeenSent)}
                               disabled={sendingInvite === c.id || !c.email}
-                              className="opacity-0 group-hover:opacity-100 transition-opacity text-xs"
+                              className="h-7 w-7"
                             >
                               {sendingInvite === c.id ? (
-                                <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin mr-1.5" />
+                                <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                               ) : (
-                                <Mail className="w-3 h-3 mr-1.5" />
+                                <Mail className="w-4 h-4 text-slate-600" />
                               )}
-                              Convidar
                             </Button>
                             <Button
-                              variant="outline"
-                              size="sm"
+                              variant="ghost"
+                              size="icon"
+                              title="Editar"
                               onClick={() => handleEdit(c)}
-                              className="opacity-0 group-hover:opacity-100 transition-opacity text-xs"
+                              className="h-7 w-7"
                             >
-                              <Edit className="w-3 h-3 mr-1.5" />
-                              Editar
+                              <Edit className="w-4 h-4 text-slate-600" />
                             </Button>
                             <Button
-                              variant="outline"
-                              size="sm"
+                              variant="ghost"
+                              size="icon"
                               asChild
-                              className="opacity-0 group-hover:opacity-100 transition-opacity text-xs"
+                              title="Ver Detalhes"
+                              className="h-7 w-7"
                             >
                               <Link to={`/customers/${c.id}`}>
-                                <Eye className="w-3 h-3 mr-1.5" />
-                                Ver
+                                <Eye className="w-4 h-4 text-slate-600" />
                               </Link>
                             </Button>
                           </div>
