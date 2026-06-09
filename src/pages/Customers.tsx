@@ -1,7 +1,8 @@
 import { useEffect, useState, useMemo } from 'react'
 import { getCustomers, createCustomer, sendInvite } from '@/services/customers'
+import { getReferrals } from '@/services/referrals'
 import { RecordModel } from 'pocketbase'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import {
   Table,
   TableBody,
@@ -11,6 +12,9 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
+import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts'
 import {
   Dialog,
   DialogContent,
@@ -18,6 +22,7 @@ import {
   DialogTitle,
   DialogTrigger,
   DialogDescription,
+  DialogFooter,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -49,7 +54,31 @@ import {
 
 export default function Customers() {
   const [customers, setCustomers] = useState<RecordModel[]>([])
+  const [referrals, setReferrals] = useState<RecordModel[]>([])
   const [open, setOpen] = useState(false)
+
+  const [exportModalOpen, setExportModalOpen] = useState(false)
+  const [exportFields, setExportFields] = useState({
+    name: true,
+    email: true,
+    phone: true,
+    referral_code: true,
+    total_rewards: true,
+    category: true,
+    last_purchase_date: true,
+    invite_status: true,
+  })
+
+  const exportFieldLabels: Record<string, string> = {
+    name: 'Nome',
+    email: 'Email',
+    phone: 'Telefone',
+    referral_code: 'Código Indicação',
+    total_rewards: 'Recompensas',
+    category: 'Categoria',
+    last_purchase_date: 'Última Compra',
+    invite_status: 'Status Convite',
+  }
 
   const [searchTerm, setSearchTerm] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
@@ -80,8 +109,9 @@ export default function Customers() {
   const [editErrors, setEditErrors] = useState<Record<string, string>>({})
 
   const loadData = async () => {
-    const data = await getCustomers()
-    setCustomers(data)
+    const [customersData, referralsData] = await Promise.all([getCustomers(), getReferrals()])
+    setCustomers(customersData)
+    setReferrals(referralsData)
   }
 
   useEffect(() => {
@@ -89,6 +119,7 @@ export default function Customers() {
   }, [])
 
   useRealtime('customers', () => loadData())
+  useRealtime('referrals', () => loadData())
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(searchTerm), 300)
@@ -193,26 +224,84 @@ export default function Customers() {
     }
   }
 
-  const handleExportCSV = () => {
-    const rows = filteredCustomers.map((c) => ({
-      Nome: c.name,
-      Email: c.email || '',
-      Telefone: c.phone || '',
-      'Ultima Compra': c.last_purchase_date
-        ? format(new Date(c.last_purchase_date), 'dd/MM/yyyy')
-        : '',
-      Categoria: c.category || '',
-      'Codigo Indicacao': c.referral_code,
-      Recompensas: c.total_rewards || 0,
-      'Status Convite':
-        c.invite_status === 'manual'
-          ? 'Enviado Manualmente'
-          : c.invite_status === 'automatic'
-            ? 'Enviado Automaticamente'
-            : 'Pendente',
-    }))
+  const handleConfirmExport = () => {
+    const rows = filteredCustomers.map((c) => {
+      const row: Record<string, any> = {}
+      if (exportFields.name) row['Nome'] = c.name
+      if (exportFields.email) row['Email'] = c.email || ''
+      if (exportFields.phone) row['Telefone'] = c.phone || ''
+      if (exportFields.referral_code) row['Código Indicação'] = c.referral_code
+      if (exportFields.total_rewards) row['Recompensas'] = c.total_rewards || 0
+      if (exportFields.category) row['Categoria'] = c.category || ''
+      if (exportFields.last_purchase_date)
+        row['Última Compra'] = c.last_purchase_date
+          ? format(new Date(c.last_purchase_date), 'dd/MM/yyyy')
+          : ''
+
+      const cStatus = c.invite_status || (c.email_sent ? 'manual' : 'pending')
+      if (exportFields.invite_status) {
+        row['Status Convite'] =
+          cStatus === 'manual'
+            ? 'Enviado Manualmente'
+            : cStatus === 'automatic'
+              ? 'Enviado Automaticamente'
+              : 'Pendente'
+      }
+      return row
+    })
     exportToCSV('clientes.csv', rows)
+    setExportModalOpen(false)
   }
+
+  const pieChartConfig = {
+    rating1: { label: '1 Estrela', color: '#ef4444' },
+    rating2: { label: '2 Estrelas', color: '#f97316' },
+    rating3: { label: '3 Estrelas', color: '#eab308' },
+    rating4: { label: '4 Estrelas', color: '#84cc16' },
+    rating5: { label: '5 Estrelas', color: '#22c55e' },
+  }
+
+  const pieData = useMemo(() => {
+    const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
+    referrals.forEach((r) => {
+      if (r.evaluation_rating) counts[r.evaluation_rating as keyof typeof counts]++
+    })
+    return Object.entries(counts)
+      .filter(([_, count]) => count > 0)
+      .map(([rating, count]) => ({
+        name: `${rating} Estrelas`,
+        count,
+        fill: pieChartConfig[`rating${rating}` as keyof typeof pieChartConfig].color,
+      }))
+  }, [referrals])
+
+  const barChartConfig = {
+    count: { label: 'Avaliações', color: 'hsl(var(--primary))' },
+  }
+
+  const barData = useMemo(() => {
+    const months = Array.from({ length: 6 }).map((_, i) => {
+      const d = new Date()
+      d.setMonth(d.getMonth() - (5 - i))
+      return {
+        label: format(d, 'MMM/yy', { locale: ptBR }),
+        month: d.getMonth(),
+        year: d.getFullYear(),
+        count: 0,
+      }
+    })
+
+    referrals.forEach((r) => {
+      if (r.evaluation_rating) {
+        const d = new Date(r.created)
+        const m = months.find((x) => x.month === d.getMonth() && x.year === d.getFullYear())
+        if (m) m.count++
+      }
+    })
+    return months
+  }, [referrals])
+
+  const hasRatings = pieData.length > 0
 
   return (
     <div className="space-y-6 animate-fade-in pb-10">
@@ -257,14 +346,48 @@ export default function Customers() {
               <SelectItem value="automatic">Enviado Automaticamente</SelectItem>
             </SelectContent>
           </Select>
-          <Button
-            variant="outline"
-            onClick={handleExportCSV}
-            className="h-10 bg-white text-primary border-primary/20 hover:bg-primary/5"
-          >
-            <Download className="w-4 h-4 mr-2" />
-            Exportar
-          </Button>
+          <Dialog open={exportModalOpen} onOpenChange={setExportModalOpen}>
+            <DialogTrigger asChild>
+              <Button
+                variant="outline"
+                className="h-10 bg-white text-primary border-primary/20 hover:bg-primary/5"
+              >
+                <Download className="w-4 h-4 mr-2" />
+                Exportar
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>Exportar Clientes</DialogTitle>
+                <DialogDescription>
+                  Selecione as colunas que deseja incluir na exportação.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid grid-cols-2 gap-4 py-4">
+                {Object.entries(exportFields).map(([key, value]) => (
+                  <div key={key} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={`export-${key}`}
+                      checked={value}
+                      onCheckedChange={(checked) =>
+                        setExportFields((prev) => ({ ...prev, [key]: !!checked }))
+                      }
+                    />
+                    <Label htmlFor={`export-${key}`} className="text-sm font-medium">
+                      {exportFieldLabels[key]}
+                    </Label>
+                  </div>
+                ))}
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setExportModalOpen(false)}>
+                  Cancelar
+                </Button>
+                <Button onClick={handleConfirmExport}>Exportar CSV</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
               <Button className="shadow-md h-10 bg-primary hover:bg-primary/90 text-primary-foreground">
@@ -330,6 +453,60 @@ export default function Customers() {
             </DialogContent>
           </Dialog>
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <Card className="shadow-subtle border-0">
+          <CardHeader>
+            <CardTitle className="text-lg">Distribuição de Satisfação</CardTitle>
+            <CardDescription>Avaliações de indicações (1 a 5 estrelas)</CardDescription>
+          </CardHeader>
+          <CardContent className="h-[300px] flex items-center justify-center pb-6">
+            {hasRatings ? (
+              <ChartContainer config={pieChartConfig} className="w-full h-full min-h-[250px]">
+                <PieChart>
+                  <Pie
+                    data={pieData}
+                    dataKey="count"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={80}
+                  >
+                    {pieData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.fill} />
+                    ))}
+                  </Pie>
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                </PieChart>
+              </ChartContainer>
+            ) : (
+              <p className="text-slate-500 text-sm">Nenhum dado disponível para análise</p>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="shadow-subtle border-0">
+          <CardHeader>
+            <CardTitle className="text-lg">Evolução de Avaliações</CardTitle>
+            <CardDescription>Quantidade de avaliações recebidas (últimos 6 meses)</CardDescription>
+          </CardHeader>
+          <CardContent className="h-[300px] flex items-center justify-center pb-6">
+            {hasRatings ? (
+              <ChartContainer config={barChartConfig} className="w-full h-full min-h-[250px]">
+                <BarChart data={barData}>
+                  <CartesianGrid vertical={false} strokeDasharray="3 3" />
+                  <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={10} />
+                  <YAxis tickLine={false} axisLine={false} tickMargin={10} allowDecimals={false} />
+                  <ChartTooltip content={<ChartTooltipContent />} />
+                  <Bar dataKey="count" fill="var(--color-count)" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ChartContainer>
+            ) : (
+              <p className="text-slate-500 text-sm">Nenhum dado disponível para análise</p>
+            )}
+          </CardContent>
+        </Card>
       </div>
 
       <Card className="shadow-subtle border-0">
