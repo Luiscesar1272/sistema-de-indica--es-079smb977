@@ -264,8 +264,8 @@ export default function CustomerDetails() {
                     </span>
                   </div>
                 </div>
-                {customer.document_file && (
-                  <div className="mt-3">
+                <div className="mt-3">
+                  {customer.document_file ? (
                     <Button variant="outline" size="sm" asChild>
                       <a
                         href={pb.files.getURL(customer, customer.document_file)}
@@ -275,8 +275,13 @@ export default function CustomerDetails() {
                         <FileText className="w-4 h-4 mr-2" /> Ver Documento de ID
                       </a>
                     </Button>
-                  </div>
-                )}
+                  ) : (
+                    <div className="flex items-center gap-2 text-sm text-slate-400">
+                      <FileText className="w-4 h-4" />
+                      <span>Documento não fornecido</span>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
             <div className="text-right">
@@ -407,7 +412,8 @@ export default function CustomerDetails() {
                   <TableHead className="text-right">Valor Venda</TableHead>
                   <TableHead className="text-right">Comissão</TableHead>
                   <TableHead className="text-center">Status Comissão</TableHead>
-                  <TableHead className="text-center">NF & Avaliação</TableHead>
+                  <TableHead className="text-center">Nota Fiscal</TableHead>
+                  <TableHead className="text-center">Avaliação</TableHead>
                   <TableHead className="w-[50px]"></TableHead>
                 </TableRow>
               </TableHeader>
@@ -506,35 +512,48 @@ export default function CustomerDetails() {
                         </div>
                       </TableCell>
                       <TableCell className="text-center">
-                        <div className="flex flex-col items-center gap-2">
-                          {r.invoice_file && (
-                            <a
-                              href={pb.files.getURL(r, r.invoice_file)}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="text-[10px] font-medium text-purple-600 hover:underline bg-purple-50 px-2 py-1 rounded"
-                            >
-                              Ver NF
-                            </a>
-                          )}
-                          {r.evaluation_rating ? (
-                            <div className="flex flex-col items-center text-center max-w-[120px]">
-                              <span className="text-xs font-semibold text-yellow-600 flex items-center">
-                                ★ {r.evaluation_rating}/5
-                              </span>
-                              {r.evaluation_comment && (
+                        {r.invoice_file ? (
+                          <a
+                            href={pb.files.getURL(r, r.invoice_file)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-xs font-medium text-purple-600 hover:underline bg-purple-50 px-2 py-1 rounded inline-block"
+                          >
+                            Ver NF
+                          </a>
+                        ) : (
+                          <span className="text-xs text-slate-400">-</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-center">
+                        {r.evaluation_rating ? (
+                          <div className="flex flex-col items-center text-center max-w-[150px] mx-auto">
+                            <span className="text-sm font-semibold text-yellow-500 flex items-center">
+                              {Array.from({ length: 5 }).map((_, i) => (
                                 <span
-                                  className="text-[10px] text-slate-500 truncate w-full"
-                                  title={r.evaluation_comment}
+                                  key={i}
+                                  className={
+                                    i < (r.evaluation_rating as number)
+                                      ? 'text-yellow-500'
+                                      : 'text-slate-200'
+                                  }
                                 >
-                                  "{r.evaluation_comment}"
+                                  ★
                                 </span>
-                              )}
-                            </div>
-                          ) : (
-                            <span className="text-[10px] text-slate-400">-</span>
-                          )}
-                        </div>
+                              ))}
+                            </span>
+                            {r.evaluation_comment && (
+                              <span
+                                className="text-xs text-slate-500 truncate w-full mt-1"
+                                title={r.evaluation_comment}
+                              >
+                                "{r.evaluation_comment}"
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-xs text-slate-400">Sem avaliação</span>
+                        )}
                       </TableCell>
                       <TableCell>
                         {r.status === 'converted' && (
