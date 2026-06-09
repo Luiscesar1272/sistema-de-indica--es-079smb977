@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-06-09T17:55:02.580Z",
+  "generatedAt": "2026-06-09T20:41:05.515Z",
   "collections": [
     {
       "name": "users",
@@ -48,8 +48,8 @@
       "name": "customers",
       "type": "base",
       "apiRules": {
-        "list": "@request.auth.id != ''",
-        "view": "@request.auth.id != ''",
+        "list": "",
+        "view": "",
         "create": "",
         "update": "@request.auth.id != ''",
         "delete": "@request.auth.id != ''"
