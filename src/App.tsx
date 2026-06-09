@@ -21,6 +21,7 @@ import NotFound from '@/pages/NotFound'
 import NotificationLogs from '@/pages/NotificationLogs'
 import PartnerLogin from '@/pages/PartnerLogin'
 import PartnerDashboard from '@/pages/PartnerDashboard'
+import PartnerRegistration from '@/pages/PartnerRegistration'
 
 const App = () => (
   <BrowserRouter future={{ v7_startTransition: false, v7_relativeSplatPath: false }}>
@@ -52,6 +53,7 @@ const App = () => (
           <Route path="/login" element={<Login />} />
           <Route path="/partner/login" element={<PartnerLogin />} />
           <Route path="/partner/dashboard" element={<PartnerDashboard />} />
+          <Route path="/seja-um-parceiro" element={<PartnerRegistration />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </TooltipProvider>

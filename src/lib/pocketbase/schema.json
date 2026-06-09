@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-06-09T15:19:22.801Z",
+  "generatedAt": "2026-06-09T15:50:09.939Z",
   "collections": [
     {
       "name": "users",
@@ -50,7 +50,7 @@
       "apiRules": {
         "list": "@request.auth.id != ''",
         "view": "@request.auth.id != ''",
-        "create": "@request.auth.id != ''",
+        "create": "",
         "update": "@request.auth.id != ''",
         "delete": "@request.auth.id != ''"
       },
@@ -143,7 +143,10 @@
           "system": false
         }
       ],
-      "indexes": ["CREATE UNIQUE INDEX idx_customers_code ON customers (referral_code)"]
+      "indexes": [
+        "CREATE UNIQUE INDEX idx_customers_code ON customers (referral_code)",
+        "CREATE UNIQUE INDEX `idx_customers_email` ON `customers` (email) WHERE email != ''"
+      ]
     },
     {
       "name": "referrals",
