@@ -16,8 +16,10 @@ import {
   Upload,
   CheckCircle2,
   MousePointerClick,
+  Medal,
 } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
+import { Progress } from '@/components/ui/progress'
 import pb from '@/lib/pocketbase/client'
 import logoImg from '@/assets/editedimage1780681866880-d9677.png'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from 'recharts'
@@ -93,6 +95,29 @@ export default function PartnerDashboard() {
     localStorage.removeItem('partnerAuth')
     navigate('/partner/login')
   }
+
+  const gamification = useMemo(() => {
+    const convertedCount = referrals.filter((r) => r.status === 'converted').length
+    let tier = 'Bronze'
+    let nextThreshold = 10
+    let progressValue = 0
+
+    if (convertedCount >= 25) {
+      tier = 'Ouro'
+      nextThreshold = convertedCount
+      progressValue = 100
+    } else if (convertedCount >= 10) {
+      tier = 'Prata'
+      nextThreshold = 25
+      progressValue = (convertedCount / nextThreshold) * 100
+    } else {
+      tier = 'Bronze'
+      nextThreshold = 10
+      progressValue = (convertedCount / nextThreshold) * 100
+    }
+
+    return { convertedCount, tier, nextThreshold, progressValue }
+  }, [referrals])
 
   const chartData = useMemo(() => {
     const months: Record<string, number> = {}
@@ -332,6 +357,44 @@ export default function PartnerDashboard() {
                 </CardContent>
               </Card>
             </div>
+
+            <Card className="border-0 shadow-elevation">
+              <CardContent className="p-8 flex flex-col sm:flex-row items-center gap-6">
+                <div
+                  className={`p-5 rounded-full flex-shrink-0 ${
+                    gamification.tier === 'Ouro'
+                      ? 'bg-yellow-100 text-yellow-600'
+                      : gamification.tier === 'Prata'
+                        ? 'bg-slate-200 text-slate-600'
+                        : 'bg-orange-100 text-orange-700'
+                  }`}
+                >
+                  <Medal className="w-10 h-10" />
+                </div>
+                <div className="flex-1 w-full">
+                  <h3 className="font-bold text-xl text-slate-800 mb-1">
+                    Parceiro {gamification.tier}
+                  </h3>
+                  {gamification.tier !== 'Ouro' ? (
+                    <>
+                      <div className="flex justify-between text-sm text-slate-600 font-medium mb-2 mt-2">
+                        <span>{gamification.convertedCount} conversões</span>
+                        <span>
+                          {gamification.convertedCount}/{gamification.nextThreshold} para tornar-se{' '}
+                          {gamification.tier === 'Bronze' ? 'Prata' : 'Ouro'}
+                        </span>
+                      </div>
+                      <Progress value={gamification.progressValue} className="h-3 bg-slate-100" />
+                    </>
+                  ) : (
+                    <p className="text-sm text-slate-500 mt-2">
+                      Parabéns! Você alcançou o nível máximo de parceiro com{' '}
+                      {gamification.convertedCount} conversões.
+                    </p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
 
             <Card className="border-0 shadow-elevation">
               <CardContent className="p-8">

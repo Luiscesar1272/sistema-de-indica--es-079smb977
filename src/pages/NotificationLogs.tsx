@@ -29,7 +29,9 @@ export default function NotificationLogs() {
           (log) =>
             log.action.toLowerCase().includes('email') ||
             log.action.toLowerCase().includes('notificação') ||
-            log.action.toLowerCase().includes('aviso'),
+            log.action.toLowerCase().includes('aviso') ||
+            log.action.includes('welcome_email_sent') ||
+            log.action.includes('referrer_notification_sent'),
         )
         setLogs(emails)
         setFilteredLogs(emails)
@@ -95,9 +97,9 @@ export default function NotificationLogs() {
             <TableHeader className="bg-slate-50">
               <TableRow>
                 <TableHead className="w-[180px]">Data/Hora</TableHead>
+                <TableHead>Destinatário</TableHead>
                 <TableHead>Ação / Assunto</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Detalhes</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -117,13 +119,17 @@ export default function NotificationLogs() {
                 filteredLogs.map((log) => {
                   const isSuccess =
                     !log.details?.error && !log.action.toLowerCase().includes('falha')
+                  const recipient = log.details?.recipient || log.details?.email || 'N/A'
+                  const subject = log.details?.subject || log.action
+
                   return (
                     <TableRow key={log.id}>
                       <TableCell className="text-sm font-medium text-slate-600">
                         {format(new Date(log.created), 'dd/MM/yyyy HH:mm', { locale: ptBR })}
                       </TableCell>
-                      <TableCell className="text-sm text-slate-800 font-semibold">
-                        {log.action}
+                      <TableCell className="text-sm text-slate-800">{recipient}</TableCell>
+                      <TableCell className="text-sm text-slate-600 font-medium">
+                        {subject}
                       </TableCell>
                       <TableCell>
                         {isSuccess ? (
@@ -132,16 +138,14 @@ export default function NotificationLogs() {
                             Enviado
                           </span>
                         ) : (
-                          <span className="flex items-center gap-1.5 text-red-600 bg-red-50 px-2.5 py-1 rounded-full text-xs font-medium w-fit">
+                          <span
+                            className="flex items-center gap-1.5 text-red-600 bg-red-50 px-2.5 py-1 rounded-full text-xs font-medium w-fit"
+                            title={log.details?.error}
+                          >
                             <XCircle className="w-3.5 h-3.5" />
                             Falha
                           </span>
                         )}
-                      </TableCell>
-                      <TableCell className="text-xs text-slate-500 font-mono max-w-xs truncate">
-                        {log.details?.recipient ||
-                          log.details?.email ||
-                          JSON.stringify(log.details)}
                       </TableCell>
                     </TableRow>
                   )

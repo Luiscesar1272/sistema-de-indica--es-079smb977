@@ -148,12 +148,12 @@ export default function Settings() {
 
         <Card className="shadow-subtle border-0">
           <CardHeader>
-            <CardTitle>Template de Email (Boas-vindas Parceiros)</CardTitle>
+            <CardTitle>Configurações de E-mail (Boas-vindas)</CardTitle>
             <CardDescription>
-              Personalize o email de boas-vindas enviado automaticamente ao aprovar um parceiro.{' '}
+              Personalize o email de boas-vindas enviado a novos leads e ao aprovar um parceiro.{' '}
               <br />
-              Variáveis disponíveis: <strong>{`{{name}}`}</strong> (nome do parceiro),{' '}
-              <strong>{`{{referral_code}}`}</strong> (código de indicação).
+              Variáveis disponíveis: <strong>{`{{name}}`}</strong> (nome do lead/parceiro),{' '}
+              <strong>{`{{referral_code}}`}</strong> (código de indicação, apenas para parceiros).
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">

@@ -44,8 +44,28 @@ onRecordAfterUpdateSuccess((e) => {
           }),
         })
         $app.logger().info('Welcome email sent via Resend', 'to', email)
+
+        try {
+          const log = new Record($app.findCollectionByNameOrId('activity_logs'))
+          log.set('action', 'welcome_email_sent')
+          log.set('category', 'system')
+          log.set('details', { email: email, subject: subject, customer_id: e.record.id })
+          $app.saveNoValidate(log)
+        } catch (logErr) {}
       } catch (err) {
         $app.logger().error('Failed to send welcome email via Resend', 'error', err.message)
+        try {
+          const log = new Record($app.findCollectionByNameOrId('activity_logs'))
+          log.set('action', 'welcome_email_sent (Falha)')
+          log.set('category', 'system')
+          log.set('details', {
+            email: email,
+            subject: subject,
+            customer_id: e.record.id,
+            error: err.message,
+          })
+          $app.saveNoValidate(log)
+        } catch (logErr) {}
       }
     }
   }

@@ -8,7 +8,7 @@ onRecordAfterCreateSuccess((e) => {
   const resendApiKey = $secrets.get('RESEND_API_KEY')
   if (!resendApiKey) return e.next()
 
-  const sendEmail = (to, subject, html) => {
+  const sendEmail = (to, subject, html, actionName) => {
     try {
       $http.send({
         url: 'https://api.resend.com/emails',
@@ -24,8 +24,30 @@ onRecordAfterCreateSuccess((e) => {
           html: html,
         }),
       })
+
+      try {
+        const log = new Record($app.findCollectionByNameOrId('activity_logs'))
+        log.set('action', actionName)
+        log.set('category', 'system')
+        log.set('details', { email: to, subject: subject, referral_id: record.id })
+        $app.saveNoValidate(log)
+      } catch (err) {
+        $app.logger().error('Activity log failed', 'error', err.message)
+      }
     } catch (err) {
       $app.logger().error('Resend failed', 'error', err.message)
+      try {
+        const log = new Record($app.findCollectionByNameOrId('activity_logs'))
+        log.set('action', actionName + ' (Falha)')
+        log.set('category', 'system')
+        log.set('details', {
+          email: to,
+          subject: subject,
+          error: err.message,
+          referral_id: record.id,
+        })
+        $app.saveNoValidate(log)
+      } catch (logErr) {}
     }
   }
 
@@ -48,7 +70,12 @@ onRecordAfterCreateSuccess((e) => {
   ) {
     let html = settings.getString('welcome_email_body')
     html = html.replace(/{{name}}/g, record.getString('referred_name') || '')
-    sendEmail(referredEmail, settings.getString('welcome_email_subject'), html)
+    sendEmail(
+      referredEmail,
+      settings.getString('welcome_email_subject'),
+      html,
+      'welcome_email_sent',
+    )
   }
 
   const referrerId = record.getString('referrer_id')
@@ -59,7 +86,7 @@ onRecordAfterCreateSuccess((e) => {
         const refName = (referrer.getString('name') || '').split(' ')[0]
         const subject = 'Nova Indicação Recebida! 🎉'
         const html = `<p>Olá ${refName},</p><p>Ótimas notícias! <strong>${record.getString('referred_name')}</strong> acabou de se cadastrar através do seu link de indicação.</p><p>Acesse seu painel para acompanhar o status.</p>`
-        sendEmail(referrer.getString('email'), subject, html)
+        sendEmail(referrer.getString('email'), subject, html, 'referrer_notification_sent')
       }
     } catch (_) {}
   }
