@@ -37,8 +37,9 @@ import { useToast } from '@/hooks/use-toast'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { useRealtime } from '@/hooks/use-realtime'
-import { Copy, Eye, Mail, Edit, Search, Download } from 'lucide-react'
+import { Copy, Eye, Mail, Edit, Search, Download, FilterX, SortDesc } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { Leaderboard } from '@/components/Leaderboard'
 import { extractFieldErrors } from '@/lib/pocketbase/errors'
 import { exportToCSV } from '@/lib/utils'
 import {
@@ -100,6 +101,7 @@ export default function Customers() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [accountStatusFilter, setAccountStatusFilter] = useState('all')
+  const [sortBy, setSortBy] = useState('created_desc')
 
   const [formData, setFormData] = useState({
     name: '',
@@ -115,6 +117,17 @@ export default function Customers() {
 
   const [editOpen, setEditOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
+  const clearFilters = () => {
+    setSearchTerm('')
+    setCategoryFilter('all')
+    setStatusFilter('all')
+    setAccountStatusFilter('all')
+    setDateFilter('all')
+    setCustomStartDate('')
+    setCustomEndDate('')
+    setSortBy('created_desc')
+  }
+
   const [editFormData, setEditFormData] = useState({
     name: '',
     email: '',
@@ -147,7 +160,7 @@ export default function Customers() {
   }, [referrals, isDateInRange])
 
   const filteredCustomers = useMemo(() => {
-    return customers.filter((c) => {
+    const filtered = customers.filter((c) => {
       const matchesDate = isDateInRange(c.created)
       const matchesSearch =
         c.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
@@ -162,7 +175,25 @@ export default function Customers() {
         matchesDate && matchesSearch && matchesStatus && matchesCategory && matchesAccountStatus
       )
     })
-  }, [customers, debouncedSearch, statusFilter, categoryFilter, accountStatusFilter, isDateInRange])
+
+    return filtered.sort((a, b) => {
+      if (sortBy === 'created_desc')
+        return new Date(b.created).getTime() - new Date(a.created).getTime()
+      if (sortBy === 'created_asc')
+        return new Date(a.created).getTime() - new Date(b.created).getTime()
+      if (sortBy === 'rewards_desc') return (b.total_rewards || 0) - (a.total_rewards || 0)
+      if (sortBy === 'rewards_asc') return (a.total_rewards || 0) - (b.total_rewards || 0)
+      return 0
+    })
+  }, [
+    customers,
+    debouncedSearch,
+    statusFilter,
+    categoryFilter,
+    accountStatusFilter,
+    isDateInRange,
+    sortBy,
+  ])
 
   const uniqueCategories = useMemo(() => {
     const cats = new Set<string>()
@@ -411,6 +442,9 @@ export default function Customers() {
               </span>
             )}
           </TabsTrigger>
+          <TabsTrigger value="leaderboard" className="data-[state=active]:bg-white px-4 py-2">
+            Ranking
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="customers" className="space-y-6">
@@ -459,6 +493,30 @@ export default function Customers() {
                 <SelectItem value="rejected">Rejeitada</SelectItem>
               </SelectContent>
             </Select>
+
+            <Select value={sortBy} onValueChange={setSortBy}>
+              <SelectTrigger className="w-[180px] h-10 bg-white border-primary/20 shadow-sm">
+                <div className="flex items-center gap-2 w-full">
+                  <SortDesc className="w-4 h-4 text-primary/60 shrink-0" />
+                  <SelectValue placeholder="Ordenar por" />
+                </div>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="created_desc">Mais Recentes</SelectItem>
+                <SelectItem value="created_asc">Mais Antigos</SelectItem>
+                <SelectItem value="rewards_desc">Maior Recompensa</SelectItem>
+                <SelectItem value="rewards_asc">Menor Recompensa</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <Button
+              variant="ghost"
+              onClick={clearFilters}
+              className="h-10 text-slate-500 hover:text-primary hover:bg-primary/5"
+            >
+              <FilterX className="w-4 h-4 mr-2" />
+              Limpar Filtros
+            </Button>
 
             <Dialog open={exportModalOpen} onOpenChange={setExportModalOpen}>
               <DialogTrigger asChild>
@@ -790,6 +848,10 @@ export default function Customers() {
 
         <TabsContent value="alerts" className="space-y-6">
           <CustomersAlerts lowRatingReferrals={lowRatingReferrals} />
+        </TabsContent>
+
+        <TabsContent value="leaderboard" className="space-y-6">
+          <Leaderboard customers={customers} />
         </TabsContent>
       </Tabs>
 

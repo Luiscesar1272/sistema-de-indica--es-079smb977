@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-06-09T16:09:12.039Z",
+  "generatedAt": "2026-06-09T17:40:00.301Z",
   "collections": [
     {
       "name": "users",
@@ -153,7 +153,9 @@
       "indexes": [
         "CREATE UNIQUE INDEX idx_customers_code ON customers (referral_code)",
         "CREATE UNIQUE INDEX `idx_customers_email` ON `customers` (email) WHERE email != ''",
-        "CREATE INDEX `idx_customers_status` ON `customers` (status)"
+        "CREATE INDEX `idx_customers_status` ON `customers` (status)",
+        "CREATE INDEX `idx_customers_created` ON `customers` (created)",
+        "CREATE INDEX `idx_customers_total_rewards` ON `customers` (total_rewards)"
       ]
     },
     {
