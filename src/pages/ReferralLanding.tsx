@@ -14,7 +14,7 @@ import { useToast } from '@/hooks/use-toast'
 
 export default function ReferralLanding() {
   const { code } = useParams<{ code: string }>()
-  const [referrer, setReferrer] = useState<RecordModel | null>(null)
+  const [referrer, setReferrer] = useState<any>(null)
   const [error, setError] = useState(false)
   const [success, setSuccess] = useState(false)
   const [formData, setFormData] = useState({ name: '', email: '', phone: '' })
@@ -60,7 +60,11 @@ export default function ReferralLanding() {
   }
 
   if (error)
-    return <div className="text-center py-20 text-slate-500">Link de indicação inválido.</div>
+    return (
+      <div className="text-center py-20 text-slate-500">
+        Link de indicação inválido ou parceiro inativo.
+      </div>
+    )
   if (!referrer) return <div className="text-center py-20">Carregando...</div>
 
   if (success) {
@@ -103,19 +107,17 @@ export default function ReferralLanding() {
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-base font-semibold">Email</Label>
+              <Label className="text-base font-semibold">Email (Opcional)</Label>
               <Input
                 type="email"
-                required
                 className="h-12 text-base bg-slate-50 border-slate-200 focus-visible:ring-primary"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-base font-semibold">WhatsApp</Label>
+              <Label className="text-base font-semibold">WhatsApp (Opcional)</Label>
               <Input
-                required
                 className="h-12 text-base bg-slate-50 border-slate-200 focus-visible:ring-primary"
                 placeholder="(11) 99999-9999"
                 value={formData.phone}

@@ -29,6 +29,16 @@ onRecordAfterCreateSuccess((e) => {
     }
   }
 
+  try {
+    const log = new Record($app.findCollectionByNameOrId('activity_logs'))
+    log.set('action', 'Nova Indicação')
+    log.set('category', 'system')
+    log.set('details', { referral_id: record.id, referred_name: record.getString('referred_name') })
+    $app.saveNoValidate(log)
+  } catch (err) {
+    $app.logger().error('Activity log failed', 'error', err.message)
+  }
+
   const referredEmail = record.getString('referred_email')
   if (
     referredEmail &&

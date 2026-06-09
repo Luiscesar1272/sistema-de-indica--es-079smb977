@@ -37,7 +37,20 @@ import { useToast } from '@/hooks/use-toast'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { useRealtime } from '@/hooks/use-realtime'
-import { Copy, Eye, Mail, Edit, Search, Download, FilterX, SortDesc, Check, X } from 'lucide-react'
+import {
+  Copy,
+  Eye,
+  Mail,
+  Edit,
+  Search,
+  Download,
+  FilterX,
+  SortDesc,
+  Check,
+  X,
+  MousePointerClick,
+  Users,
+} from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Leaderboard } from '@/components/Leaderboard'
 import { extractFieldErrors } from '@/lib/pocketbase/errors'
@@ -81,6 +94,7 @@ export default function Customers() {
     referral_code: true,
     total_rewards: true,
     click_count: true,
+    referrals_count: true,
     category: true,
     last_purchase_date: true,
     invite_status: true,
@@ -93,6 +107,7 @@ export default function Customers() {
     referral_code: 'Código Indicação',
     total_rewards: 'Recompensas',
     click_count: 'Cliques',
+    referrals_count: 'Indicações',
     category: 'Categoria',
     last_purchase_date: 'Última Compra',
     invite_status: 'Status Convite',
@@ -161,6 +176,10 @@ export default function Customers() {
     return referrals.filter((r) => isDateInRange(r.created))
   }, [referrals, isDateInRange])
 
+  const getReferralCount = (customerId: string) => {
+    return referrals.filter((r) => r.referrer_id === customerId).length
+  }
+
   const filteredCustomers = useMemo(() => {
     const filtered = customers.filter((c) => {
       const matchesDate = isDateInRange(c.created)
@@ -186,10 +205,12 @@ export default function Customers() {
       if (sortBy === 'rewards_desc') return (b.total_rewards || 0) - (a.total_rewards || 0)
       if (sortBy === 'rewards_asc') return (a.total_rewards || 0) - (b.total_rewards || 0)
       if (sortBy === 'clicks_desc') return (b.click_count || 0) - (a.click_count || 0)
+      if (sortBy === 'referrals_desc') return getReferralCount(b.id) - getReferralCount(a.id)
       return 0
     })
   }, [
     customers,
+    referrals,
     debouncedSearch,
     statusFilter,
     categoryFilter,
@@ -219,7 +240,8 @@ export default function Customers() {
   }, [referrals])
 
   const handleCopyLink = (code: string) => {
-    navigator.clipboard.writeText(`https://sistema-de-indicacoes-7549a.goskip.app/ref/${code}`)
+    const baseUrl = window.location.origin
+    navigator.clipboard.writeText(`${baseUrl}/i/${code}`)
     toast({ title: 'Link copiado para a área de transferência!' })
   }
 
@@ -313,6 +335,7 @@ export default function Customers() {
       if (exportFields.referral_code) row['Código Indicação'] = c.referral_code
       if (exportFields.total_rewards) row['Recompensas'] = c.total_rewards || 0
       if (exportFields.click_count) row['Cliques'] = c.click_count || 0
+      if (exportFields.referrals_count) row['Indicações'] = getReferralCount(c.id)
       if (exportFields.category) row['Categoria'] = c.category || ''
       if (exportFields.last_purchase_date)
         row['Última Compra'] = c.last_purchase_date
@@ -511,6 +534,7 @@ export default function Customers() {
                 <SelectItem value="rewards_desc">Maior Recompensa</SelectItem>
                 <SelectItem value="rewards_asc">Menor Recompensa</SelectItem>
                 <SelectItem value="clicks_desc">Mais Cliques</SelectItem>
+                <SelectItem value="referrals_desc">Mais Indicações</SelectItem>
               </SelectContent>
             </Select>
 
@@ -699,7 +723,18 @@ export default function Customers() {
                     <TableHead className="text-primary font-semibold">Status da Conta</TableHead>
                     <TableHead className="text-primary font-semibold">Código</TableHead>
                     <TableHead className="text-primary font-semibold">Convite</TableHead>
-                    <TableHead className="text-right text-primary font-semibold">Cliques</TableHead>
+                    <TableHead className="text-right text-primary font-semibold">
+                      <div className="flex items-center justify-end gap-1">
+                        <MousePointerClick className="w-4 h-4" />
+                        Cliques
+                      </div>
+                    </TableHead>
+                    <TableHead className="text-right text-primary font-semibold">
+                      <div className="flex items-center justify-end gap-1">
+                        <Users className="w-4 h-4" />
+                        Indicações
+                      </div>
+                    </TableHead>
                     <TableHead className="text-right text-primary font-semibold">
                       Recompensas
                     </TableHead>
@@ -765,6 +800,9 @@ export default function Customers() {
                         </TableCell>
                         <TableCell className="text-right font-semibold text-slate-700">
                           {c.click_count || 0}
+                        </TableCell>
+                        <TableCell className="text-right font-semibold text-slate-700">
+                          {getReferralCount(c.id)}
                         </TableCell>
                         <TableCell className="text-right font-semibold text-primary">
                           {new Intl.NumberFormat('pt-BR', {
