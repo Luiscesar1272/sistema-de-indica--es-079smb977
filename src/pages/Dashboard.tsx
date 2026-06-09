@@ -11,6 +11,15 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/
 import { ArrowUpRight, CheckCircle2, Mail, Users, Trophy, DollarSign, Tag } from 'lucide-react'
 import { PieChart, Pie, Legend } from 'recharts'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Input } from '@/components/ui/input'
+import { useDateFilter } from '@/hooks/use-date-filter'
 
 export default function Dashboard() {
   const [referrals, setReferrals] = useState<RecordModel[]>([])
@@ -40,15 +49,29 @@ export default function Dashboard() {
   useRealtime('referrals', () => loadData())
   useRealtime('customers', () => loadData())
 
+  const {
+    dateFilter,
+    setDateFilter,
+    customStartDate,
+    setCustomStartDate,
+    customEndDate,
+    setCustomEndDate,
+    isDateInRange,
+  } = useDateFilter()
+
   const stats = useMemo(() => {
-    const totalCustomers = customers.length
-    const totalInvitesSent = customers.filter(
+    const filteredCustomers = customers.filter((c) => isDateInRange(c.created))
+    const filteredReferrals = referrals.filter((r) => isDateInRange(r.created))
+    const filteredLogs = logs.filter((l) => isDateInRange(l.created))
+
+    const totalCustomers = filteredCustomers.length
+    const totalInvitesSent = filteredCustomers.filter(
       (c) => c.invite_status === 'manual' || c.invite_status === 'automatic' || c.email_sent,
     ).length
-    const totalReferrals = referrals.length
-    const converted = referrals.filter((r) => r.status === 'converted').length
-    const pending = referrals.filter((r) => r.status === 'pending').length
-    const lost = referrals.filter((r) => r.status === 'lost').length
+    const totalReferrals = filteredReferrals.length
+    const converted = filteredReferrals.filter((r) => r.status === 'converted').length
+    const pending = filteredReferrals.filter((r) => r.status === 'pending').length
+    const lost = filteredReferrals.filter((r) => r.status === 'lost').length
 
     const conversionRate = totalReferrals > 0 ? (converted / totalReferrals) * 100 : 0
 
@@ -69,7 +92,7 @@ export default function Dashboard() {
       { id: string; name: string; email: string; conversions: number; totalValue: number }
     > = {}
 
-    referrals.forEach((r) => {
+    filteredReferrals.forEach((r) => {
       if (r.status === 'converted') {
         if (!referrerStats[r.referrer_id]) {
           const customer = customers.find((c) => c.id === r.referrer_id)
@@ -95,13 +118,13 @@ export default function Dashboard() {
       { month: string; monthKey: string; vendas: number; comissoesPagas: number }
     >()
     const rewardMap = new Map<string, number>()
-    logs.forEach((log) => {
+    filteredLogs.forEach((log) => {
       if (log.details?.referral_id && typeof log.details?.reward === 'number') {
         rewardMap.set(log.details.referral_id, log.details.reward)
       }
     })
 
-    referrals.forEach((r) => {
+    filteredReferrals.forEach((r) => {
       if (r.status === 'converted') {
         const d = new Date(r.updated)
         const monthKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
@@ -130,7 +153,7 @@ export default function Dashboard() {
     let totalPendingCommissions = 0
     const categoryStats: Record<string, { value: number; count: number }> = {}
 
-    referrals.forEach((r) => {
+    filteredReferrals.forEach((r) => {
       if (r.status === 'converted') {
         const comm = rewardMap.get(r.id) || 0
         if (r.commission_status !== 'paid') {
@@ -167,7 +190,7 @@ export default function Dashboard() {
       totalPendingCommissions,
       categoryData,
     }
-  }, [referrals, customers, logs])
+  }, [referrals, customers, logs, isDateInRange])
 
   if (loading)
     return (
@@ -176,9 +199,42 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-8 pb-10">
-      <div className="flex flex-col gap-2 animate-fade-in-up">
-        <h1 className="text-3xl font-bold text-slate-800 tracking-tight">Dashboard</h1>
-        <p className="text-slate-500">Visão geral do desempenho do seu programa de indicações.</p>
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 animate-fade-in-up">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-3xl font-bold text-slate-800 tracking-tight">Dashboard</h1>
+          <p className="text-slate-500">Visão geral do desempenho do seu programa de indicações.</p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+          <Select value={dateFilter} onValueChange={setDateFilter}>
+            <SelectTrigger className="w-[180px] h-10 bg-white shadow-sm">
+              <SelectValue placeholder="Período" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todo o período</SelectItem>
+              <SelectItem value="current_month">Mês Atual</SelectItem>
+              <SelectItem value="last_3_months">Últimos 3 Meses</SelectItem>
+              <SelectItem value="custom">Personalizado</SelectItem>
+            </SelectContent>
+          </Select>
+          {dateFilter === 'custom' && (
+            <div className="flex items-center gap-2">
+              <Input
+                type="date"
+                value={customStartDate}
+                onChange={(e) => setCustomStartDate(e.target.value)}
+                className="w-[140px] h-10 shadow-sm"
+              />
+              <span className="text-slate-500 text-sm">até</span>
+              <Input
+                type="date"
+                value={customEndDate}
+                onChange={(e) => setCustomEndDate(e.target.value)}
+                className="w-[140px] h-10 shadow-sm"
+              />
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
