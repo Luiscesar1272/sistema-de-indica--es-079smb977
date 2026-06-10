@@ -23,17 +23,16 @@ export default function PartnerLogin() {
     setError('')
     setIsLoading(true)
     try {
-      const records = await pb.collection('customers').getFullList({
-        filter: `email="${email}" && referral_code="${code}"`,
+      const res = await pb.send('/backend/v1/partner/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, code }),
       })
-      if (records.length > 0) {
-        localStorage.setItem('partnerAuth', JSON.stringify(records[0]))
+      if (res && res.customer) {
+        localStorage.setItem('partnerAuth', JSON.stringify(res.customer))
         navigate('/partner/dashboard', { replace: true })
-      } else {
-        setError('Credenciais inválidas. Verifique seu e-mail e código.')
       }
     } catch (err) {
-      setError('Ocorreu um erro ao tentar entrar.')
+      setError('Credenciais inválidas ou cadastro ainda não aprovado.')
     } finally {
       setIsLoading(false)
     }
@@ -65,7 +64,7 @@ export default function PartnerLogin() {
             </div>
             {!isRecovering && (
               <div className="space-y-2 animate-fade-in">
-                <Label htmlFor="code">Código de Parceiro</Label>
+                <Label htmlFor="code">Código de Acesso</Label>
                 <Input
                   id="code"
                   type="text"

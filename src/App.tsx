@@ -22,6 +22,7 @@ import NotificationLogs from '@/pages/NotificationLogs'
 import PartnerLogin from '@/pages/PartnerLogin'
 import PartnerDashboard from '@/pages/PartnerDashboard'
 import PartnerRegistration from '@/pages/PartnerRegistration'
+import { PartnerLayout } from '@/components/PartnerLayout'
 
 const App = () => (
   <BrowserRouter future={{ v7_startTransition: false, v7_relativeSplatPath: false }}>
@@ -53,7 +54,9 @@ const App = () => (
           {/* Standalone */}
           <Route path="/login" element={<Login />} />
           <Route path="/partner/login" element={<PartnerLogin />} />
-          <Route path="/partner/dashboard" element={<PartnerDashboard />} />
+          <Route element={<PartnerLayout />}>
+            <Route path="/partner/dashboard" element={<PartnerDashboard />} />
+          </Route>
           <Route path="/seja-um-parceiro" element={<PartnerRegistration />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
