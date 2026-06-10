@@ -7,6 +7,19 @@ interface LogFilters {
   endDate?: string
 }
 
+export const logInvalidRoute = async (path: string, referrer: string) => {
+  try {
+    await pb.collection('activity_logs').create({
+      action: 'invalid_route_access',
+      category: 'system',
+      details: { path, referrer },
+      operator_id: pb.authStore.isValid ? pb.authStore.record?.id : null,
+    })
+  } catch (error) {
+    console.error('Failed to log invalid route', error)
+  }
+}
+
 export const getActivityLogs = (filters?: LogFilters) => {
   const conditions: string[] = []
 

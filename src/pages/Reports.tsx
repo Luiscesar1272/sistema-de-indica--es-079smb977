@@ -73,13 +73,11 @@ export default function Reports() {
         pb
           .collection('activity_logs')
           .getFullList({ filter: `action="Referral Converted"`, sort: '-created' }),
-        pb
-          .collection('referrals')
-          .getFullList({
-            filter: `status="pending" && created <= "${sevenDaysAgo.replace('T', ' ')}"`,
-            expand: 'referrer_id',
-            sort: 'created',
-          }),
+        pb.collection('referrals').getFullList({
+          filter: `status="pending" && created <= "${sevenDaysAgo.replace('T', ' ')}"`,
+          expand: 'referrer_id',
+          sort: 'created',
+        }),
       ])
       setReferrals(refs)
       setLogs(activityLogs)

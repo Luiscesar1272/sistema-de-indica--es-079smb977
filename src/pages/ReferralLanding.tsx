@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import { getCustomerByCode } from '@/services/customers'
 import { createReferral } from '@/services/referrals'
-import { RecordModel } from 'pocketbase'
+import { logInvalidRoute } from '@/services/activity_logs'
 import pb from '@/lib/pocketbase/client'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -14,6 +14,7 @@ import { useToast } from '@/hooks/use-toast'
 
 export default function ReferralLanding() {
   const { code } = useParams<{ code: string }>()
+  const navigate = useNavigate()
   const [referrer, setReferrer] = useState<any>(null)
   const [error, setError] = useState(false)
   const [success, setSuccess] = useState(false)
@@ -26,14 +27,42 @@ export default function ReferralLanding() {
     getCustomerByCode(code)
       .then((c) => {
         setReferrer(c)
+
+        // Update SEO Meta Tags
+        document.title = `Indicação de ${c.name} - Rodapex`
+
+        let ogTitle = document.querySelector('meta[property="og:title"]')
+        if (!ogTitle) {
+          ogTitle = document.createElement('meta')
+          ogTitle.setAttribute('property', 'og:title')
+          document.head.appendChild(ogTitle)
+        }
+        ogTitle.setAttribute('content', `Indicação de ${c.name} - Rodapex`)
+
+        let ogDesc = document.querySelector('meta[property="og:description"]')
+        if (!ogDesc) {
+          ogDesc = document.createElement('meta')
+          ogDesc.setAttribute('property', 'og:description')
+          document.head.appendChild(ogDesc)
+        }
+        ogDesc.setAttribute('content', `${c.name} indicou a Rodapex para você!`)
+
         const tracked = sessionStorage.getItem(`tracked_${code}`)
         if (!tracked) {
           pb.send(`/backend/v1/track-click/${code}`, { method: 'POST' }).catch(() => {})
           sessionStorage.setItem(`tracked_${code}`, 'true')
         }
       })
-      .catch(() => setError(true))
-  }, [code])
+      .catch(() => {
+        setError(true)
+        logInvalidRoute(window.location.pathname, document.referrer)
+        navigate('/seja-um-parceiro', { replace: true })
+      })
+
+    return () => {
+      document.title = 'Sistema de Indicações'
+    }
+  }, [code, navigate])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -59,17 +88,13 @@ export default function ReferralLanding() {
     setLoading(false)
   }
 
-  if (error)
-    return (
-      <div className="text-center py-20 text-slate-500">
-        Link de indicação inválido ou parceiro inativo.
-      </div>
-    )
-  if (!referrer) return <div className="text-center py-20">Carregando...</div>
+  if (error) return null
+
+  if (!referrer) return <div className="text-center py-20 text-slate-500">Carregando...</div>
 
   if (success) {
     return (
-      <div className="max-w-md mx-auto text-center space-y-6 animate-slide-up mt-10">
+      <div className="max-w-md mx-auto text-center space-y-6 animate-slide-up mt-10 p-4">
         <div className="w-24 h-24 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto mb-8 shadow-sm">
           <PartyPopper className="w-12 h-12" />
         </div>
@@ -84,7 +109,7 @@ export default function ReferralLanding() {
   }
 
   return (
-    <div className="max-w-md mx-auto animate-fade-in-up mt-10">
+    <div className="max-w-md mx-auto animate-fade-in-up mt-10 p-4">
       <div className="text-center mb-10">
         <h1 className="text-4xl font-extrabold text-slate-800 mb-4 tracking-tight leading-tight">
           Você foi indicado por <span className="text-primary">{referrer.name.split(' ')[0]}</span>!
