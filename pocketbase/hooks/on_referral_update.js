@@ -21,7 +21,69 @@ onRecordAfterUpdateSuccess((e) => {
     }
 
     customer.set('total_rewards', customer.getFloat('total_rewards') + reward)
+
+    const convertedRecords = $app.findRecordsByFilter(
+      'referrals',
+      "referrer_id = '" + customer.id + "' && status = 'converted'",
+      '',
+      9999,
+      0,
+    )
+    const convertedCount = convertedRecords.length
+
+    let newTier = 'bronze'
+    if (convertedCount >= 15) {
+      newTier = 'gold'
+    } else if (convertedCount >= 5) {
+      newTier = 'silver'
+    }
+
+    const oldTier = customer.getString('tier') || 'bronze'
+    const tierChanged = oldTier !== newTier
+    if (tierChanged) {
+      customer.set('tier', newTier)
+    }
+
     $app.save(customer)
+
+    if (tierChanged) {
+      try {
+        const logsCol = $app.findCollectionByNameOrId('activity_logs')
+        const log = new Record(logsCol)
+        log.set('action', 'Tier Upgrade')
+        log.set('category', 'system')
+        log.set('details', {
+          customer_id: customer.id,
+          old_tier: oldTier,
+          new_tier: newTier,
+          conversions: convertedCount,
+        })
+        $app.save(log)
+
+        const tierSubject = settings.getString('tier_upgrade_email_subject')
+        const tierBody = settings.getString('tier_upgrade_email_body')
+        const email = customer.getString('email')
+
+        if (tierSubject && tierBody && email) {
+          const message = new MailerMessage({
+            from: {
+              address: $app.settings().meta.senderAddress || 'noreply@sistema-de-indicacoes.com',
+              name: $app.settings().meta.senderName || 'Sistema de Indicações',
+            },
+            to: [{ address: email }],
+            subject: tierSubject
+              .replace(/{{tier}}/g, newTier)
+              .replace(/{{name}}/g, customer.getString('name')),
+            html: tierBody
+              .replace(/{{tier}}/g, newTier)
+              .replace(/{{name}}/g, customer.getString('name')),
+          })
+          $app.newMailClient().send(message)
+        }
+      } catch (err) {
+        $app.logger().error('Failed to process tier upgrade', 'error', err.message)
+      }
+    }
 
     try {
       const logsCol = $app.findCollectionByNameOrId('activity_logs')

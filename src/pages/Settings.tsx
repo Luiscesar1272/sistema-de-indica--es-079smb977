@@ -24,6 +24,10 @@ export default function Settings() {
     email_body: '',
     welcome_email_subject: '',
     welcome_email_body: '',
+    tier_upgrade_email_subject: '',
+    tier_upgrade_email_body: '',
+    churn_followup_subject: '',
+    churn_followup_body: '',
   })
   const { toast } = useToast()
 
@@ -39,6 +43,10 @@ export default function Settings() {
           email_body: data.email_body || '',
           welcome_email_subject: data.welcome_email_subject || '',
           welcome_email_body: data.welcome_email_body || '',
+          tier_upgrade_email_subject: data.tier_upgrade_email_subject || '',
+          tier_upgrade_email_body: data.tier_upgrade_email_body || '',
+          churn_followup_subject: data.churn_followup_subject || '',
+          churn_followup_body: data.churn_followup_body || '',
         })
       }
     }
@@ -56,6 +64,10 @@ export default function Settings() {
         email_body: formData.email_body,
         welcome_email_subject: formData.welcome_email_subject,
         welcome_email_body: formData.welcome_email_body,
+        tier_upgrade_email_subject: formData.tier_upgrade_email_subject,
+        tier_upgrade_email_body: formData.tier_upgrade_email_body,
+        churn_followup_subject: formData.churn_followup_subject,
+        churn_followup_body: formData.churn_followup_body,
       })
       toast({ title: 'Configurações salvas' })
     } catch (err) {
@@ -174,6 +186,74 @@ export default function Settings() {
                 value={formData.welcome_email_body || ''}
                 onChange={(e) => setFormData({ ...formData, welcome_email_body: e.target.value })}
                 placeholder="<h2>Olá, {{name}}!</h2>..."
+                className="font-mono text-sm"
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="shadow-subtle border-0">
+          <CardHeader>
+            <CardTitle>Gamificação: Email de Subida de Nível</CardTitle>
+            <CardDescription>
+              Email enviado automaticamente quando o parceiro muda de tier (Bronze, Silver, Gold).
+              <br />
+              Variáveis: <strong>{`{{name}}`}</strong> e <strong>{`{{tier}}`}</strong>.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-2">
+              <Label>Assunto do Email</Label>
+              <Input
+                value={formData.tier_upgrade_email_subject}
+                onChange={(e) =>
+                  setFormData({ ...formData, tier_upgrade_email_subject: e.target.value })
+                }
+                placeholder="Ex: Parabéns, {{name}}! Você subiu para o nível {{tier}}!"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Corpo do Email (HTML)</Label>
+              <Textarea
+                rows={6}
+                value={formData.tier_upgrade_email_body}
+                onChange={(e) =>
+                  setFormData({ ...formData, tier_upgrade_email_body: e.target.value })
+                }
+                placeholder="<h2>Parabéns pelo novo nível: {{tier}}!</h2>..."
+                className="font-mono text-sm"
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="shadow-subtle border-0">
+          <CardHeader>
+            <CardTitle>Acompanhamento de Churn (Leads Pendentes)</CardTitle>
+            <CardDescription>
+              Email de follow-up para recuperar leads parados há mais de 7 dias.
+              <br />
+              Variáveis: <strong>{`{{name}}`}</strong>.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-2">
+              <Label>Assunto do Email</Label>
+              <Input
+                value={formData.churn_followup_subject}
+                onChange={(e) =>
+                  setFormData({ ...formData, churn_followup_subject: e.target.value })
+                }
+                placeholder="Ex: Sentimos sua falta, {{name}}!"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Corpo do Email (HTML)</Label>
+              <Textarea
+                rows={6}
+                value={formData.churn_followup_body}
+                onChange={(e) => setFormData({ ...formData, churn_followup_body: e.target.value })}
+                placeholder="<h2>Ainda tem interesse?</h2>..."
                 className="font-mono text-sm"
               />
             </div>
