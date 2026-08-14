@@ -19,6 +19,7 @@ import {
   Medal,
   Camera,
   Save,
+  MessageCircle,
 } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 import { Progress } from '@/components/ui/progress'
@@ -93,11 +94,63 @@ export default function PartnerDashboard() {
     }
   }, [navigate])
 
-  const copyLink = () => {
+  const referralUrl = useMemo(() => {
+    if (!customer) return ''
+    return `${window.location.origin}/ref/${customer.referral_code}`
+  }, [customer])
+
+  const whatsappShareUrl = useMemo(() => {
+    if (!customer) return ''
+    const firstName = customer.name.split(' ')[0]
+    const company = customer.indicated_company || 'nossos serviços'
+    const msg = `Olá! Sou ${firstName} e quero te indicar ${company}. Acesse meu link de indicação e garanta um benefício exclusivo na primeira compra: ${referralUrl}`
+    return `https://wa.me/?text=${encodeURIComponent(msg)}`
+  }, [customer, referralUrl])
+
+  const statusInfo = (() => {
+    const s = (customer?.status as string) || 'pending'
+    if (s === 'active')
+      return {
+        label: 'Ativo',
+        classes: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+        dot: 'bg-emerald-500',
+      }
+    if (s === 'rejected')
+      return {
+        label: 'Rejeitado',
+        classes: 'bg-red-100 text-red-700 border-red-200',
+        dot: 'bg-red-500',
+      }
+    return {
+      label: 'Pendente',
+      classes: 'bg-orange-100 text-orange-700 border-orange-200',
+      dot: 'bg-orange-500',
+    }
+  })()
+
+  const tierInfo = (() => {
+    const stored = (customer?.tier as string) || ''
+    const label = stored === 'gold' ? 'Ouro' : stored === 'silver' ? 'Prata' : 'Bronze'
+    const classes =
+      label === 'Ouro'
+        ? 'bg-yellow-100 text-yellow-700 border-yellow-200'
+        : label === 'Prata'
+          ? 'bg-slate-200 text-slate-700 border-slate-300'
+          : 'bg-orange-100 text-orange-700 border-orange-200'
+    return { label, classes }
+  })()
+
+  const copyLink = async () => {
     if (!customer) return
-    const url = `https://www.indiqueeganherodapex.com.br/ref/${customer.referral_code}`
-    navigator.clipboard.writeText(url)
-    toast({ title: 'Link copiado!', description: 'Envie para seus amigos.' })
+    const firstName = customer.name.split(' ')[0]
+    const company = customer.indicated_company || 'nossos serviços'
+    const text = `Olá! Sou ${firstName} e quero te indicar ${company}. Acesse meu link de indicação e garanta um benefício exclusivo na primeira compra: ${referralUrl}`
+    try {
+      await navigator.clipboard.writeText(text)
+      toast({ title: 'Mensagem copiada!', description: 'Pronta para colar no WhatsApp.' })
+    } catch (e) {
+      toast({ title: 'Não foi possível copiar.', variant: 'destructive' })
+    }
   }
 
   const handleLogout = () => {
@@ -333,13 +386,27 @@ export default function PartnerDashboard() {
       </header>
 
       <main className="max-w-5xl mx-auto mt-8 px-4 animate-slide-up">
-        <div className="text-center space-y-2 mb-10">
+        <div className="text-center space-y-3 mb-10">
           <h1 className="text-3xl font-bold text-slate-800">
             Olá, {customer.name.split(' ')[0]}! 👋
           </h1>
           <p className="text-slate-500 text-lg">
             Acompanhe suas comissões, gerencie suas indicações e configurações.
           </p>
+          <div className="flex items-center justify-center gap-2 flex-wrap">
+            <span
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold border ${statusInfo.classes}`}
+            >
+              <span className={`w-2 h-2 rounded-full ${statusInfo.dot}`} />
+              Status: {statusInfo.label}
+            </span>
+            <span
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold border ${tierInfo.classes}`}
+            >
+              <Medal className="w-4 h-4" />
+              Nível: {tierInfo.label}
+            </span>
+          </div>
         </div>
 
         <Tabs defaultValue="dashboard" className="w-full">
@@ -401,11 +468,33 @@ export default function PartnerDashboard() {
                   </p>
                   <div className="flex flex-col gap-3">
                     <div className="bg-slate-100 p-3 rounded-lg w-full text-xs text-slate-600 truncate border font-mono">
-                      https://www.indiqueeganherodapex.com.br/ref/{customer.referral_code}
+                      {referralUrl}
                     </div>
-                    <Button onClick={copyLink} className="shadow-md h-auto py-3 w-full">
-                      <Copy className="w-4 h-4 mr-2" /> Copiar Link
-                    </Button>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <Button
+                        onClick={copyLink}
+                        variant="outline"
+                        className="shadow-md h-auto py-3 w-full"
+                      >
+                        <Copy className="w-4 h-4 mr-2" /> Copiar Link
+                      </Button>
+                      <Button
+                        asChild
+                        className="shadow-md h-auto py-3 w-full bg-green-600 hover:bg-green-700 text-white"
+                      >
+                        <a href={whatsappShareUrl} target="_blank" rel="noreferrer">
+                          <MessageCircle className="w-4 h-4 mr-2" /> WhatsApp
+                        </a>
+                      </Button>
+                    </div>
+                    {customer.indicated_company && (
+                      <p className="text-xs text-slate-400 text-center">
+                        Indicando:{' '}
+                        <span className="font-medium text-slate-500">
+                          {customer.indicated_company}
+                        </span>
+                      </p>
+                    )}
                   </div>
                 </CardContent>
               </Card>
@@ -415,9 +504,9 @@ export default function PartnerDashboard() {
               <CardContent className="p-8 flex flex-col sm:flex-row items-center gap-6">
                 <div
                   className={`p-5 rounded-full flex-shrink-0 ${
-                    gamification.tier === 'Ouro'
+                    tierInfo.label === 'Ouro'
                       ? 'bg-yellow-100 text-yellow-600'
-                      : gamification.tier === 'Prata'
+                      : tierInfo.label === 'Prata'
                         ? 'bg-slate-200 text-slate-600'
                         : 'bg-orange-100 text-orange-700'
                   }`}
@@ -426,9 +515,9 @@ export default function PartnerDashboard() {
                 </div>
                 <div className="flex-1 w-full">
                   <h3 className="font-bold text-xl text-slate-800 mb-1">
-                    Parceiro {gamification.tier}
+                    Parceiro {tierInfo.label}
                   </h3>
-                  {gamification.tier !== 'Ouro' ? (
+                  {tierInfo.label !== 'Ouro' ? (
                     <>
                       <div className="flex justify-between text-sm text-slate-600 font-medium mb-2 mt-2">
                         <span>{gamification.convertedCount} conversões</span>
@@ -520,9 +609,17 @@ export default function PartnerDashboard() {
                     >
                       <div className="flex-1">
                         <p className="font-semibold text-slate-800 text-lg">{r.referred_name}</p>
-                        <p className="text-sm text-slate-500">
-                          {new Date(r.created).toLocaleDateString('pt-BR')}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
+                          <span>{new Date(r.created).toLocaleDateString('pt-BR')}</span>
+                          {r.conversion_value ? (
+                            <span className="text-emerald-700 font-semibold">
+                              {new Intl.NumberFormat('pt-BR', {
+                                style: 'currency',
+                                currency: 'BRL',
+                              }).format(r.conversion_value)}
+                            </span>
+                          ) : null}
+                        </div>
                       </div>
                       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
                         {r.status === 'converted' && r.commission_status === 'paid' && (
