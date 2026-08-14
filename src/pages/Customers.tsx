@@ -52,6 +52,8 @@ import {
   X,
   MousePointerClick,
   Users,
+  Camera,
+  Upload,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Leaderboard } from '@/components/Leaderboard'
@@ -73,6 +75,7 @@ import { useDateFilter } from '@/hooks/use-date-filter'
 import { CustomersAudit } from '@/components/CustomersAudit'
 import { CustomersAlerts } from '@/components/CustomersAlerts'
 import { Badge } from '@/components/ui/badge'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 
 export default function Customers() {
   const [customers, setCustomers] = useState<RecordModel[]>([])
@@ -137,6 +140,7 @@ export default function Customers() {
     phone: '',
     last_purchase_date: '',
     category: '',
+    indicated_company: '',
   })
   const { toast } = useToast()
 
@@ -163,8 +167,13 @@ export default function Customers() {
     phone: '',
     referral_code: '',
     category: '',
+    indicated_company: '',
   })
   const [editErrors, setEditErrors] = useState<Record<string, string>>({})
+  const [photoFile, setPhotoFile] = useState<File | null>(null)
+  const [photoPreview, setPhotoPreview] = useState<string>('')
+  const [editPhotoFile, setEditPhotoFile] = useState<File | null>(null)
+  const [editPhotoPreview, setEditPhotoPreview] = useState<string>('')
 
   const loadData = async () => {
     const [customersData, referralsData] = await Promise.all([getCustomers(), getReferrals()])
@@ -289,8 +298,11 @@ export default function Customers() {
       phone: customer.phone || '',
       referral_code: customer.referral_code || '',
       category: customer.category || '',
+      indicated_company: customer.indicated_company || '',
     })
     setEditErrors({})
+    setEditPhotoFile(null)
+    setEditPhotoPreview(customer.photo ? pb.files.getURL(customer, customer.photo) : '')
     setEditOpen(true)
   }
 
@@ -299,9 +311,13 @@ export default function Customers() {
     if (!editingId) return
     setEditErrors({})
     try {
-      await updateCustomer(editingId, editFormData)
+      const updateData: Record<string, any> = { ...editFormData }
+      if (editPhotoFile) updateData.photo = editPhotoFile
+      await updateCustomer(editingId, updateData)
       toast({ title: 'Cliente atualizado com sucesso!' })
       setEditOpen(false)
+      setEditPhotoFile(null)
+      setEditPhotoPreview('')
     } catch (error) {
       const errs = extractFieldErrors(error)
       setEditErrors(errs)
@@ -309,18 +325,58 @@ export default function Customers() {
     }
   }
 
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) {
+      setPhotoFile(null)
+      setPhotoPreview('')
+      return
+    }
+    if (!file.type.startsWith('image/')) {
+      toast({ title: 'Selecione um arquivo de imagem válido.', variant: 'destructive' })
+      return
+    }
+    setPhotoFile(file)
+    setPhotoPreview(URL.createObjectURL(file))
+  }
+
+  const handleEditPhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) {
+      setEditPhotoFile(null)
+      return
+    }
+    if (!file.type.startsWith('image/')) {
+      toast({ title: 'Selecione um arquivo de imagem válido.', variant: 'destructive' })
+      return
+    }
+    setEditPhotoFile(file)
+    setEditPhotoPreview(URL.createObjectURL(file))
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     try {
-      await createCustomer({
+      const createData: Record<string, any> = {
         ...formData,
         last_purchase_date: formData.last_purchase_date
           ? new Date(formData.last_purchase_date).toISOString()
           : null,
-      })
+      }
+      if (photoFile) createData.photo = photoFile
+      await createCustomer(createData)
       toast({ title: 'Cliente adicionado com sucesso!' })
       setOpen(false)
-      setFormData({ name: '', email: '', phone: '', last_purchase_date: '', category: '' })
+      setFormData({
+        name: '',
+        email: '',
+        phone: '',
+        last_purchase_date: '',
+        category: '',
+        indicated_company: '',
+      })
+      setPhotoFile(null)
+      setPhotoPreview('')
     } catch (error) {
       toast({ title: 'Erro ao adicionar cliente', variant: 'destructive' })
     }
@@ -695,6 +751,51 @@ export default function Customers() {
                       }
                     />
                   </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="indicated_company">
+                      Empresa ou produto que deseja indicar (Opcional)
+                    </Label>
+                    <Input
+                      id="indicated_company"
+                      placeholder="Ex.: Padaria do João, Serviço de Limpeza..."
+                      value={formData.indicated_company}
+                      onChange={(e) =>
+                        setFormData({ ...formData, indicated_company: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Foto (Opcional)</Label>
+                    <div className="flex items-center gap-4">
+                      <div className="relative">
+                        <Avatar className="w-16 h-16 ring-2 ring-slate-200">
+                          {photoPreview ? (
+                            <AvatarImage src={photoPreview} alt="Pré-visualização" />
+                          ) : null}
+                          <AvatarFallback className="bg-slate-100 text-slate-400">
+                            <Camera className="w-6 h-6" />
+                          </AvatarFallback>
+                        </Avatar>
+                      </div>
+                      <Label
+                        htmlFor="photo-upload"
+                        className="inline-flex items-center gap-2 cursor-pointer text-sm font-medium text-primary hover:underline"
+                      >
+                        <Upload className="w-4 h-4" />
+                        {photoFile ? 'Trocar foto' : 'Enviar foto'}
+                      </Label>
+                      <Input
+                        id="photo-upload"
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        className="hidden"
+                        onChange={handlePhotoChange}
+                      />
+                    </div>
+                    <p className="text-xs text-slate-500">
+                      A foto aparecerá na página de indicação. Formatos: JPG, PNG ou WEBP.
+                    </p>
+                  </div>
                   <Button type="submit" className="w-full">
                     Salvar
                   </Button>
@@ -1025,6 +1126,51 @@ export default function Customers() {
               {editErrors.referral_code && (
                 <p className="text-sm text-red-500">{editErrors.referral_code}</p>
               )}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="edit_indicated_company">
+                Empresa ou produto que deseja indicar (Opcional)
+              </Label>
+              <Input
+                id="edit_indicated_company"
+                placeholder="Ex.: Padaria do João, Serviço de Limpeza..."
+                value={editFormData.indicated_company}
+                onChange={(e) =>
+                  setEditFormData({ ...editFormData, indicated_company: e.target.value })
+                }
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Foto (Opcional)</Label>
+              <div className="flex items-center gap-4">
+                <div className="relative">
+                  <Avatar className="w-16 h-16 ring-2 ring-slate-200">
+                    {editPhotoPreview ? (
+                      <AvatarImage src={editPhotoPreview} alt="Pré-visualização" />
+                    ) : null}
+                    <AvatarFallback className="bg-slate-100 text-slate-400">
+                      <Camera className="w-6 h-6" />
+                    </AvatarFallback>
+                  </Avatar>
+                </div>
+                <Label
+                  htmlFor="edit-photo-upload"
+                  className="inline-flex items-center gap-2 cursor-pointer text-sm font-medium text-primary hover:underline"
+                >
+                  <Upload className="w-4 h-4" />
+                  {editPhotoFile ? 'Trocar foto' : 'Enviar foto'}
+                </Label>
+                <Input
+                  id="edit-photo-upload"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  className="hidden"
+                  onChange={handleEditPhotoChange}
+                />
+              </div>
+              <p className="text-xs text-slate-500">
+                A foto aparecerá na página de indicação. Formatos: JPG, PNG ou WEBP.
+              </p>
             </div>
             <Button type="submit" className="w-full">
               Salvar Alterações
