@@ -29,7 +29,7 @@ export function RightPanel() {
   })
 
   return (
-    <aside className="w-80 bg-white border-l h-full overflow-y-auto hidden xl:block p-6 flex-shrink-0 animate-fade-in">
+    <aside className="w-80 bg-white border-l h-full overflow-y-auto hidden lg:block p-6 flex-shrink-0 animate-fade-in">
       <div className="flex flex-col gap-6">
         <div>
           <h3 className="font-bold text-lg mb-4 text-slate-800">Atividades Recentes</h3>

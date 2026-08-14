@@ -131,7 +131,7 @@ export default function AdminLayout() {
               }
               onClick={() => setRightPanelVisible((v) => !v)}
               className={cn(
-                'hidden xl:flex text-slate-400 hover:text-primary hover:bg-primary/10',
+                'hidden lg:flex text-slate-400 hover:text-primary hover:bg-primary/10',
                 rightPanelVisible && 'text-primary bg-primary/10',
               )}
             >
