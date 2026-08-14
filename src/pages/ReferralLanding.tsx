@@ -114,6 +114,12 @@ export default function ReferralLanding() {
         <h1 className="text-4xl font-extrabold text-slate-800 mb-4 tracking-tight leading-tight">
           Você foi indicado por <span className="text-primary">{referrer.name.split(' ')[0]}</span>!
         </h1>
+        {referrer.indicated_company && (
+          <p className="text-lg text-slate-700 font-medium mb-2">
+            Indicação de{' '}
+            <span className="text-primary font-semibold">{referrer.indicated_company}</span>
+          </p>
+        )}
         <p className="text-lg text-slate-500">
           Cadastre-se agora para garantir um benefício exclusivo na sua primeira compra.
         </p>
