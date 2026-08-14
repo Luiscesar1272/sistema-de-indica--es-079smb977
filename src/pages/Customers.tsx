@@ -46,6 +46,8 @@ import {
   Download,
   FilterX,
   SortDesc,
+  Building2,
+  FileText,
   Check,
   X,
   MousePointerClick,
@@ -54,7 +56,8 @@ import {
 import { Link } from 'react-router-dom'
 import { Leaderboard } from '@/components/Leaderboard'
 import { extractFieldErrors } from '@/lib/pocketbase/errors'
-import { exportToCSV } from '@/lib/utils'
+import { exportToCSV, exportToPDF } from '@/lib/utils'
+import pb from '@/lib/pocketbase/client'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -98,6 +101,9 @@ export default function Customers() {
     category: true,
     last_purchase_date: true,
     invite_status: true,
+    indicated_company: true,
+    photo: true,
+    referral_message: true,
   })
 
   const exportFieldLabels: Record<string, string> = {
@@ -111,6 +117,9 @@ export default function Customers() {
     category: 'Categoria',
     last_purchase_date: 'Última Compra',
     invite_status: 'Status Convite',
+    indicated_company: 'Empresa/Produto Indicado',
+    photo: 'Foto',
+    referral_message: 'Mensagem de Indicação',
   }
 
   const [searchTerm, setSearchTerm] = useState('')
@@ -136,6 +145,7 @@ export default function Customers() {
   const [editingId, setEditingId] = useState<string | null>(null)
   const clearFilters = () => {
     setSearchTerm('')
+    setIndicatedCompanySearch('')
     setCategoryFilter('all')
     setStatusFilter('all')
     setAccountStatusFilter('all')
@@ -172,6 +182,11 @@ export default function Customers() {
     return () => clearTimeout(timer)
   }, [searchTerm])
 
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedIndicatedCompany(indicatedCompanySearch), 300)
+    return () => clearTimeout(timer)
+  }, [indicatedCompanySearch])
+
   const periodFilteredReferrals = useMemo(() => {
     return referrals.filter((r) => isDateInRange(r.created))
   }, [referrals, isDateInRange])
@@ -186,6 +201,9 @@ export default function Customers() {
       const matchesSearch =
         c.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
         (c.email || '').toLowerCase().includes(debouncedSearch.toLowerCase())
+      const matchesIndicatedCompany =
+        !debouncedIndicatedCompany ||
+        (c.indicated_company || '').toLowerCase().includes(debouncedIndicatedCompany.toLowerCase())
       const cStatus = c.invite_status || (c.email_sent ? 'manual' : 'pending')
       const matchesStatus = statusFilter === 'all' || cStatus === statusFilter
       const matchesCategory =
@@ -326,7 +344,7 @@ export default function Customers() {
     }
   }
 
-  const handleConfirmExport = () => {
+  const handleConfirmExport = (exportFormat: 'csv' | 'pdf') => {
     const rows = filteredCustomers.map((c) => {
       const row: Record<string, any> = {}
       if (exportFields.name) row['Nome'] = c.name
@@ -341,6 +359,10 @@ export default function Customers() {
         row['Última Compra'] = c.last_purchase_date
           ? format(new Date(c.last_purchase_date), 'dd/MM/yyyy')
           : ''
+      if (exportFields.indicated_company)
+        row['Empresa/Produto Indicado'] = c.indicated_company || ''
+      if (exportFields.photo) row['Foto'] = c.photo ? pb.files.getURL(c, c.photo) : ''
+      if (exportFields.referral_message) row['Mensagem de Indicação'] = c.referral_message || ''
 
       const cStatus = c.invite_status || (c.email_sent ? 'manual' : 'pending')
       if (exportFields.invite_status) {
@@ -353,7 +375,11 @@ export default function Customers() {
       }
       return row
     })
-    exportToCSV('clientes.csv', rows)
+    if (format === 'pdf') {
+      exportToPDF('Relatório de Parceiros', rows)
+    } else {
+      exportToCSV('clientes.csv', rows)
+    }
     setExportModalOpen(false)
   }
 
@@ -584,7 +610,21 @@ export default function Customers() {
                   <Button variant="outline" onClick={() => setExportModalOpen(false)}>
                     Cancelar
                   </Button>
-                  <Button onClick={handleConfirmExport}>Exportar CSV</Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => handleConfirmExport('pdf')}
+                    disabled={filteredCustomers.length === 0}
+                  >
+                    <FileText className="w-4 h-4 mr-2" />
+                    Exportar PDF
+                  </Button>
+                  <Button
+                    onClick={() => handleConfirmExport('csv')}
+                    disabled={filteredCustomers.length === 0}
+                  >
+                    <Download className="w-4 h-4 mr-2" />
+                    Exportar CSV
+                  </Button>
                 </DialogFooter>
               </DialogContent>
             </Dialog>
