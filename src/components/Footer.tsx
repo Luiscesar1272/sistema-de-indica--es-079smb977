@@ -1,4 +1,5 @@
 import React from 'react'
+import { Link } from 'react-router-dom'
 import Logo from './Logo'
 
 export const Footer: React.FC = () => {
@@ -34,6 +35,9 @@ export const Footer: React.FC = () => {
 
         {/* Institutional info */}
         <div className="flex flex-col items-center md:items-end gap-2 text-xs text-slate-400">
+          <Link to="/sobre" className="hover:text-lime-400 transition-colors">
+            Sobre o Programa
+          </Link>
           <p>© {new Date().getFullYear()} Sistema de Indicações. Todos os direitos reservados.</p>
           <p className="text-slate-500">Tecnologia para crescimento e parcerias.</p>
         </div>

@@ -22,6 +22,7 @@ import NotificationLogs from '@/pages/NotificationLogs'
 import PartnerLogin from '@/pages/PartnerLogin'
 import PartnerDashboard from '@/pages/PartnerDashboard'
 import PartnerRegistration from '@/pages/PartnerRegistration'
+import AboutProgram from '@/pages/AboutProgram'
 import { PartnerLayout } from '@/components/PartnerLayout'
 
 const App = () => (
@@ -48,6 +49,7 @@ const App = () => (
           {/* Public / Client Routes */}
           <Route element={<PublicLayout />}>
             <Route path="/client/:code" element={<ClientPanel />} />
+            <Route path="/sobre" element={<AboutProgram />} />
             <Route path="/i/:code" element={<ReferralLanding />} />
             <Route path="/ref/:code" element={<ReferralLanding />} />
           </Route>

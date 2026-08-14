@@ -22,6 +22,7 @@ import {
   MessageCircle,
 } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
+import PartnerBanners from '@/components/PartnerBanners'
 import { Progress } from '@/components/ui/progress'
 import pb from '@/lib/pocketbase/client'
 import Logo from '@/components/Logo'
@@ -410,12 +411,15 @@ export default function PartnerDashboard() {
         </div>
 
         <Tabs defaultValue="dashboard" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 max-w-lg mx-auto mb-8 h-12">
+          <TabsList className="grid w-full grid-cols-4 max-w-xl mx-auto mb-8 h-12">
             <TabsTrigger value="dashboard" className="text-base">
               Painel
             </TabsTrigger>
             <TabsTrigger value="referrals" className="text-base">
               Indicações
+            </TabsTrigger>
+            <TabsTrigger value="banners" className="text-base">
+              Banners
             </TabsTrigger>
             <TabsTrigger value="settings" className="text-base">
               Ajustes
@@ -715,6 +719,16 @@ export default function PartnerDashboard() {
                 </div>
               )}
             </div>
+          </TabsContent>
+
+          <TabsContent value="banners" className="mt-4 animate-fade-in-up">
+            <PartnerBanners
+              customer={{
+                name: customer.name,
+                referral_code: customer.referral_code,
+                indicated_company: customer.indicated_company,
+              }}
+            />
           </TabsContent>
 
           <TabsContent value="settings" className="space-y-6 mt-4 animate-fade-in-up">
