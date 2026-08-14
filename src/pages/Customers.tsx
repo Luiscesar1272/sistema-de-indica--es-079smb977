@@ -575,6 +575,15 @@ export default function Customers() {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
+            <div className="relative flex-1 lg:w-64 min-w-[200px]">
+              <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/60" />
+              <Input
+                placeholder="Buscar por empresa/produto indicado..."
+                className="pl-9 h-10 bg-white border-primary/20 focus-visible:ring-primary shadow-sm"
+                value={indicatedCompanySearch}
+                onChange={(e) => setIndicatedCompanySearch(e.target.value)}
+              />
+            </div>
             <Select value={categoryFilter} onValueChange={setCategoryFilter}>
               <SelectTrigger className="w-[180px] h-10 bg-white border-primary/20 shadow-sm">
                 <SelectValue placeholder="Categoria" />

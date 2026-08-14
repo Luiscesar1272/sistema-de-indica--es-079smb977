@@ -93,6 +93,14 @@ export default function ReferralLanding() {
 
   if (!referrer) return <div className="text-center py-20 text-slate-500">Carregando...</div>
 
+  // The hook returns a relative file URL (/api/files/...); make it absolute so
+  // it resolves against the PocketBase backend (different origin than the app).
+  const photoUrl = referrer.photo_url
+    ? referrer.photo_url.startsWith('http')
+      ? referrer.photo_url
+      : import.meta.env.VITE_POCKETBASE_URL.replace(/\/$/, '') + referrer.photo_url
+    : ''
+
   // Build a wa.me link from the partner's phone (Brazilian format assumed).
   const whatsappLink = (() => {
     const raw = (referrer.phone || '').replace(/\D/g, '')
