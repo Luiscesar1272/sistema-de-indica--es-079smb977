@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/hooks/use-auth'
 import pb from '@/lib/pocketbase/client'
@@ -12,7 +13,9 @@ import {
   ClipboardList,
   BarChart,
   Mail,
+  PanelRight,
 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
@@ -28,10 +31,22 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
+const RIGHT_PANEL_KEY = 'admin:rightPanelVisible'
+
 export default function AdminLayout() {
   const { user, isAuthenticated, signOut, loading } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+
+  const [rightPanelVisible, setRightPanelVisible] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true
+    const stored = window.localStorage.getItem(RIGHT_PANEL_KEY)
+    return stored === null ? true : stored === 'true'
+  })
+
+  useEffect(() => {
+    window.localStorage.setItem(RIGHT_PANEL_KEY, String(rightPanelVisible))
+  }, [rightPanelVisible])
 
   if (loading)
     return <div className="min-h-screen flex items-center justify-center">Carregando...</div>
@@ -105,6 +120,23 @@ export default function AdminLayout() {
             />
           </div>
           <div className="flex items-center gap-6">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={rightPanelVisible ? 'Ocultar atividades' : 'Mostrar atividades'}
+              aria-pressed={rightPanelVisible}
+              title={
+                rightPanelVisible ? 'Ocultar painel de atividades' : 'Mostrar painel de atividades'
+              }
+              onClick={() => setRightPanelVisible((v) => !v)}
+              className={cn(
+                'hidden xl:flex text-slate-400 hover:text-primary hover:bg-primary/10',
+                rightPanelVisible && 'text-primary bg-primary/10',
+              )}
+            >
+              <PanelRight className="w-5 h-5" />
+            </Button>
             <button className="relative text-slate-400 hover:text-primary transition-colors">
               <Bell className="w-5 h-5" />
               <span className="absolute -top-1 -right-1 w-3 h-3 bg-primary rounded-full border-2 border-white"></span>
@@ -156,9 +188,11 @@ export default function AdminLayout() {
       </main>
 
       {/* Activity Panel */}
-      <div className="print:hidden">
-        <RightPanel />
-      </div>
+      {rightPanelVisible && (
+        <div className="print:hidden">
+          <RightPanel />
+        </div>
+      )}
     </div>
   )
 }
