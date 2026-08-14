@@ -8,7 +8,8 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { PartyPopper } from 'lucide-react'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { PartyPopper, MessageCircle, User } from 'lucide-react'
 import { extractFieldErrors } from '@/lib/pocketbase/errors'
 import { useToast } from '@/hooks/use-toast'
 
@@ -92,6 +93,18 @@ export default function ReferralLanding() {
 
   if (!referrer) return <div className="text-center py-20 text-slate-500">Carregando...</div>
 
+  // Build a wa.me link from the partner's phone (Brazilian format assumed).
+  const whatsappLink = (() => {
+    const raw = (referrer.phone || '').replace(/\D/g, '')
+    if (!raw) return ''
+    // If no country code, assume Brazil (55).
+    const normalized = raw.length <= 11 ? '55' + raw : raw
+    const msg = encodeURIComponent(
+      `Olá ${referrer.name.split(' ')[0]}! Vim através da sua página de indicação.`,
+    )
+    return `https://wa.me/${normalized}?text=${msg}`
+  })()
+
   if (success) {
     return (
       <div className="max-w-md mx-auto text-center space-y-6 animate-slide-up mt-10 p-4">
@@ -110,7 +123,13 @@ export default function ReferralLanding() {
 
   return (
     <div className="max-w-md mx-auto animate-fade-in-up mt-10 p-4">
-      <div className="text-center mb-10">
+      <div className="text-center mb-8">
+        <Avatar className="w-24 h-24 mx-auto mb-4 ring-4 ring-primary/10 shadow-md">
+          {referrer.photo_url ? <AvatarImage src={referrer.photo_url} alt={referrer.name} /> : null}
+          <AvatarFallback className="bg-primary/10 text-primary">
+            <User className="w-10 h-10" />
+          </AvatarFallback>
+        </Avatar>
         <h1 className="text-4xl font-extrabold text-slate-800 mb-4 tracking-tight leading-tight">
           Você foi indicado por <span className="text-primary">{referrer.name.split(' ')[0]}</span>!
         </h1>
@@ -120,9 +139,26 @@ export default function ReferralLanding() {
             <span className="text-primary font-semibold">{referrer.indicated_company}</span>
           </p>
         )}
+        {referrer.referral_message && (
+          <p className="text-base text-slate-600 italic bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 my-4">
+            “{referrer.referral_message}”
+          </p>
+        )}
         <p className="text-lg text-slate-500">
           Cadastre-se agora para garantir um benefício exclusivo na sua primeira compra.
         </p>
+        {whatsappLink && (
+          <Button
+            asChild
+            variant="outline"
+            className="mt-4 border-green-500 text-green-600 hover:bg-green-50 hover:text-green-700"
+          >
+            <a href={whatsappLink} target="_blank" rel="noreferrer">
+              <MessageCircle className="w-4 h-4 mr-2" />
+              Falar com {referrer.name.split(' ')[0]} no WhatsApp
+            </a>
+          </Button>
+        )}
       </div>
 
       <Card className="shadow-xl border-t-4 border-t-primary border-x-0 border-b-0 rounded-2xl overflow-hidden bg-white">

@@ -17,6 +17,8 @@ import {
   CheckCircle2,
   MousePointerClick,
   Medal,
+  Camera,
+  Save,
 } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 import { Progress } from '@/components/ui/progress'
@@ -52,6 +54,11 @@ export default function PartnerDashboard() {
   const [documentFile, setDocumentFile] = useState<File | null>(null)
   const [uploadingDoc, setUploadingDoc] = useState(false)
 
+  const [referralMessage, setReferralMessage] = useState('')
+  const [savingMessage, setSavingMessage] = useState(false)
+  const [photoFile, setPhotoFile] = useState<File | null>(null)
+  const [uploadingPhoto, setUploadingPhoto] = useState(false)
+
   const [evalModalOpen, setEvalModalOpen] = useState(false)
   const [evalReferralId, setEvalReferralId] = useState<string | null>(null)
   const [evalRating, setEvalRating] = useState(0)
@@ -77,6 +84,7 @@ export default function PartnerDashboard() {
           setCustomer(c)
           setPrefEmail(c.pref_email !== false)
           setPrefWhatsapp(c.pref_whatsapp !== false)
+          setReferralMessage(c.referral_message || '')
         },
       )
       getReferralsByCustomer(parsed.id).then(setReferrals)
@@ -207,6 +215,50 @@ export default function PartnerDashboard() {
       toast({ title: 'Erro ao enviar documento.', variant: 'destructive' })
     } finally {
       setUploadingDoc(false)
+    }
+  }
+
+  const handleSaveMessage = async () => {
+    if (!customer) return
+    setSavingMessage(true)
+    try {
+      await pb.send(`/backend/v1/partner/customers/${customer.id}/referral-message`, {
+        method: 'POST',
+        body: JSON.stringify({
+          code: customer.referral_code,
+          referral_message: referralMessage,
+        }),
+        headers: { 'Content-Type': 'application/json' },
+      })
+      toast({ title: 'Mensagem de indicação salva!' })
+      const c = await pb.collection('customers').getOne(customer.id)
+      setCustomer(c)
+    } catch (e) {
+      toast({ title: 'Erro ao salvar mensagem.', variant: 'destructive' })
+    } finally {
+      setSavingMessage(false)
+    }
+  }
+
+  const handleUploadPhoto = async () => {
+    if (!photoFile || !customer) return
+    setUploadingPhoto(true)
+    try {
+      const fd = new FormData()
+      fd.append('photo', photoFile)
+      await pb.send(`/backend/v1/partner/customers/${customer.id}/photo`, {
+        method: 'POST',
+        body: fd,
+        headers: { 'X-Partner-Code': customer.referral_code },
+      })
+      toast({ title: 'Foto atualizada com sucesso!' })
+      const c = await pb.collection('customers').getOne(customer.id)
+      setCustomer(c)
+      setPhotoFile(null)
+    } catch (e) {
+      toast({ title: 'Erro ao enviar foto.', variant: 'destructive' })
+    } finally {
+      setUploadingPhoto(false)
     }
   }
 
@@ -569,6 +621,71 @@ export default function PartnerDashboard() {
           </TabsContent>
 
           <TabsContent value="settings" className="space-y-6 mt-4 animate-fade-in-up">
+            <Card className="border-0 shadow-elevation">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Camera className="w-5 h-5 text-primary" /> Foto de Perfil
+                </CardTitle>
+                <CardDescription>
+                  Esta foto aparece na sua página de indicação pública junto ao seu nome.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center gap-5">
+                  {customer.photo ? (
+                    <img
+                      src={pb.files.getURL(customer, customer.photo)}
+                      alt={customer.name}
+                      className="w-20 h-20 rounded-full object-cover ring-2 ring-slate-200"
+                    />
+                  ) : (
+                    <div className="w-20 h-20 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center ring-2 ring-slate-200">
+                      <Camera className="w-8 h-8" />
+                    </div>
+                  )}
+                  <div className="flex-1 space-y-3">
+                    <Input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={(e) => setPhotoFile(e.target.files?.[0] || null)}
+                      className="bg-white"
+                    />
+                    <Button onClick={handleUploadPhoto} disabled={!photoFile || uploadingPhoto}>
+                      <Upload className="w-4 h-4 mr-2" />
+                      {uploadingPhoto ? 'Enviando...' : 'Atualizar Foto'}
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-0 shadow-elevation">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-primary" /> Mensagem de Indicação
+                </CardTitle>
+                <CardDescription>
+                  Personalize a mensagem que aparece na sua página de indicação para os visitantes.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <Textarea
+                  placeholder="Ex.: Olá! Indico este serviço com toda a confiança. Cadastre-se e garanta um benefício exclusivo!"
+                  value={referralMessage}
+                  onChange={(e) => setReferralMessage(e.target.value.slice(0, 500))}
+                  className="resize-none h-28 bg-white"
+                  maxLength={500}
+                />
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-slate-400">{referralMessage.length}/500</span>
+                  <Button onClick={handleSaveMessage} disabled={savingMessage}>
+                    <Save className="w-4 h-4 mr-2" />
+                    {savingMessage ? 'Salvando...' : 'Salvar Mensagem'}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
             <Card className="border-0 shadow-elevation">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">

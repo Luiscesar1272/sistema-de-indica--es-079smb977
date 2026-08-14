@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-08-14T15:32:05.303Z",
+  "generatedAt": "2026-08-14T15:54:19.622Z",
   "collections": [
     {
       "name": "users",
@@ -164,6 +164,18 @@
         },
         {
           "name": "indicated_company",
+          "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "photo",
+          "type": "file",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "referral_message",
           "type": "text",
           "required": false,
           "system": false

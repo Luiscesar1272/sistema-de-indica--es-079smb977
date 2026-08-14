@@ -2,10 +2,21 @@ routerAdd('GET', '/backend/v1/referral-info/{code}', (e) => {
   const code = e.request.pathValue('code')
   try {
     const customer = $app.findFirstRecordByData('customers', 'referral_code', code)
+
+    let photoUrl = ''
+    const photoField = customer.getString('photo')
+    if (photoField) {
+      photoUrl = $app.filesUrl() + '/customers/' + customer.id + '/' + photoField
+    }
+
     return e.json(200, {
       id: customer.id,
       name: customer.getString('name'),
       indicated_company: customer.getString('indicated_company'),
+      phone: customer.getString('phone'),
+      photo: photoField,
+      photo_url: photoUrl,
+      referral_message: customer.getString('referral_message'),
     })
   } catch (_) {
     return e.notFoundError('Código de indicação não encontrado.')

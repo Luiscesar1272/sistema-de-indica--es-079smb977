@@ -3,9 +3,11 @@ import { Link } from 'react-router-dom'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Check, UserPlus, Gift, TrendingUp, HeartHandshake } from 'lucide-react'
+import { Check, UserPlus, Gift, TrendingUp, HeartHandshake, Camera, Upload } from 'lucide-react'
 import Logo from '@/components/Logo'
 import Footer from '@/components/Footer'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Label } from '@/components/ui/label'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -43,11 +45,28 @@ export default function PartnerRegistration() {
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
+  const [photoFile, setPhotoFile] = useState<File | null>(null)
+  const [photoPreview, setPhotoPreview] = useState<string>('')
 
   const form = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: { name: '', email: '', phone: '' },
   })
+
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) {
+      setPhotoFile(null)
+      setPhotoPreview('')
+      return
+    }
+    if (!file.type.startsWith('image/')) {
+      toast({ title: 'Selecione um arquivo de imagem válido.', variant: 'destructive' })
+      return
+    }
+    setPhotoFile(file)
+    setPhotoPreview(URL.createObjectURL(file))
+  }
 
   const onSubmit = async (data: FormData) => {
     setLoading(true)
@@ -57,14 +76,17 @@ export default function PartnerRegistration() {
         '-' +
         Math.random().toString(36).substring(2, 6)
 
-      await pb.collection('customers').create({
-        name: data.name,
-        email: data.email,
-        phone: data.phone,
-        invite_status: 'pending',
-        status: 'pending',
-        referral_code: slug,
-      })
+      const fd = new FormData()
+      fd.append('name', data.name)
+      fd.append('email', data.email)
+      fd.append('phone', data.phone || '')
+      fd.append('indicated_company', data.indicated_company)
+      fd.append('invite_status', 'pending')
+      fd.append('status', 'pending')
+      fd.append('referral_code', slug)
+      if (photoFile) fd.append('photo', photoFile)
+
+      await pb.collection('customers').create(fd)
       setSuccess(true)
     } catch (error: any) {
       const fieldErrors = extractFieldErrors(error)
@@ -274,6 +296,38 @@ export default function PartnerRegistration() {
                       </FormItem>
                     )}
                   />
+                  <div className="space-y-2">
+                    <Label>Foto (Opcional)</Label>
+                    <div className="flex items-center gap-4">
+                      <div className="relative">
+                        <Avatar className="w-16 h-16 ring-2 ring-slate-200">
+                          {photoPreview ? (
+                            <AvatarImage src={photoPreview} alt="Pré-visualização" />
+                          ) : null}
+                          <AvatarFallback className="bg-slate-100 text-slate-400">
+                            <Camera className="w-6 h-6" />
+                          </AvatarFallback>
+                        </Avatar>
+                      </div>
+                      <Label
+                        htmlFor="photo-upload"
+                        className="inline-flex items-center gap-2 cursor-pointer text-sm font-medium text-primary hover:underline"
+                      >
+                        <Upload className="w-4 h-4" />
+                        {photoFile ? 'Trocar foto' : 'Enviar foto'}
+                      </Label>
+                      <Input
+                        id="photo-upload"
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        className="hidden"
+                        onChange={handlePhotoChange}
+                      />
+                    </div>
+                    <p className="text-xs text-slate-500">
+                      Sua foto aparecerá na sua página de indicação. Formatos: JPG, PNG ou WEBP.
+                    </p>
+                  </div>
                   <Button type="submit" className="w-full mt-6" size="lg" disabled={loading}>
                     {loading ? 'Enviando...' : 'Solicitar Entrada'}
                   </Button>
