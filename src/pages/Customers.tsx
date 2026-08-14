@@ -124,6 +124,8 @@ export default function Customers() {
 
   const [searchTerm, setSearchTerm] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
+  const [indicatedCompanySearch, setIndicatedCompanySearch] = useState('')
+  const [debouncedIndicatedCompany, setDebouncedIndicatedCompany] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [accountStatusFilter, setAccountStatusFilter] = useState('all')
@@ -211,7 +213,12 @@ export default function Customers() {
       const matchesAccountStatus =
         accountStatusFilter === 'all' || (c.status || 'pending') === accountStatusFilter
       return (
-        matchesDate && matchesSearch && matchesStatus && matchesCategory && matchesAccountStatus
+        matchesDate &&
+        matchesSearch &&
+        matchesIndicatedCompany &&
+        matchesStatus &&
+        matchesCategory &&
+        matchesAccountStatus
       )
     })
 
@@ -230,6 +237,7 @@ export default function Customers() {
     customers,
     referrals,
     debouncedSearch,
+    debouncedIndicatedCompany,
     statusFilter,
     categoryFilter,
     accountStatusFilter,
@@ -375,7 +383,7 @@ export default function Customers() {
       }
       return row
     })
-    if (format === 'pdf') {
+    if (exportFormat === 'pdf') {
       exportToPDF('Relatório de Parceiros', rows)
     } else {
       exportToCSV('clientes.csv', rows)
