@@ -34,6 +34,7 @@ const schema = z.object({
   name: z.string().min(2, 'O nome deve ter no mínimo 2 caracteres'),
   email: z.string().email('E-mail inválido'),
   phone: z.string().optional(),
+  indicated_company: z.string().min(2, 'Informe a empresa ou produto que deseja indicar'),
 })
 
 type FormData = z.infer<typeof schema>
@@ -250,6 +251,23 @@ export default function PartnerRegistration() {
                             {...field}
                             className="bg-white"
                             onChange={(e) => handlePhoneChange(e, field.onChange)}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="indicated_company"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Empresa ou Produto que deseja indicar</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="Ex.: Padaria do João, Serviço de Limpeza..."
+                            {...field}
+                            className="bg-white"
                           />
                         </FormControl>
                         <FormMessage />

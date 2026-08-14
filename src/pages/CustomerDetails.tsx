@@ -240,6 +240,12 @@ export default function CustomerDetails() {
                 <p className="text-slate-500 mt-1">
                   {customer.email} {customer.phone && `• ${customer.phone}`}
                 </p>
+                {customer.indicated_company && (
+                  <p className="text-sm text-slate-600 mt-1">
+                    <span className="font-medium text-slate-700">Empresa/Produto indicado:</span>{' '}
+                    {customer.indicated_company}
+                  </p>
+                )}
                 <div className="flex items-center gap-4 mt-2">
                   <div className="flex items-center gap-1.5 text-xs text-slate-500">
                     <Mail className="w-3.5 h-3.5" />
