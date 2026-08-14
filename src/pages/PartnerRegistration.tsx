@@ -4,6 +4,8 @@ import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Check, UserPlus, Gift, TrendingUp, HeartHandshake } from 'lucide-react'
+import Logo from '@/components/Logo'
+import Footer from '@/components/Footer'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -123,10 +125,22 @@ export default function PartnerRegistration() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 relative overflow-hidden">
+    <div className="min-h-screen bg-slate-50 flex flex-col justify-between font-sans relative overflow-hidden">
       <div className="absolute top-0 left-0 right-0 h-[500px] bg-gradient-to-br from-primary/10 to-transparent -z-10" />
 
-      <div className="max-w-6xl mx-auto px-4 py-12 md:py-24 grid lg:grid-cols-2 gap-12 items-center">
+      <header className="h-20 bg-white/80 backdrop-blur-md border-b flex items-center justify-between px-6 shadow-sm z-10">
+        <div className="flex items-center gap-3">
+          <Logo className="w-10 h-10" />
+          <span className="font-bold text-slate-900 text-xl tracking-tight">
+            Sistema de <span className="text-lime-600">Indicações</span>
+          </span>
+        </div>
+        <Button variant="outline" asChild>
+          <Link to="/partner/login">Área do Parceiro</Link>
+        </Button>
+      </header>
+
+      <div className="max-w-6xl mx-auto px-4 py-12 md:py-20 grid lg:grid-cols-2 gap-12 items-center flex-1">
         <div className="space-y-8 animate-fade-in-up">
           <div>
             <h1 className="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
@@ -259,6 +273,7 @@ export default function PartnerRegistration() {
           </Card>
         </div>
       </div>
+      <Footer />
     </div>
   )
 }

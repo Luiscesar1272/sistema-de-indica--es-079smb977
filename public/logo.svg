@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+  <defs>
+    <!-- Light & Dark Blue Gradients for Arch & Nodes -->
+    <linearGradient id="blueRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <linearGradient id="blueNode" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1d4ed8" />
+      <stop offset="100%" stop-color="#0f3c9e" />
+    </linearGradient>
+    <!-- Green Gradients for Chart, Arrow and Gift -->
+    <linearGradient id="greenGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#65a30d" />
+      <stop offset="100%" stop-color="#4d7c0f" />
+    </linearGradient>
+    <linearGradient id="brightGreenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#84cc16" />
+      <stop offset="100%" stop-color="#65a30d" />
+    </linearGradient>
+
+    <!-- Shadow filter for 3D effect -->
+    <filter id="dropShadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.18" />
+    </filter>
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity="0.12" />
+    </filter>
+  </defs>
+
+  <g filter="url(#dropShadow)">
+    <!-- Outer Blue Circular Network Arch -->
+    <path d="M 150,260 A 130,130 0 1,1 350,260" fill="none" stroke="url(#blueRing)" stroke-width="26" stroke-linecap="round" />
+
+    <!-- Bar Chart inside ring -->
+    <!-- Bar 1 -->
+    <rect x="190" y="235" width="22" height="30" rx="5" fill="url(#greenGrad)" />
+    <!-- Bar 2 -->
+    <rect x="222" y="210" width="22" height="55" rx="5" fill="url(#greenGrad)" />
+    <!-- Bar 3 -->
+    <rect x="254" y="185" width="22" height="80" rx="5" fill="url(#greenGrad)" />
+    <!-- Bar 4 -->
+    <rect x="286" y="150" width="22" height="115" rx="5" fill="url(#greenGrad)" />
+
+    <!-- Upward Trend Arrow -->
+    <path d="M 185,220 Q 240,180 320,120" fill="none" stroke="url(#brightGreenGrad)" stroke-width="12" stroke-linecap="round" />
+    <polygon points="328,110 300,120 320,140" fill="url(#brightGreenGrad)" />
+
+    <!-- Center Bottom Gift Box -->
+    <g transform="translate(210, 260)" filter="url(#softGlow)">
+      <!-- Gift Lid & Base -->
+      <rect x="0" y="20" width="80" height="55" rx="8" fill="url(#greenGrad)" />
+      <rect x="-4" y="10" width="88" height="16" rx="4" fill="url(#brightGreenGrad)" />
+      <!-- Vertical Ribbon -->
+      <rect x="33" y="10" width="14" height="65" fill="#ffffff" opacity="0.95" />
+      <!-- Horizontal Ribbon -->
+      <rect x="0" y="38" width="80" height="12" fill="#ffffff" opacity="0.95" />
+      <!-- Bow Loops -->
+      <path d="M 40,10 C 20,-12 10,8 35,10 Z" fill="url(#brightGreenGrad)" />
+      <path d="M 40,10 C 60,-12 70,8 45,10 Z" fill="url(#brightGreenGrad)" />
+      <circle cx="40" cy="10" r="5" fill="#ffffff" />
+    </g>
+
+    <!-- Top Network Node (Blue Circle with White Person) -->
+    <g transform="translate(250, 100)" filter="url(#softGlow)">
+      <circle cx="0" cy="0" r="32" fill="url(#blueNode)" />
+      <circle cx="0" cy="-7" r="10" fill="#ffffff" />
+      <path d="M -18,18 C -18,7 18,7 18,18 Z" fill="#ffffff" />
+    </g>
+
+    <!-- Left Network Node -->
+    <g transform="translate(145, 260)" filter="url(#softGlow)">
+      <circle cx="0" cy="0" r="32" fill="url(#blueNode)" />
+      <circle cx="0" cy="-7" r="10" fill="#ffffff" />
+      <path d="M -18,18 C -18,7 18,7 18,18 Z" fill="#ffffff" />
+    </g>
+
+    <!-- Right Network Node -->
+    <g transform="translate(355, 260)" filter="url(#softGlow)">
+      <circle cx="0" cy="0" r="32" fill="url(#blueNode)" />
+      <circle cx="0" cy="-7" r="10" fill="#ffffff" />
+      <path d="M -18,18 C -18,7 18,7 18,18 Z" fill="#ffffff" />
+    </g>
+
+    <!-- Brand Text Below Icon -->
+    <text x="250" y="390" text-anchor="middle" font-family="'Inter', 'Segoe UI', system-ui, sans-serif" font-weight="900" font-size="38" fill="#0f3c9e" letter-spacing="-0.5">
+      Sistema de <tspan fill="#4d7c0f">Indicações</tspan>
+    </text>
+  </g>
+</svg>

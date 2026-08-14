@@ -29,7 +29,7 @@ export default function ReferralLanding() {
         setReferrer(c)
 
         // Update SEO Meta Tags
-        document.title = `Indicação de ${c.name} - Rodapex`
+        document.title = `Indicação de ${c.name} - Sistema de Indicações`
 
         let ogTitle = document.querySelector('meta[property="og:title"]')
         if (!ogTitle) {
@@ -37,7 +37,7 @@ export default function ReferralLanding() {
           ogTitle.setAttribute('property', 'og:title')
           document.head.appendChild(ogTitle)
         }
-        ogTitle.setAttribute('content', `Indicação de ${c.name} - Rodapex`)
+        ogTitle.setAttribute('content', `Indicação de ${c.name} - Sistema de Indicações`)
 
         let ogDesc = document.querySelector('meta[property="og:description"]')
         if (!ogDesc) {
@@ -45,7 +45,7 @@ export default function ReferralLanding() {
           ogDesc.setAttribute('property', 'og:description')
           document.head.appendChild(ogDesc)
         }
-        ogDesc.setAttribute('content', `${c.name} indicou a Rodapex para você!`)
+        ogDesc.setAttribute('content', `${c.name} indicou o Sistema de Indicações para você!`)
 
         const tracked = sessionStorage.getItem(`tracked_${code}`)
         if (!tracked) {

@@ -30,7 +30,24 @@ onRecordAfterUpdateSuccess((e) => {
             from: 'Sistema de Indicações <contato@indiqueeganherodapex.com.br>',
             to: email,
             subject: 'Seu pagamento de comissão foi realizado!',
-            html: `<p>Olá ${name},</p><p>O pagamento referente à indicação de <strong>${e.record.getString('referred_name')}</strong> foi realizado com sucesso.</p><p>Você pode acessar seu painel para verificar o comprovante ou acompanhar o histórico de indicações.</p>`,
+            html: `
+              <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background-color: #ffffff;">
+                <div style="background-color: #0f2942; padding: 24px; text-align: center;">
+                  <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 700;">Sistema de <span style="color: #84cc16;">Indicações</span></h1>
+                </div>
+                <div style="padding: 32px; color: #334155; line-height: 1.6;">
+                  <h2 style="color: #0f2942; margin-top: 0;">Pagamento Confirmado! 🎉</h2>
+                  <p style="font-size: 16px;">Olá <strong>${name}</strong>,</p>
+                  <p style="font-size: 16px;">O pagamento referente à comissão da indicação de <strong>${e.record.getString('referred_name')}</strong> foi realizado com sucesso.</p>
+                  <div style="background-color: #f0fdf4; border-left: 4px solid #16a34a; padding: 16px; margin: 24px 0; border-radius: 4px;">
+                    <p style="margin: 0; color: #15803d; font-weight: 600;">Acesse seu painel para visualizar o comprovante ou acompanhar novas indicações.</p>
+                  </div>
+                </div>
+                <div style="background-color: #f8fafc; padding: 20px; text-align: center; border-top: 1px solid #e2e8f0; font-size: 12px; color: #64748b;">
+                  <p style="margin: 0;">© ${new Date().getFullYear()} Sistema de Indicações. Todos os direitos reservados.</p>
+                </div>
+              </div>
+            `,
           }),
         })
         if (res.statusCode >= 300) {

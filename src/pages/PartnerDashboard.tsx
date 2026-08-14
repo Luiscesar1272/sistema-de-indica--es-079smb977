@@ -21,7 +21,8 @@ import {
 import { useToast } from '@/hooks/use-toast'
 import { Progress } from '@/components/ui/progress'
 import pb from '@/lib/pocketbase/client'
-import logoImg from '@/assets/editedimage1780681866880-d9677.png'
+import Logo from '@/components/Logo'
+import Footer from '@/components/Footer'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from 'recharts'
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
 import { format, parseISO } from 'date-fns'
@@ -262,8 +263,8 @@ export default function PartnerDashboard() {
     <div className="min-h-screen bg-slate-50 font-sans pb-12">
       <header className="h-20 bg-white border-b flex items-center justify-between px-4 sm:px-8 shadow-sm">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 flex items-center justify-center p-1 bg-slate-50 rounded-lg">
-            <img src={logoImg} alt="Logo" className="w-full h-full object-contain" />
+          <div className="w-10 h-10 flex items-center justify-center p-1 bg-slate-50 rounded-lg">
+            <Logo className="w-full h-full" />
           </div>
           <span className="font-bold text-slate-800 text-xl tracking-tight hidden sm:block">
             Portal do Parceiro
@@ -643,6 +644,8 @@ export default function PartnerDashboard() {
           </TabsContent>
         </Tabs>
       </main>
+
+      <Footer />
 
       {/* Evaluation Modal */}
       <Dialog open={evalModalOpen} onOpenChange={setEvalModalOpen}>

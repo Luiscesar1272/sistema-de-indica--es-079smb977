@@ -17,7 +17,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
-import logoImg from '@/assets/editedimage1780762493698-824ae.png'
+import Logo from '@/components/Logo'
+import Footer from '@/components/Footer'
 
 function AppSidebar() {
   const location = useLocation()
@@ -33,12 +34,12 @@ function AppSidebar() {
   return (
     <Sidebar variant="sidebar" collapsible="icon">
       <div className="flex h-16 items-center justify-center p-4 border-b border-sidebar-border/20">
-        <div className="flex items-center gap-2 text-primary">
+        <div className="flex items-center gap-2">
           <div className="w-8 h-8 flex items-center justify-center bg-white rounded-md overflow-hidden p-0.5">
-            <img src={logoImg} alt="Logo" className="w-full h-full object-contain" />
+            <Logo className="w-full h-full" />
           </div>
-          <span className="font-bold text-lg text-white truncate group-data-[collapsible=icon]:hidden">
-            Indique e Ganhe Rodapex
+          <span className="font-bold text-base text-white truncate group-data-[collapsible=icon]:hidden">
+            Sistema de <span className="text-lime-400">Indicações</span>
           </span>
         </div>
       </div>
@@ -133,8 +134,11 @@ export default function Layout() {
         <AppSidebar />
         <main className="flex-1 flex flex-col min-w-0">
           <Topbar />
-          <div className="flex-1 overflow-auto">
-            <Outlet />
+          <div className="flex-1 overflow-auto flex flex-col justify-between">
+            <div className="flex-1">
+              <Outlet />
+            </div>
+            <Footer />
           </div>
         </main>
       </div>

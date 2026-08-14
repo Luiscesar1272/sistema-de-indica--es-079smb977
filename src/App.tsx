@@ -25,7 +25,8 @@ import PartnerRegistration from '@/pages/PartnerRegistration'
 import { PartnerLayout } from '@/components/PartnerLayout'
 
 const App = () => (
-  <BrowserRouter future={{ v7_startTransition: false, v7_relativeSplatPath: false }}>
+  <BrowserRouter>
+    {' '}
     <AuthProvider>
       <TooltipProvider>
         <Toaster />
