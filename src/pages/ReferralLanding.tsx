@@ -133,7 +133,7 @@ export default function ReferralLanding() {
     <div className="max-w-md mx-auto animate-fade-in-up mt-10 p-4">
       <div className="text-center mb-8">
         <Avatar className="w-24 h-24 mx-auto mb-4 ring-4 ring-primary/10 shadow-md">
-          {referrer.photo_url ? <AvatarImage src={referrer.photo_url} alt={referrer.name} /> : null}
+          {referrer.photo_url ? <AvatarImage src={photoUrl} alt={referrer.name} /> : null}
           <AvatarFallback className="bg-primary/10 text-primary">
             <User className="w-10 h-10" />
           </AvatarFallback>
