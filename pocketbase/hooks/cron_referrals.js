@@ -26,13 +26,17 @@ cronAdd('send_referral_links', '0 0 * * *', () => {
 
       const code = customer.getString('referral_code')
       const name = customer.getString('name')
-      const link = `https://sistema-de-indicacoes-7549a.goskip.app/ref/${code}`
+      const siteUrl = ($os.getenv('SITE_URL') || 'https://sistemadeindicacoes.com.br').replace(
+        /\/$/,
+        '',
+      )
+      const link = `${siteUrl}/ref/${code}`
 
       const res = $http.send({
         url: 'https://api.resend.com/emails',
         method: 'POST',
         body: JSON.stringify({
-          from: 'Acme <onboarding@resend.dev>',
+          from: 'Sistema de Indicações <contato@sistemadeindicacoes.com.br>',
           to: [email],
           subject: 'Seu link de indicação chegou!',
           html: `

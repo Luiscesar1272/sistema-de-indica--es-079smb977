@@ -25,10 +25,11 @@ onRecordAfterUpdateSuccess((e) => {
     const comment = e.record.getString('evaluation_comment') || 'Nenhum comentário fornecido.'
     const referredName = e.record.getString('referred_name') || 'Desconhecido'
 
-    // Replace domain accordingly to production
-    const partnerLink = referrerId
-      ? `https://sistema-de-indicacoes-7549a.goskip.app/customers/${referrerId}`
-      : '#'
+    const siteUrl = ($os.getenv('SITE_URL') || 'https://sistemadeindicacoes.com.br').replace(
+      /\/$/,
+      '',
+    )
+    const partnerLink = referrerId ? `${siteUrl}/customers/${referrerId}` : '#'
 
     const html = `
       <div style="font-family: sans-serif; color: #333;">
@@ -54,7 +55,7 @@ onRecordAfterUpdateSuccess((e) => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: 'Sistema de Indicações <onboarding@resend.dev>',
+          from: 'Sistema de Indicações <contato@sistemadeindicacoes.com.br>',
           to: 'cesar@rodapex.com.br',
           subject: `Alerta: Avaliação Baixa (${newRating} estrelas) de ${referrerName}`,
           html: html,

@@ -15,10 +15,14 @@ routerAdd(
     }
 
     const referralCode = customer.getString('referral_code')
-    const inviteLink = `https://www.indiqueeganherodapex.com.br/ref/${referralCode}`
+    const siteUrl = ($os.getenv('SITE_URL') || 'https://sistemadeindicacoes.com.br').replace(
+      /\/$/,
+      '',
+    )
+    const inviteLink = `${siteUrl}/ref/${referralCode}`
     const customerName = customer.getString('name')
     const customerEmail = customer.getString('email')
-    const portalUrl = 'https://www.indiqueeganherodapex.com.br/partner/login'
+    const portalUrl = `${siteUrl}/partner/login`
 
     let subject = 'Participe do nosso programa de indicações!'
     let htmlBody = `
@@ -84,7 +88,7 @@ routerAdd(
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'Sistema de Indicações <contato@indiqueeganherodapex.com.br>',
+        from: 'Sistema de Indicações <contato@sistemadeindicacoes.com.br>',
         to: customer.getString('email'),
         subject: subject,
         html: htmlBody,

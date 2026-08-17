@@ -17,7 +17,7 @@ routerAdd('POST', '/backend/v1/partner/recover', (e) => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: 'Sistema de Indicações <contato@indiqueeganherodapex.com.br>',
+          from: 'Sistema de Indicações <contato@sistemadeindicacoes.com.br>',
           to: body.email,
           subject: 'Recuperação do seu Código de Parceiro',
           html: `

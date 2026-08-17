@@ -37,7 +37,7 @@ onRecordAfterUpdateSuccess((e) => {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            from: 'contato@indiqueeganherodapex.com.br',
+            from: 'contato@sistemadeindicacoes.com.br',
             to: email,
             subject: subject,
             html: body,

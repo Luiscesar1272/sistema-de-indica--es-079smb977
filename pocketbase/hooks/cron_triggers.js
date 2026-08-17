@@ -13,7 +13,7 @@ cronAdd('trigger_referral_emails', '0 10 * * *', () => {
     )
 
     for (const customer of customers) {
-      const link = `${$os.getenv('VITE_APP_URL') || 'http://localhost:5173'}/indicar/${customer.getString('referral_code')}`
+      const link = `${($os.getenv('SITE_URL') || 'https://sistemadeindicacoes.com.br').replace(/\/$/, '')}/ref/${customer.getString('referral_code')}`
       $app
         .logger()
         .info(`Sending referral link email to ${customer.getString('email')}`, 'link', link)

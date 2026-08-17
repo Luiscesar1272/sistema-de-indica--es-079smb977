@@ -27,7 +27,7 @@ onRecordAfterUpdateSuccess((e) => {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            from: 'Sistema de Indicações <contato@indiqueeganherodapex.com.br>',
+            from: 'Sistema de Indicações <contato@sistemadeindicacoes.com.br>',
             to: email,
             subject: 'Seu pagamento de comissão foi realizado!',
             html: `

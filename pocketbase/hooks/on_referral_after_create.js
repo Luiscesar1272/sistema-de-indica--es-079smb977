@@ -43,7 +43,7 @@ onRecordAfterCreateSuccess((e) => {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            from: 'Sistema de Indicações <noreply@indiqueeganherodapex.com.br>',
+            from: 'Sistema de Indicações <noreply@sistemadeindicacoes.com.br>',
             to: [to],
             subject: emailSubject,
             html: html,
