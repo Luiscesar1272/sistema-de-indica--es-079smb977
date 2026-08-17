@@ -1,7 +1,13 @@
 routerAdd('GET', '/backend/v1/referral-info/{code}', (e) => {
   const code = e.request.pathValue('code')
   try {
-    const customer = $app.findFirstRecordByData('customers', 'referral_code', code)
+    const records = $app.findRecordsByFilter('customers', 'referral_code = {:code}', '', 1, 0, {
+      code,
+    })
+    if (records.length === 0) {
+      return e.notFoundError('Código de indicação não encontrado.')
+    }
+    const customer = records[0]
 
     let photoUrl = ''
     const photoField = customer.getString('photo')
@@ -26,7 +32,13 @@ routerAdd('GET', '/backend/v1/referral-info/{code}', (e) => {
 routerAdd('GET', '/backend/v1/customer-panel/{code}', (e) => {
   const code = e.request.pathValue('code')
   try {
-    const customer = $app.findFirstRecordByData('customers', 'referral_code', code)
+    const records = $app.findRecordsByFilter('customers', 'referral_code = {:code}', '', 1, 0, {
+      code,
+    })
+    if (records.length === 0) {
+      return e.notFoundError('Painel não encontrado.')
+    }
+    const customer = records[0]
     const referrals = $app.findRecordsByFilter(
       'referrals',
       `referrer_id = '${customer.id}'`,
