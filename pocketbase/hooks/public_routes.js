@@ -14,11 +14,10 @@ routerAdd('GET', '/backend/v1/referral-info/{code}', (e) => {
     }
     const customer = records[0]
 
-    let photoUrl = ''
-    const photoField = customer.getString('photo')
-    if (photoField) {
-      photoUrl = $app.filesUrl() + '/customers/' + customer.id + '/' + photoField
-    }
+    const photoField = customer.getString('photo') || ''
+    // $app.filesUrl() does not exist in JSVM — construct the relative path manually.
+    // The frontend (ReferralLanding.tsx) already prepends VITE_POCKETBASE_URL for relative URLs.
+    const photoUrl = photoField ? '/api/files/customers/' + customer.id + '/' + photoField : ''
 
     return e.json(200, {
       id: customer.id,
