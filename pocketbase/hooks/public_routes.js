@@ -1,10 +1,14 @@
 routerAdd('GET', '/backend/v1/referral-info/{code}', (e) => {
   const code = e.request.pathValue('code')
   try {
-    const safeCode = code.replace(/"/g, '\\"')
-    const records = $app
-      .dao()
-      .findRecordsByFilter('customers', 'referral_code = "' + safeCode + '"', '', 1, 0)
+    const records = $app.findRecordsByFilter(
+      'customers',
+      'referral_code = {:code}',
+      '',
+      1,
+      0,
+      $dbx.Params({ code: code }),
+    )
     if (records.length === 0) {
       return e.notFoundError('Código de indicação não encontrado.')
     }
@@ -34,17 +38,26 @@ routerAdd('GET', '/backend/v1/referral-info/{code}', (e) => {
 routerAdd('GET', '/backend/v1/customer-panel/{code}', (e) => {
   const code = e.request.pathValue('code')
   try {
-    const safeCode = code.replace(/"/g, '\\"')
-    const records = $app
-      .dao()
-      .findRecordsByFilter('customers', 'referral_code = "' + safeCode + '"', '', 1, 0)
+    const records = $app.findRecordsByFilter(
+      'customers',
+      'referral_code = {:code}',
+      '',
+      1,
+      0,
+      $dbx.Params({ code: code }),
+    )
     if (records.length === 0) {
       return e.notFoundError('Painel não encontrado.')
     }
     const customer = records[0]
-    const referrals = $app
-      .dao()
-      .findRecordsByFilter('referrals', 'referrer_id = "' + customer.id + '"', '-created', 100, 0)
+    const referrals = $app.findRecordsByFilter(
+      'referrals',
+      'referrer_id = {:cid}',
+      '-created',
+      100,
+      0,
+      $dbx.Params({ cid: customer.id }),
+    )
 
     const mappedReferrals = []
     for (const r of referrals) {
