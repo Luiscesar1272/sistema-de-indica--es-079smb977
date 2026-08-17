@@ -1,9 +1,10 @@
 routerAdd('GET', '/backend/v1/referral-info/{code}', (e) => {
   const code = e.request.pathValue('code')
   try {
-    const records = $app.findRecordsByFilter('customers', 'referral_code = {:code}', '', 1, 0, {
-      code,
-    })
+    const safeCode = code.replace(/"/g, '\\"')
+    const records = $app
+      .dao()
+      .findRecordsByFilter('customers', 'referral_code = "' + safeCode + '"', '', 1, 0)
     if (records.length === 0) {
       return e.notFoundError('Código de indicação não encontrado.')
     }
@@ -24,28 +25,26 @@ routerAdd('GET', '/backend/v1/referral-info/{code}', (e) => {
       photo_url: photoUrl,
       referral_message: customer.getString('referral_message'),
     })
-  } catch (_) {
-    return e.notFoundError('Código de indicação não encontrado.')
+  } catch (err) {
+    console.error('Erro ao buscar referral-info:', err)
+    return e.json(500, { error: 'Erro interno ao buscar indicação: ' + err.message })
   }
 })
 
 routerAdd('GET', '/backend/v1/customer-panel/{code}', (e) => {
   const code = e.request.pathValue('code')
   try {
-    const records = $app.findRecordsByFilter('customers', 'referral_code = {:code}', '', 1, 0, {
-      code,
-    })
+    const safeCode = code.replace(/"/g, '\\"')
+    const records = $app
+      .dao()
+      .findRecordsByFilter('customers', 'referral_code = "' + safeCode + '"', '', 1, 0)
     if (records.length === 0) {
       return e.notFoundError('Painel não encontrado.')
     }
     const customer = records[0]
-    const referrals = $app.findRecordsByFilter(
-      'referrals',
-      `referrer_id = '${customer.id}'`,
-      '-created',
-      100,
-      0,
-    )
+    const referrals = $app
+      .dao()
+      .findRecordsByFilter('referrals', 'referrer_id = "' + customer.id + '"', '-created', 100, 0)
 
     const mappedReferrals = []
     for (const r of referrals) {
@@ -66,7 +65,8 @@ routerAdd('GET', '/backend/v1/customer-panel/{code}', (e) => {
       },
       referrals: mappedReferrals,
     })
-  } catch (_) {
-    return e.notFoundError('Painel não encontrado.')
+  } catch (err) {
+    console.error('Erro ao buscar customer-panel:', err)
+    return e.json(500, { error: 'Erro interno ao buscar painel: ' + err.message })
   }
 })
