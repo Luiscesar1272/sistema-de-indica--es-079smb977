@@ -67,8 +67,11 @@ onRecordAfterUpdateSuccess((e) => {
         if (tierSubject && tierBody && email) {
           const message = new MailerMessage({
             from: {
-              address: $app.settings().meta.senderAddress || 'noreply@sistema-de-indicacoes.com',
+              address: $app.settings().meta.senderAddress || 'contato@sistemadeindicacoes.com.br',
               name: $app.settings().meta.senderName || 'Sistema de Indicações',
+            },
+            headers: {
+              'Reply-To': 'contato@sistemadeindicacoes.com.br',
             },
             to: [{ address: email }],
             subject: tierSubject

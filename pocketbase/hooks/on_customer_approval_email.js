@@ -38,6 +38,7 @@ onRecordAfterUpdateSuccess((e) => {
           },
           body: JSON.stringify({
             from: 'contato@sistemadeindicacoes.com.br',
+            reply_to: 'contato@sistemadeindicacoes.com.br',
             to: email,
             subject: subject,
             html: body,

@@ -37,6 +37,7 @@ cronAdd('send_referral_links', '0 0 * * *', () => {
         method: 'POST',
         body: JSON.stringify({
           from: 'Sistema de Indicações <contato@sistemadeindicacoes.com.br>',
+          reply_to: 'contato@sistemadeindicacoes.com.br',
           to: [email],
           subject: 'Seu link de indicação chegou!',
           html: `

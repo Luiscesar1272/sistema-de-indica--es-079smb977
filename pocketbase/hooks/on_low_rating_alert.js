@@ -56,6 +56,7 @@ onRecordAfterUpdateSuccess((e) => {
         },
         body: JSON.stringify({
           from: 'Sistema de Indicações <contato@sistemadeindicacoes.com.br>',
+          reply_to: 'contato@sistemadeindicacoes.com.br',
           to: 'cesar@rodapex.com.br',
           subject: `Alerta: Avaliação Baixa (${newRating} estrelas) de ${referrerName}`,
           html: html,

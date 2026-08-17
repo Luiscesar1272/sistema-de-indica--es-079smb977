@@ -89,6 +89,7 @@ routerAdd(
       },
       body: JSON.stringify({
         from: 'Sistema de Indicações <contato@sistemadeindicacoes.com.br>',
+        reply_to: 'contato@sistemadeindicacoes.com.br',
         to: customer.getString('email'),
         subject: subject,
         html: htmlBody,

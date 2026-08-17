@@ -18,6 +18,7 @@ routerAdd('POST', '/backend/v1/partner/recover', (e) => {
         },
         body: JSON.stringify({
           from: 'Sistema de Indicações <contato@sistemadeindicacoes.com.br>',
+          reply_to: 'contato@sistemadeindicacoes.com.br',
           to: body.email,
           subject: 'Recuperação do seu Código de Parceiro',
           html: `

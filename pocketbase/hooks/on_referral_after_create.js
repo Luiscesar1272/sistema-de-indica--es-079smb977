@@ -6,7 +6,10 @@ onRecordAfterCreateSuccess((e) => {
   } catch (_) {}
 
   const resendApiKey = $secrets.get('RESEND_API_KEY')
-  const siteUrl = ($os.getenv('SITE_URL') || '').replace(/\/$/, '')
+  const siteUrl = ($os.getenv('SITE_URL') || 'https://sistemadeindicacoes.com.br').replace(
+    /\/$/,
+    '',
+  )
 
   // Resolve the partner (referrer) of this new referral.
   let referrer = null
@@ -43,7 +46,8 @@ onRecordAfterCreateSuccess((e) => {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            from: 'Sistema de Indicações <noreply@sistemadeindicacoes.com.br>',
+            from: 'Sistema de Indicações <contato@sistemadeindicacoes.com.br>',
+            reply_to: 'contato@sistemadeindicacoes.com.br',
             to: [to],
             subject: emailSubject,
             html: html,

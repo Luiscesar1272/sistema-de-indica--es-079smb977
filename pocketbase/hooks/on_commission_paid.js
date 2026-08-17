@@ -28,6 +28,7 @@ onRecordAfterUpdateSuccess((e) => {
           },
           body: JSON.stringify({
             from: 'Sistema de Indicações <contato@sistemadeindicacoes.com.br>',
+            reply_to: 'contato@sistemadeindicacoes.com.br',
             to: email,
             subject: 'Seu pagamento de comissão foi realizado!',
             html: `
