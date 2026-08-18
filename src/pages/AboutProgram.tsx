@@ -26,6 +26,7 @@ const tiers = [
       'Link de indicação exclusivo',
       'Banners de divulgação prontos',
       'Acompanhamento de indicações em tempo real',
+      '10% de comissão por indicação convertida',
     ],
   },
   {
@@ -40,6 +41,7 @@ const tiers = [
       'Badge de nível Prata no perfil',
       'Prioridade no atendimento',
       'Relatório de desempenho detalhado',
+      '10% de comissão por indicação convertida',
     ],
   },
   {
@@ -54,6 +56,7 @@ const tiers = [
       'Badge de nível Ouro em destaque',
       'Gerente de conta dedicado',
       'Reconhecimento em destaque no ranking',
+      '10% de comissão por indicação convertida',
     ],
   },
 ]
