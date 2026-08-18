@@ -9,6 +9,10 @@ export const getReferralsByCustomer = (customerId: string) =>
     .collection('referrals')
     .getFullList({ filter: `referrer_id="${customerId}"`, sort: '-created' })
 
+// Public route for the partner portal (partner has no PocketBase auth).
+export const getPartnerReferrals = (code: string) =>
+  pb.send(`/backend/v1/partner/${code}/referrals`, { method: 'GET' })
+
 export const createReferral = (data: Partial<RecordModel>) =>
   pb.collection('referrals').create(data)
 

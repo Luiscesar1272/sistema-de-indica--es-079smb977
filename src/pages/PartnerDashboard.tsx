@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getReferralsByCustomer } from '@/services/referrals'
+import { getPartnerReferrals } from '@/services/referrals'
 import { RecordModel } from 'pocketbase'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -89,7 +89,7 @@ export default function PartnerDashboard() {
           setReferralMessage(c.referral_message || '')
         },
       )
-      getReferralsByCustomer(parsed.id).then(setReferrals)
+      getPartnerReferrals(parsed.referral_code).then(setReferrals)
     } catch (e) {
       navigate('/partner/login')
     }
@@ -256,14 +256,13 @@ export default function PartnerDashboard() {
     try {
       const fd = new FormData()
       fd.append('document_file', documentFile)
-      await pb.send(`/backend/v1/partner/customers/${customer.id}/document`, {
+      const res = await pb.send(`/backend/v1/partner/customers/${customer.id}/document`, {
         method: 'POST',
         body: fd,
         headers: { 'X-Partner-Code': customer.referral_code },
       })
       toast({ title: 'Documento enviado com sucesso!' })
-      const c = await pb.collection('customers').getOne(customer.id)
-      setCustomer(c)
+      if (res?.customer) setCustomer(res.customer)
       setDocumentFile(null)
     } catch (e) {
       toast({ title: 'Erro ao enviar documento.', variant: 'destructive' })
@@ -276,7 +275,7 @@ export default function PartnerDashboard() {
     if (!customer) return
     setSavingMessage(true)
     try {
-      await pb.send(`/backend/v1/partner/customers/${customer.id}/referral-message`, {
+      const res = await pb.send(`/backend/v1/partner/customers/${customer.id}/referral-message`, {
         method: 'POST',
         body: JSON.stringify({
           code: customer.referral_code,
@@ -285,8 +284,7 @@ export default function PartnerDashboard() {
         headers: { 'Content-Type': 'application/json' },
       })
       toast({ title: 'Mensagem de indicação salva!' })
-      const c = await pb.collection('customers').getOne(customer.id)
-      setCustomer(c)
+      if (res?.customer) setCustomer(res.customer)
     } catch (e) {
       toast({ title: 'Erro ao salvar mensagem.', variant: 'destructive' })
     } finally {
@@ -300,14 +298,13 @@ export default function PartnerDashboard() {
     try {
       const fd = new FormData()
       fd.append('photo', photoFile)
-      await pb.send(`/backend/v1/partner/customers/${customer.id}/photo`, {
+      const res = await pb.send(`/backend/v1/partner/customers/${customer.id}/photo`, {
         method: 'POST',
         body: fd,
         headers: { 'X-Partner-Code': customer.referral_code },
       })
       toast({ title: 'Foto atualizada com sucesso!' })
-      const c = await pb.collection('customers').getOne(customer.id)
-      setCustomer(c)
+      if (res?.customer) setCustomer(res.customer)
       setPhotoFile(null)
     } catch (e) {
       toast({ title: 'Erro ao enviar foto.', variant: 'destructive' })
@@ -331,7 +328,7 @@ export default function PartnerDashboard() {
       })
       toast({ title: 'Avaliação enviada com sucesso!' })
       setEvalModalOpen(false)
-      const refs = await getReferralsByCustomer(customer.id)
+      const refs = await getPartnerReferrals(customer.referral_code)
       setReferrals(refs)
     } catch (e) {
       toast({ title: 'Erro ao avaliar', variant: 'destructive' })
@@ -353,7 +350,7 @@ export default function PartnerDashboard() {
       })
       toast({ title: 'Nota Fiscal enviada com sucesso!' })
       setInvoiceModalOpen(false)
-      const refs = await getReferralsByCustomer(customer.id)
+      const refs = await getPartnerReferrals(customer.referral_code)
       setReferrals(refs)
     } catch (e) {
       toast({ title: 'Erro ao enviar nota', variant: 'destructive' })

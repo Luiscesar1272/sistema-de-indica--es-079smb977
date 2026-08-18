@@ -23,7 +23,51 @@ routerAdd('POST', '/backend/v1/partner/customers/{id}/document', (e) => {
     customer.set('document_file', files[0])
     $app.save(customer)
   }
-  return e.json(200, { success: true })
+  const totalReferrals = $app.findRecordsByFilter('referrals', 'referrer_id={:cid}', '', 0, 0, {
+    cid: customer.id,
+  }).length
+  const convertedReferrals = $app.findRecordsByFilter(
+    'referrals',
+    'referrer_id={:cid} && status="converted"',
+    '',
+    0,
+    0,
+    { cid: customer.id },
+  ).length
+  const totalCommissions = $app
+    .findRecordsByFilter('referrals', 'referrer_id={:cid} && commission_status="paid"', '', 0, 0, {
+      cid: customer.id,
+    })
+    .reduce((acc, r) => acc + (r.getNum('conversion_value') || 0), 0)
+  return e.json(200, {
+    success: true,
+    customer: {
+      id: customer.id,
+      name: customer.getString('name'),
+      email: customer.getString('email'),
+      phone: customer.getString('phone'),
+      photo: customer.getString('photo'),
+      referral_code: customer.getString('referral_code'),
+      indicated_company: customer.getString('indicated_company'),
+      referral_message: customer.getString('referral_message'),
+      document_file: customer.getString('document_file'),
+      document_status: customer.getString('document_file') ? 'submitted' : 'pending',
+      document_verified_at: '',
+      status: customer.getString('status'),
+      tier: customer.getString('tier'),
+      total_referrals: totalReferrals,
+      converted_referrals: convertedReferrals,
+      total_commissions: totalCommissions,
+      pref_email: customer.getBool('pref_email'),
+      pref_whatsapp: customer.getBool('pref_whatsapp'),
+      click_count: customer.getNum('click_count') || 0,
+      total_rewards: customer.getNum('total_rewards') || 0,
+      collectionId: customer.collection().id,
+      collectionName: 'customers',
+      created: customer.getDateTime('created').toString(),
+      updated: customer.getDateTime('updated').toString(),
+    },
+  })
 })
 
 routerAdd('POST', '/backend/v1/partner/referrals/{id}/invoice', (e) => {
@@ -66,7 +110,51 @@ routerAdd('POST', '/backend/v1/partner/customers/{id}/referral-message', (e) => 
   const message = (body.referral_message || '').slice(0, 500)
   customer.set('referral_message', message)
   $app.save(customer)
-  return e.json(200, { success: true, referral_message: message })
+  const totalReferrals = $app.findRecordsByFilter('referrals', 'referrer_id={:cid}', '', 0, 0, {
+    cid: customer.id,
+  }).length
+  const convertedReferrals = $app.findRecordsByFilter(
+    'referrals',
+    'referrer_id={:cid} && status="converted"',
+    '',
+    0,
+    0,
+    { cid: customer.id },
+  ).length
+  const totalCommissions = $app
+    .findRecordsByFilter('referrals', 'referrer_id={:cid} && commission_status="paid"', '', 0, 0, {
+      cid: customer.id,
+    })
+    .reduce((acc, r) => acc + (r.getNum('conversion_value') || 0), 0)
+  return e.json(200, {
+    success: true,
+    customer: {
+      id: customer.id,
+      name: customer.getString('name'),
+      email: customer.getString('email'),
+      phone: customer.getString('phone'),
+      photo: customer.getString('photo'),
+      referral_code: customer.getString('referral_code'),
+      indicated_company: customer.getString('indicated_company'),
+      referral_message: customer.getString('referral_message'),
+      document_file: customer.getString('document_file'),
+      document_status: customer.getString('document_file') ? 'submitted' : 'pending',
+      document_verified_at: '',
+      status: customer.getString('status'),
+      tier: customer.getString('tier'),
+      total_referrals: totalReferrals,
+      converted_referrals: convertedReferrals,
+      total_commissions: totalCommissions,
+      pref_email: customer.getBool('pref_email'),
+      pref_whatsapp: customer.getBool('pref_whatsapp'),
+      click_count: customer.getNum('click_count') || 0,
+      total_rewards: customer.getNum('total_rewards') || 0,
+      collectionId: customer.collection().id,
+      collectionName: 'customers',
+      created: customer.getDateTime('created').toString(),
+      updated: customer.getDateTime('updated').toString(),
+    },
+  })
 })
 
 routerAdd('POST', '/backend/v1/partner/customers/{id}/photo', (e) => {
@@ -81,5 +169,49 @@ routerAdd('POST', '/backend/v1/partner/customers/{id}/photo', (e) => {
     customer.set('photo', files[0])
     $app.save(customer)
   }
-  return e.json(200, { success: true })
+  const totalReferrals = $app.findRecordsByFilter('referrals', 'referrer_id={:cid}', '', 0, 0, {
+    cid: customer.id,
+  }).length
+  const convertedReferrals = $app.findRecordsByFilter(
+    'referrals',
+    'referrer_id={:cid} && status="converted"',
+    '',
+    0,
+    0,
+    { cid: customer.id },
+  ).length
+  const totalCommissions = $app
+    .findRecordsByFilter('referrals', 'referrer_id={:cid} && commission_status="paid"', '', 0, 0, {
+      cid: customer.id,
+    })
+    .reduce((acc, r) => acc + (r.getNum('conversion_value') || 0), 0)
+  return e.json(200, {
+    success: true,
+    customer: {
+      id: customer.id,
+      name: customer.getString('name'),
+      email: customer.getString('email'),
+      phone: customer.getString('phone'),
+      photo: customer.getString('photo'),
+      referral_code: customer.getString('referral_code'),
+      indicated_company: customer.getString('indicated_company'),
+      referral_message: customer.getString('referral_message'),
+      document_file: customer.getString('document_file'),
+      document_status: customer.getString('document_file') ? 'submitted' : 'pending',
+      document_verified_at: '',
+      status: customer.getString('status'),
+      tier: customer.getString('tier'),
+      total_referrals: totalReferrals,
+      converted_referrals: convertedReferrals,
+      total_commissions: totalCommissions,
+      pref_email: customer.getBool('pref_email'),
+      pref_whatsapp: customer.getBool('pref_whatsapp'),
+      click_count: customer.getNum('click_count') || 0,
+      total_rewards: customer.getNum('total_rewards') || 0,
+      collectionId: customer.collection().id,
+      collectionName: 'customers',
+      created: customer.getDateTime('created').toString(),
+      updated: customer.getDateTime('updated').toString(),
+    },
+  })
 })
