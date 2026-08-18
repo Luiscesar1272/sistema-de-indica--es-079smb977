@@ -45,7 +45,7 @@ routerAdd('POST', '/backend/v1/partner/customers/{id}/document', (e) => {
       0,
       0,
     )
-    .reduce((acc, r) => acc + (r.getNum('conversion_value') || 0), 0)
+    .reduce((acc, r) => acc + (r.getFloat('conversion_value') || 0), 0)
   return e.json(200, {
     success: true,
     customer: {
@@ -67,8 +67,8 @@ routerAdd('POST', '/backend/v1/partner/customers/{id}/document', (e) => {
       total_commissions: totalCommissions,
       pref_email: customer.getBool('pref_email'),
       pref_whatsapp: customer.getBool('pref_whatsapp'),
-      click_count: customer.getNum('click_count') || 0,
-      total_rewards: customer.getNum('total_rewards') || 0,
+      click_count: customer.getFloat('click_count') || 0,
+      total_rewards: customer.getFloat('total_rewards') || 0,
       collectionId: customer.collection().id,
       collectionName: 'customers',
       created: customer.getDateTime('created').toString(),
@@ -139,7 +139,7 @@ routerAdd('POST', '/backend/v1/partner/customers/{id}/referral-message', (e) => 
       0,
       0,
     )
-    .reduce((acc, r) => acc + (r.getNum('conversion_value') || 0), 0)
+    .reduce((acc, r) => acc + (r.getFloat('conversion_value') || 0), 0)
   return e.json(200, {
     success: true,
     customer: {
@@ -161,8 +161,8 @@ routerAdd('POST', '/backend/v1/partner/customers/{id}/referral-message', (e) => 
       total_commissions: totalCommissions,
       pref_email: customer.getBool('pref_email'),
       pref_whatsapp: customer.getBool('pref_whatsapp'),
-      click_count: customer.getNum('click_count') || 0,
-      total_rewards: customer.getNum('total_rewards') || 0,
+      click_count: customer.getFloat('click_count') || 0,
+      total_rewards: customer.getFloat('total_rewards') || 0,
       collectionId: customer.collection().id,
       collectionName: 'customers',
       created: customer.getDateTime('created').toString(),
@@ -205,7 +205,7 @@ routerAdd('POST', '/backend/v1/partner/customers/{id}/photo', (e) => {
       0,
       0,
     )
-    .reduce((acc, r) => acc + (r.getNum('conversion_value') || 0), 0)
+    .reduce((acc, r) => acc + (r.getFloat('conversion_value') || 0), 0)
   return e.json(200, {
     success: true,
     customer: {
@@ -227,8 +227,8 @@ routerAdd('POST', '/backend/v1/partner/customers/{id}/photo', (e) => {
       total_commissions: totalCommissions,
       pref_email: customer.getBool('pref_email'),
       pref_whatsapp: customer.getBool('pref_whatsapp'),
-      click_count: customer.getNum('click_count') || 0,
-      total_rewards: customer.getNum('total_rewards') || 0,
+      click_count: customer.getFloat('click_count') || 0,
+      total_rewards: customer.getFloat('total_rewards') || 0,
       collectionId: customer.collection().id,
       collectionName: 'customers',
       created: customer.getDateTime('created').toString(),
