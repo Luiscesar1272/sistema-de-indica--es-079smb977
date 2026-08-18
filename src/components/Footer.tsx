@@ -29,7 +29,7 @@ export const Footer: React.FC = () => {
             suporte@sistemadeindicacoes.com.br
           </p>
           <p className="flex items-center gap-2">
-            <span className="text-lime-500 font-bold">WhatsApp:</span> (11) 99999-8888
+            <span className="text-lime-500 font-bold">WhatsApp:</span> (11) 99486-5738
           </p>
         </div>
 
