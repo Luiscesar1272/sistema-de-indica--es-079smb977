@@ -32,7 +32,7 @@ const tierDefs: TierDef[] = [
     emoji: '🥉',
     color: 'from-orange-400 to-amber-600',
     badge: 'bg-orange-100 text-orange-700 border-orange-200',
-    range: '0–4 indicações convertidas',
+    range: '0–4 indicações convertidas no mês',
     progress: 25,
     benefitsBase: [
       'Acesso ao Portal do Parceiro',
@@ -47,7 +47,7 @@ const tierDefs: TierDef[] = [
     emoji: '🥈',
     color: 'from-slate-300 to-slate-500',
     badge: 'bg-slate-200 text-slate-700 border-slate-300',
-    range: '5–14 indicações convertidas',
+    range: '5–14 indicações convertidas no mês',
     progress: 60,
     benefitsBase: [
       'Tudo do nível Bronze',
@@ -62,7 +62,7 @@ const tierDefs: TierDef[] = [
     emoji: '🥇',
     color: 'from-yellow-300 to-yellow-500',
     badge: 'bg-yellow-100 text-yellow-700 border-yellow-200',
-    range: '15+ indicações convertidas',
+    range: '15+ indicações convertidas no mês',
     progress: 100,
     benefitsBase: [
       'Tudo do nível Prata',
@@ -91,23 +91,24 @@ const steps = [
     icon: TrendingUp,
     title: 'Indique e converta',
     description:
-      'Quando um cliente se cadastra pelo seu link e a indicação é convertida, ela conta para a sua progressão de nível.',
+      'Quando um cliente se cadastra pelo seu link e a indicação é convertida, ela conta para a sua progressão de nível no mês em curso.',
   },
   {
     icon: Medal,
     title: 'Suba de nível',
     description:
-      'Ao atingir a meta de indicações convertidas, você sobe de nível automaticamente e desbloqueia novos benefícios.',
+      'Ao atingir a meta de indicações convertidas no mês, você sobe de nível automaticamente e desbloqueia novos benefícios.',
   },
 ]
 
 const rules = [
   'Cada parceiro recebe um link de indicação único e intransferível.',
   'A indicação é válida apenas quando o cliente se cadastra através do link do parceiro.',
-  'Apenas indicações convertidas contam para a progressão de nível do parceiro.',
+  'Apenas indicações convertidas no mês corrente contam para a progressão de nível do parceiro.',
   'Indicações duplicadas (mesmo e-mail/telefone) são bloqueadas automaticamente.',
-  'O nível do parceiro (Bronze, Prata ou Ouro) sobe automaticamente ao atingir a meta de indicações convertidas.',
-  'Ao subir de nível, o parceiro recebe um badge, uma barra de progresso atualizada e uma notificação por e-mail.',
+  'O nível do parceiro (Bronze, Prata ou Ouro) sobe automaticamente ao atingir a meta de indicações convertidas no mês.',
+  'Ao subir de nível durante o mês, o parceiro recebe um badge, uma barra de progresso atualizada e uma notificação por e-mail.',
+  'Os níveis são recalculados mensalmente: no 1º dia de cada mês, todo parceiro volta ao nível Bronze e a contagem recomeça do zero.',
   'O progresso de nível pode ser acompanhado em tempo real no Portal do Parceiro.',
   'O sistema reserva-se o direito de invalidar indicações em caso de fraude ou uso indevido.',
 ]
@@ -208,9 +209,10 @@ export default function AboutProgram() {
             Sistema de Níveis
           </h2>
           <p className="text-slate-500 mt-2 max-w-2xl mx-auto">
-            Seu nível evolui automaticamente conforme o número de indicações convertidas. A cada
-            novo nível, você desbloqueia um badge, uma barra de progresso atualizada e é notificado
-            por e-mail.
+            Seu nível evolui automaticamente conforme o número de indicações convertidas{' '}
+            <strong>no mês corrente</strong>. A cada novo nível, você desbloqueia um badge, uma
+            barra de progresso atualizada e é notificado por e-mail. No 1º dia de cada mês, todo
+            parceiro volta ao nível Bronze e a contagem recomeça do zero.
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -270,20 +272,30 @@ export default function AboutProgram() {
               <div className="w-12 h-12 rounded-xl bg-blue-700 text-white flex items-center justify-center flex-shrink-0">
                 <TrendingUp className="w-6 h-6" />
               </div>
-              <div>
+              <div className="flex-1">
                 <h3 className="text-xl font-bold text-slate-900 mb-2">
                   Como a evolução de nível funciona
                 </h3>
                 <p className="text-sm text-slate-600 leading-relaxed mb-4">
-                  Cada indicação sua que é <strong>convertida</strong> soma ao seu total. Quando
-                  você atinge a meta de um nível superior, o sistema faz tudo de forma automática:
+                  Os níveis são <strong>recalculados mensalmente</strong>. No primeiro dia de cada
+                  mês, todo parceiro volta ao nível <strong>Bronze</strong> e a contagem de
+                  indicações convertidas recomeça do zero. Ao longo do mês, cada indicação sua que é{' '}
+                  <strong>convertida</strong> soma ao total do mês e, quando você atinge a meta de
+                  um nível superior, o sistema faz tudo de forma automática:
                 </p>
                 <ul className="space-y-2.5">
                   <li className="flex items-start gap-2 text-sm text-slate-700">
                     <CheckCircle2 className="w-4 h-4 text-lime-600 mt-0.5 flex-shrink-0" />
                     <span>
-                      <strong>Sobe de nível automaticamente</strong> assim que a meta de indicações
-                      convertidas é atingida.
+                      <strong>Reset mensal</strong> no 1º dia de cada mês: todo parceiro começa o
+                      mês como Bronze, com a contagem zerada.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-slate-700">
+                    <CheckCircle2 className="w-4 h-4 text-lime-600 mt-0.5 flex-shrink-0" />
+                    <span>
+                      <strong>Sobe de nível automaticamente</strong> assim que atinge a meta de
+                      indicações convertidas no mês (Prata a partir de 5, Ouro a partir de 15).
                     </span>
                   </li>
                   <li className="flex items-start gap-2 text-sm text-slate-700">
@@ -296,15 +308,16 @@ export default function AboutProgram() {
                   <li className="flex items-start gap-2 text-sm text-slate-700">
                     <CheckCircle2 className="w-4 h-4 text-lime-600 mt-0.5 flex-shrink-0" />
                     <span>
-                      Sua <strong>barra de progresso</strong> é atualizada para refletir o novo
-                      nível e a próxima meta.
+                      Sua <strong>barra de progresso</strong> é atualizada para refletir o nível
+                      atual do mês e a próxima meta.
                     </span>
                   </li>
                   <li className="flex items-start gap-2 text-sm text-slate-700">
                     <CheckCircle2 className="w-4 h-4 text-lime-600 mt-0.5 flex-shrink-0" />
                     <span>
                       Você recebe uma <strong>notificação por e-mail</strong> confirmando a promoção
-                      e seus novos benefícios.
+                      e seus novos benefícios. O reset mensal <strong>não</strong> gera notificação
+                      de downgrade — apenas recomeça a contagem.
                     </span>
                   </li>
                 </ul>

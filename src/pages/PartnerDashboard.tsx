@@ -176,28 +176,33 @@ export default function PartnerDashboard() {
     navigate('/partner/login')
   }
 
+  // Tier progression is based ONLY on referrals converted in the current month.
+  // The backend (partner-profile route) returns `monthly_conversions`.
   const gamification = useMemo(() => {
-    const convertedCount = referrals.filter((r) => r.status === 'converted').length
+    const convertedCount =
+      (customer?.monthly_conversions as number | undefined) ??
+      referrals.filter((r) => r.status === 'converted').length
+    // Monthly goals: Bronze 0–4, Prata 5–14, Ouro 15+.
     let tier = 'Bronze'
-    let nextThreshold = 10
+    let nextThreshold = 5
     let progressValue = 0
 
-    if (convertedCount >= 25) {
+    if (convertedCount >= 15) {
       tier = 'Ouro'
       nextThreshold = convertedCount
       progressValue = 100
-    } else if (convertedCount >= 10) {
+    } else if (convertedCount >= 5) {
       tier = 'Prata'
-      nextThreshold = 25
+      nextThreshold = 15
       progressValue = (convertedCount / nextThreshold) * 100
     } else {
       tier = 'Bronze'
-      nextThreshold = 10
+      nextThreshold = 5
       progressValue = (convertedCount / nextThreshold) * 100
     }
 
     return { convertedCount, tier, nextThreshold, progressValue }
-  }, [referrals])
+  }, [referrals, customer])
 
   const chartData = useMemo(() => {
     const months: Record<string, number> = {}
@@ -551,18 +556,21 @@ export default function PartnerDashboard() {
                   {tierInfo.label !== 'Ouro' ? (
                     <>
                       <div className="flex justify-between text-sm text-slate-600 font-medium mb-2 mt-2">
-                        <span>{gamification.convertedCount} conversões</span>
+                        <span>{gamification.convertedCount} conversões neste mês</span>
                         <span>
                           {gamification.convertedCount}/{gamification.nextThreshold} para tornar-se{' '}
                           {gamification.tier === 'Bronze' ? 'Prata' : 'Ouro'}
                         </span>
                       </div>
                       <Progress value={gamification.progressValue} className="h-3 bg-slate-100" />
+                      <p className="text-xs text-slate-400 mt-2">
+                        A contagem reinicia todo dia 1º de cada mês.
+                      </p>
                     </>
                   ) : (
                     <p className="text-sm text-slate-500 mt-2">
                       Parabéns! Você alcançou o nível máximo de parceiro com{' '}
-                      {gamification.convertedCount} conversões.
+                      {gamification.convertedCount} conversões neste mês.
                     </p>
                   )}
                 </div>

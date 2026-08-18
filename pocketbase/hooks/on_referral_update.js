@@ -37,9 +37,40 @@ onRecordAfterUpdateSuccess((e) => {
 
     customer.set('total_rewards', customer.getFloat('total_rewards') + reward)
 
+    // Tier is recalculated based ONLY on referrals converted in the CURRENT month.
+    // Build a PocketBase filter comparing the referral `updated` month/year with now.
+    const now = new Date()
+    const year = now.getUTCFullYear()
+    const month = now.getUTCMonth() + 1 // 1-12
+    const monthPadded = month < 10 ? '0' + month : '' + month
+    const monthStart = year + '-' + monthPadded + '-01 00:00:00.000'
+    // Next month start (exclusive upper bound)
+    let nextYear = year
+    let nextMonth = month + 1
+    if (nextMonth > 12) {
+      nextMonth = 1
+      nextYear = year + 1
+    }
+    const nextMonthPadded = nextMonth < 10 ? '0' + nextMonth : '' + nextMonth
+    const monthEnd = nextYear + '-' + nextMonthPadded + '-01 00:00:00.000'
+
+    // Use `updated` to capture referrals whose status changed to converted this month;
+    // fall back to `created` when updated is absent.
     const convertedRecords = $app.findRecordsByFilter(
       'referrals',
-      "referrer_id = '" + customer.id + "' && status = 'converted'",
+      "referrer_id = '" +
+        customer.id +
+        "' && status = 'converted' && " +
+        "((updated >= '" +
+        monthStart +
+        "' && updated < '" +
+        monthEnd +
+        "') || " +
+        "(updated = '' && created >= '" +
+        monthStart +
+        "' && created < '" +
+        monthEnd +
+        "'))",
       '',
       9999,
       0,
