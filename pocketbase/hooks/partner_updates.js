@@ -23,21 +23,28 @@ routerAdd('POST', '/backend/v1/partner/customers/{id}/document', (e) => {
     customer.set('document_file', files[0])
     $app.save(customer)
   }
-  const totalReferrals = $app.findRecordsByFilter('referrals', 'referrer_id={:cid}', '', 0, 0, {
-    cid: customer.id,
-  }).length
-  const convertedReferrals = $app.findRecordsByFilter(
+  const totalReferrals = $app.findRecordsByFilter(
     'referrals',
-    'referrer_id={:cid} && status="converted"',
+    "referrer_id='" + customer.id.replace(/'/g, "''") + "'",
     '',
     0,
     0,
-    { cid: customer.id },
+  ).length
+  const convertedReferrals = $app.findRecordsByFilter(
+    'referrals',
+    "referrer_id='" + customer.id.replace(/'/g, "''") + "' && status='converted'",
+    '',
+    0,
+    0,
   ).length
   const totalCommissions = $app
-    .findRecordsByFilter('referrals', 'referrer_id={:cid} && commission_status="paid"', '', 0, 0, {
-      cid: customer.id,
-    })
+    .findRecordsByFilter(
+      'referrals',
+      "referrer_id='" + customer.id.replace(/'/g, "''") + "' && commission_status='paid'",
+      '',
+      0,
+      0,
+    )
     .reduce((acc, r) => acc + (r.getNum('conversion_value') || 0), 0)
   return e.json(200, {
     success: true,
@@ -110,21 +117,28 @@ routerAdd('POST', '/backend/v1/partner/customers/{id}/referral-message', (e) => 
   const message = (body.referral_message || '').slice(0, 500)
   customer.set('referral_message', message)
   $app.save(customer)
-  const totalReferrals = $app.findRecordsByFilter('referrals', 'referrer_id={:cid}', '', 0, 0, {
-    cid: customer.id,
-  }).length
-  const convertedReferrals = $app.findRecordsByFilter(
+  const totalReferrals = $app.findRecordsByFilter(
     'referrals',
-    'referrer_id={:cid} && status="converted"',
+    "referrer_id='" + customer.id.replace(/'/g, "''") + "'",
     '',
     0,
     0,
-    { cid: customer.id },
+  ).length
+  const convertedReferrals = $app.findRecordsByFilter(
+    'referrals',
+    "referrer_id='" + customer.id.replace(/'/g, "''") + "' && status='converted'",
+    '',
+    0,
+    0,
   ).length
   const totalCommissions = $app
-    .findRecordsByFilter('referrals', 'referrer_id={:cid} && commission_status="paid"', '', 0, 0, {
-      cid: customer.id,
-    })
+    .findRecordsByFilter(
+      'referrals',
+      "referrer_id='" + customer.id.replace(/'/g, "''") + "' && commission_status='paid'",
+      '',
+      0,
+      0,
+    )
     .reduce((acc, r) => acc + (r.getNum('conversion_value') || 0), 0)
   return e.json(200, {
     success: true,
@@ -169,21 +183,28 @@ routerAdd('POST', '/backend/v1/partner/customers/{id}/photo', (e) => {
     customer.set('photo', files[0])
     $app.save(customer)
   }
-  const totalReferrals = $app.findRecordsByFilter('referrals', 'referrer_id={:cid}', '', 0, 0, {
-    cid: customer.id,
-  }).length
-  const convertedReferrals = $app.findRecordsByFilter(
+  const totalReferrals = $app.findRecordsByFilter(
     'referrals',
-    'referrer_id={:cid} && status="converted"',
+    "referrer_id='" + customer.id.replace(/'/g, "''") + "'",
     '',
     0,
     0,
-    { cid: customer.id },
+  ).length
+  const convertedReferrals = $app.findRecordsByFilter(
+    'referrals',
+    "referrer_id='" + customer.id.replace(/'/g, "''") + "' && status='converted'",
+    '',
+    0,
+    0,
   ).length
   const totalCommissions = $app
-    .findRecordsByFilter('referrals', 'referrer_id={:cid} && commission_status="paid"', '', 0, 0, {
-      cid: customer.id,
-    })
+    .findRecordsByFilter(
+      'referrals',
+      "referrer_id='" + customer.id.replace(/'/g, "''") + "' && commission_status='paid'",
+      '',
+      0,
+      0,
+    )
     .reduce((acc, r) => acc + (r.getNum('conversion_value') || 0), 0)
   return e.json(200, {
     success: true,

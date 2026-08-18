@@ -9,9 +9,13 @@ routerAdd('GET', '/backend/v1/partner/{code}/referrals', (e) => {
   }
 
   const customerId = customer.id
-  const refs = $app.findRecordsByFilter('referrals', 'referrer_id={:cid}', '-created', 0, 0, {
-    cid: customerId,
-  })
+  const refs = $app.findRecordsByFilter(
+    'referrals',
+    "referrer_id='" + customerId.replace(/'/g, "''") + "'",
+    '-created',
+    0,
+    0,
+  )
 
   const result = refs.map((r) => ({
     id: r.id,
