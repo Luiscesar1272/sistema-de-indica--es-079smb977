@@ -19,15 +19,15 @@ migrate(
       const r = records[i]
       let changed = false
       if (!r.get('reward_amount_bronze')) {
-        r.set('reward_amount_bronze', 5)
+        r.set('reward_amount_bronze', 10)
         changed = true
       }
       if (!r.get('reward_amount_silver')) {
-        r.set('reward_amount_silver', 7)
+        r.set('reward_amount_silver', 15)
         changed = true
       }
       if (!r.get('reward_amount_gold')) {
-        r.set('reward_amount_gold', 10)
+        r.set('reward_amount_gold', 20)
         changed = true
       }
       if (changed) app.save(r)

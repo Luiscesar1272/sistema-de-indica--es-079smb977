@@ -54,9 +54,9 @@ const tierCards = [
 export default function Settings() {
   const [settings, setSettings] = useState<SettingsModel | null>(null)
   const [formData, setFormData] = useState<SettingsFormData>({
-    reward_amount_bronze: 5,
-    reward_amount_silver: 7,
-    reward_amount_gold: 10,
+    reward_amount_bronze: 10,
+    reward_amount_silver: 15,
+    reward_amount_gold: 20,
     email_subject: '',
     email_body: '',
     welcome_email_subject: '',
@@ -74,9 +74,9 @@ export default function Settings() {
       if (data) {
         setSettings(data)
         setFormData({
-          reward_amount_bronze: data.reward_amount_bronze ?? 5,
-          reward_amount_silver: data.reward_amount_silver ?? 7,
-          reward_amount_gold: data.reward_amount_gold ?? 10,
+          reward_amount_bronze: data.reward_amount_bronze ?? 10,
+          reward_amount_silver: data.reward_amount_silver ?? 15,
+          reward_amount_gold: data.reward_amount_gold ?? 20,
           email_subject: data.email_subject || '',
           email_body: data.email_body || '',
           welcome_email_subject: data.welcome_email_subject || '',

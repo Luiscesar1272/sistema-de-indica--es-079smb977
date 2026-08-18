@@ -115,18 +115,18 @@ const rules = [
 
 export default function AboutProgram() {
   const [commissions, setCommissions] = useState<{ bronze: number; silver: number; gold: number }>({
-    bronze: 5,
-    silver: 7,
-    gold: 10,
+    bronze: 10,
+    silver: 15,
+    gold: 20,
   })
 
   useEffect(() => {
     getSettings().then((s) => {
       if (!s) return
       setCommissions({
-        bronze: s.reward_amount_bronze ?? 5,
-        silver: s.reward_amount_silver ?? 7,
-        gold: s.reward_amount_gold ?? 10,
+        bronze: s.reward_amount_bronze ?? 10,
+        silver: s.reward_amount_silver ?? 15,
+        gold: s.reward_amount_gold ?? 20,
       })
     })
   }, [])
