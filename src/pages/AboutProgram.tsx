@@ -9,7 +9,6 @@ import {
   Medal,
   ShieldCheck,
   Share2,
-  Wallet,
   ArrowRight,
   CheckCircle2,
 } from 'lucide-react'
@@ -17,38 +16,43 @@ import {
 const tiers = [
   {
     name: 'Bronze',
+    emoji: '🥉',
     color: 'from-orange-400 to-amber-600',
     badge: 'bg-orange-100 text-orange-700 border-orange-200',
-    threshold: '0 conversões',
+    range: '0–4 indicações convertidas',
+    progress: 25,
     benefits: [
       'Acesso ao Portal do Parceiro',
       'Link de indicação exclusivo',
-      'Comissão fixa por venda convertida',
       'Banners de divulgação prontos',
+      'Acompanhamento de indicações em tempo real',
     ],
   },
   {
     name: 'Prata',
+    emoji: '🥈',
     color: 'from-slate-300 to-slate-500',
     badge: 'bg-slate-200 text-slate-700 border-slate-300',
-    threshold: '10 conversões',
+    range: '5–14 indicações convertidas',
+    progress: 60,
     benefits: [
       'Tudo do nível Bronze',
-      'Aumento de 10% no valor da comissão',
-      'Prioridade no pagamento das comissões',
+      'Badge de nível Prata no perfil',
+      'Prioridade no atendimento',
       'Relatório de desempenho detalhado',
     ],
   },
   {
     name: 'Ouro',
+    emoji: '🥇',
     color: 'from-yellow-300 to-yellow-500',
     badge: 'bg-yellow-100 text-yellow-700 border-yellow-200',
-    threshold: '25 conversões',
+    range: '15+ indicações convertidas',
+    progress: 100,
     benefits: [
       'Tudo do nível Prata',
-      'Aumento de 20% no valor da comissão',
+      'Badge de nível Ouro em destaque',
       'Gerente de conta dedicado',
-      'Banners premium e materiais personalizados',
       'Reconhecimento em destaque no ranking',
     ],
   },
@@ -69,26 +73,26 @@ const steps = [
   },
   {
     icon: TrendingUp,
-    title: 'Indique clientes',
+    title: 'Indique e converta',
     description:
-      'Quando alguém se cadastra pelo seu link, a indicação é registrada automaticamente no sistema.',
+      'Quando um cliente se cadastra pelo seu link e a indicação é convertida, ela conta para a sua progressão de nível.',
   },
   {
-    icon: Wallet,
-    title: 'Receba comissões',
+    icon: Medal,
+    title: 'Suba de nível',
     description:
-      'A cada venda convertida, sua comissão é calculada e paga conforme as regras e seu nível de parceiro.',
+      'Ao atingir a meta de indicações convertidas, você sobe de nível automaticamente e desbloqueia novos benefícios.',
   },
 ]
 
 const rules = [
   'Cada parceiro recebe um link de indicação único e intransferível.',
   'A indicação é válida apenas quando o cliente se cadastra através do link do parceiro.',
-  'A comissão é gerada somente após a conversão (venda concluída) da indicação.',
-  'Indicações duplicadas (meso e-mail/telefone) são bloqueadas automaticamente.',
-  'O nível do parceiro (Bronze, Prata ou Ouro) é atualizado conforme o número de conversões.',
-  'O parceiro deve enviar Nota Fiscal para o recebimento de comissões pagas.',
-  'Comissões pendentes podem ser acompanhadas em tempo real no Portal do Parceiro.',
+  'Apenas indicações convertidas contam para a progressão de nível do parceiro.',
+  'Indicações duplicadas (mesmo e-mail/telefone) são bloqueadas automaticamente.',
+  'O nível do parceiro (Bronze, Prata ou Ouro) sobe automaticamente ao atingir a meta de indicações convertidas.',
+  'Ao subir de nível, o parceiro recebe um badge, uma barra de progresso atualizada e uma notificação por e-mail.',
+  'O progresso de nível pode ser acompanhado em tempo real no Portal do Parceiro.',
   'O sistema reserva-se o direito de invalidar indicações em caso de fraude ou uso indevido.',
 ]
 
@@ -107,9 +111,9 @@ export default function AboutProgram() {
           <span className="text-lime-600">Indicações</span>
         </h1>
         <p className="mt-5 text-lg text-slate-600 max-w-2xl mx-auto">
-          Indique, conquiste e ganhe. Nosso programa de indicações recompensa quem ajuda a crescer
-          nossa rede de clientes — quanto mais você indica, mais você ganha e mais benefícios
-          desbloqueia.
+          Indique, conquiste e evolua. Nosso programa de indicações recompensa quem ajuda a crescer
+          nossa rede de clientes — quanto mais indicações convertidas, mais você sobe de nível e
+          desbloqueia novos benefícios.
         </p>
         <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
           <Button asChild size="lg" className="h-12 text-base">
@@ -128,7 +132,7 @@ export default function AboutProgram() {
       <section className="mb-16">
         <div className="text-center mb-10">
           <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">Como funciona</h2>
-          <p className="text-slate-500 mt-2">Quatro passos simples para começar a ganhar.</p>
+          <p className="text-slate-500 mt-2">Quatro passos simples para começar a evoluir.</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {steps.map((step, idx) => (
@@ -153,10 +157,12 @@ export default function AboutProgram() {
         <div className="text-center mb-10">
           <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 flex items-center justify-center gap-2">
             <Medal className="w-7 h-7 text-blue-700" />
-            Níveis de Parceiro
+            Sistema de Níveis
           </h2>
-          <p className="text-slate-500 mt-2">
-            Suba de nível conforme suas conversões e desbloqueie mais benefícios.
+          <p className="text-slate-500 mt-2 max-w-2xl mx-auto">
+            Seu nível evolui automaticamente conforme o número de indicações convertidas. A cada
+            novo nível, você desbloqueia um badge, uma barra de progresso atualizada e é notificado
+            por e-mail.
           </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -168,13 +174,31 @@ export default function AboutProgram() {
               <div className={`h-2 bg-gradient-to-r ${tier.color}`} />
               <CardContent className="p-6 flex flex-col flex-1">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-xl font-bold text-slate-800">Nível {tier.name}</h3>
+                  <div className="flex items-center gap-3">
+                    <span className="text-3xl leading-none" aria-hidden>
+                      {tier.emoji}
+                    </span>
+                    <h3 className="text-xl font-bold text-slate-800">Nível {tier.name}</h3>
+                  </div>
                   <span
                     className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${tier.badge}`}
                   >
                     <Medal className="w-3.5 h-3.5" />
-                    {tier.threshold}
+                    {tier.name}
                   </span>
+                </div>
+                <p className="text-sm font-semibold text-slate-700 mb-3">{tier.range}</p>
+                <div className="mb-4">
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="text-xs text-slate-500">Progresso do nível</span>
+                    <span className="text-xs font-semibold text-slate-700">{tier.progress}%</span>
+                  </div>
+                  <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full bg-gradient-to-r ${tier.color}`}
+                      style={{ width: `${tier.progress}%` }}
+                    />
+                  </div>
                 </div>
                 <ul className="space-y-3 flex-1">
                   {tier.benefits.map((b) => (
@@ -190,6 +214,58 @@ export default function AboutProgram() {
         </div>
       </section>
 
+      {/* Level progression */}
+      <section className="mb-16">
+        <Card className="border-0 shadow-subtle bg-gradient-to-br from-blue-50 to-lime-50">
+          <CardContent className="p-6 sm:p-8">
+            <div className="flex flex-col sm:flex-row items-start gap-4">
+              <div className="w-12 h-12 rounded-xl bg-blue-700 text-white flex items-center justify-center flex-shrink-0">
+                <TrendingUp className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="text-xl font-bold text-slate-900 mb-2">
+                  Como a evolução de nível funciona
+                </h3>
+                <p className="text-sm text-slate-600 leading-relaxed mb-4">
+                  Cada indicação sua que é <strong>convertida</strong> soma ao seu total. Quando
+                  você atinge a meta de um nível superior, o sistema faz tudo de forma automática:
+                </p>
+                <ul className="space-y-2.5">
+                  <li className="flex items-start gap-2 text-sm text-slate-700">
+                    <CheckCircle2 className="w-4 h-4 text-lime-600 mt-0.5 flex-shrink-0" />
+                    <span>
+                      <strong>Sobe de nível automaticamente</strong> assim que a meta de indicações
+                      convertidas é atingida.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-slate-700">
+                    <CheckCircle2 className="w-4 h-4 text-lime-600 mt-0.5 flex-shrink-0" />
+                    <span>
+                      Recebe um <strong>novo badge</strong> do nível conquistado, exibido no seu
+                      perfil e no portal.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-slate-700">
+                    <CheckCircle2 className="w-4 h-4 text-lime-600 mt-0.5 flex-shrink-0" />
+                    <span>
+                      Sua <strong>barra de progresso</strong> é atualizada para refletir o novo
+                      nível e a próxima meta.
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2 text-sm text-slate-700">
+                    <CheckCircle2 className="w-4 h-4 text-lime-600 mt-0.5 flex-shrink-0" />
+                    <span>
+                      Você recebe uma <strong>notificação por e-mail</strong> confirmando a promoção
+                      e seus novos benefícios.
+                    </span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </section>
+
       {/* Benefits */}
       <section className="mb-16">
         <div className="text-center mb-10">
@@ -201,19 +277,19 @@ export default function AboutProgram() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {[
             {
-              icon: Wallet,
-              title: 'Comissões reais',
-              desc: 'Receba comissão por cada venda convertida através do seu link de indicação.',
+              icon: TrendingUp,
+              title: 'Evolução automática',
+              desc: 'Suba de nível automaticamente ao atingir a meta de indicações convertidas.',
             },
             {
-              icon: TrendingUp,
-              title: 'Crescimento progressivo',
-              desc: 'Quanto mais indicações convertem, maior seu nível e seus ganhos.',
+              icon: Medal,
+              title: 'Badges de nível',
+              desc: 'Ganhe um badge exclusivo (🥉 🥈 🥇) a cada nível conquistado, exibido no seu perfil.',
             },
             {
               icon: ShieldCheck,
               title: 'Transparência total',
-              desc: 'Acompanhe cada indicação e comissão em tempo real no Portal do Parceiro.',
+              desc: 'Acompanhe suas indicações convertidas e sua barra de progresso em tempo real.',
             },
             {
               icon: Share2,
@@ -226,9 +302,9 @@ export default function AboutProgram() {
               desc: 'Cada parceiro tem uma página de indicação com sua foto, mensagem e contato.',
             },
             {
-              icon: Medal,
+              icon: Gift,
               title: 'Reconhecimento',
-              desc: 'Parceiros Ouro ganham destaque e atendimento dedicado no programa.',
+              desc: 'Parceiros Ouro ganham destaque, badge dourado e atendimento dedicado no programa.',
             },
           ].map((b) => (
             <Card key={b.title} className="border-0 shadow-subtle">
@@ -274,8 +350,8 @@ export default function AboutProgram() {
           <CardContent className="p-8 sm:p-12 text-center">
             <h2 className="text-2xl sm:text-3xl font-bold mb-3">Pronto para começar a indicar?</h2>
             <p className="text-blue-100 max-w-xl mx-auto mb-6">
-              Cadastre-se agora, receba seu link exclusivo e comece a ganhar comissões pelas suas
-              indicações.
+              Cadastre-se agora, receba seu link exclusivo e comece a subir de nível a cada
+              indicação convertida.
             </p>
             <Button asChild size="lg" variant="secondary" className="h-12 text-base">
               <Link to="/seja-um-parceiro">
