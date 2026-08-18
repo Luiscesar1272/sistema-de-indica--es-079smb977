@@ -7,10 +7,25 @@ onRecordAfterUpdateSuccess((e) => {
   try {
     const settings = $app.findFirstRecordByFilter('settings', "id != ''")
     const rewardType = settings.getString('reward_type')
-    const rewardAmount = settings.getFloat('reward_amount')
 
     const referrerId = e.record.getString('referrer_id')
     const customer = $app.findRecordById('customers', referrerId)
+
+    // Tier-based commission: pick the field matching the partner's current tier.
+    // Fallback to the legacy reward_amount when the tier-specific value is absent.
+    const partnerTier = customer.getString('tier') || 'bronze'
+    let tierField = 'reward_amount'
+    if (partnerTier === 'gold') {
+      tierField = 'reward_amount_gold'
+    } else if (partnerTier === 'silver') {
+      tierField = 'reward_amount_silver'
+    } else if (partnerTier === 'bronze') {
+      tierField = 'reward_amount_bronze'
+    }
+    let rewardAmount = settings.getFloat(tierField)
+    if (!rewardAmount) {
+      rewardAmount = settings.getFloat('reward_amount')
+    }
 
     let reward = 0
     if (rewardType === 'fixed') {

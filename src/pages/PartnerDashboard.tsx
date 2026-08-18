@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getPartnerReferrals } from '@/services/referrals'
+import { getSettings } from '@/services/settings'
 import { RecordModel } from 'pocketbase'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -71,6 +72,22 @@ export default function PartnerDashboard() {
   const [invoiceReferralId, setInvoiceReferralId] = useState<string | null>(null)
   const [invoiceFile, setInvoiceFile] = useState<File | null>(null)
   const [submittingInvoice, setSubmittingInvoice] = useState(false)
+
+  const [commissionPct, setCommissionPct] = useState<number | null>(null)
+
+  useEffect(() => {
+    getSettings().then((s) => {
+      if (!s || !customer) return
+      const tier = (customer.tier as string) || 'bronze'
+      const pct =
+        tier === 'gold'
+          ? s.reward_amount_gold
+          : tier === 'silver'
+            ? s.reward_amount_silver
+            : s.reward_amount_bronze
+      setCommissionPct(pct ?? null)
+    })
+  }, [customer])
 
   useEffect(() => {
     const authData = localStorage.getItem('partnerAuth')
@@ -403,6 +420,11 @@ export default function PartnerDashboard() {
             >
               <Medal className="w-4 h-4" />
               Nível: {tierInfo.label}
+              {commissionPct !== null && (
+                <span className="ml-1 px-1.5 py-0.5 rounded-full bg-white/60 text-xs">
+                  {commissionPct}% de comissão
+                </span>
+              )}
             </span>
           </div>
         </div>
@@ -515,9 +537,17 @@ export default function PartnerDashboard() {
                   <Medal className="w-10 h-10" />
                 </div>
                 <div className="flex-1 w-full">
-                  <h3 className="font-bold text-xl text-slate-800 mb-1">
-                    Parceiro {tierInfo.label}
-                  </h3>
+                  <div className="flex items-center gap-2 flex-wrap mb-1">
+                    <h3 className="font-bold text-xl text-slate-800">Parceiro {tierInfo.label}</h3>
+                    {commissionPct !== null && (
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${tierInfo.classes}`}
+                      >
+                        <Medal className="w-3.5 h-3.5" />
+                        {commissionPct}% de comissão
+                      </span>
+                    )}
+                  </div>
                   {tierInfo.label !== 'Ouro' ? (
                     <>
                       <div className="flex justify-between text-sm text-slate-600 font-medium mb-2 mt-2">

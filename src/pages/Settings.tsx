@@ -1,25 +1,62 @@
 import { useEffect, useState } from 'react'
-import { getSettings, updateSettings } from '@/services/settings'
-import { RecordModel } from 'pocketbase'
+import { getSettings, updateSettings, SettingsModel } from '@/services/settings'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { useToast } from '@/hooks/use-toast'
 
+interface SettingsFormData {
+  reward_amount_bronze: number
+  reward_amount_silver: number
+  reward_amount_gold: number
+  email_subject: string
+  email_body: string
+  welcome_email_subject: string
+  welcome_email_body: string
+  tier_upgrade_email_subject: string
+  tier_upgrade_email_body: string
+  churn_followup_subject: string
+  churn_followup_body: string
+}
+
+const tierCards = [
+  {
+    key: 'reward_amount_bronze' as const,
+    name: 'Bronze',
+    emoji: '🥉',
+    accent: 'border-amber-200',
+    ring: 'focus-within:ring-amber-200',
+    badge: 'bg-amber-100 text-amber-700 border-amber-200',
+    desc: 'Comissão para parceiros nível Bronze.',
+  },
+  {
+    key: 'reward_amount_silver' as const,
+    name: 'Prata',
+    emoji: '🥈',
+    accent: 'border-slate-300',
+    ring: 'focus-within:ring-slate-300',
+    badge: 'bg-slate-200 text-slate-700 border-slate-300',
+    desc: 'Comissão para parceiros nível Prata.',
+  },
+  {
+    key: 'reward_amount_gold' as const,
+    name: 'Ouro',
+    emoji: '🥇',
+    accent: 'border-yellow-200',
+    ring: 'focus-within:ring-yellow-200',
+    badge: 'bg-yellow-100 text-yellow-700 border-yellow-200',
+    desc: 'Comissão para parceiros nível Ouro.',
+  },
+]
+
 export default function Settings() {
-  const [settings, setSettings] = useState<RecordModel | null>(null)
-  const [formData, setFormData] = useState({
-    reward_type: 'fixed',
-    reward_amount: 0,
+  const [settings, setSettings] = useState<SettingsModel | null>(null)
+  const [formData, setFormData] = useState<SettingsFormData>({
+    reward_amount_bronze: 5,
+    reward_amount_silver: 7,
+    reward_amount_gold: 10,
     email_subject: '',
     email_body: '',
     welcome_email_subject: '',
@@ -37,8 +74,9 @@ export default function Settings() {
       if (data) {
         setSettings(data)
         setFormData({
-          reward_type: data.reward_type,
-          reward_amount: data.reward_amount,
+          reward_amount_bronze: data.reward_amount_bronze ?? 5,
+          reward_amount_silver: data.reward_amount_silver ?? 7,
+          reward_amount_gold: data.reward_amount_gold ?? 10,
           email_subject: data.email_subject || '',
           email_body: data.email_body || '',
           welcome_email_subject: data.welcome_email_subject || '',
@@ -58,8 +96,10 @@ export default function Settings() {
     if (!settings) return
     try {
       await updateSettings(settings.id, {
-        reward_type: formData.reward_type,
-        reward_amount: Number(formData.reward_amount),
+        reward_type: 'percentage',
+        reward_amount_bronze: Number(formData.reward_amount_bronze),
+        reward_amount_silver: Number(formData.reward_amount_silver),
+        reward_amount_gold: Number(formData.reward_amount_gold),
         email_subject: formData.email_subject,
         email_body: formData.email_body,
         welcome_email_subject: formData.welcome_email_subject,
@@ -87,40 +127,57 @@ export default function Settings() {
       <form onSubmit={handleSubmit} className="space-y-6">
         <Card className="shadow-subtle border-0">
           <CardHeader>
-            <CardTitle>Regra de Recompensa</CardTitle>
+            <CardTitle>Comissões por Nível</CardTitle>
             <CardDescription>
-              Esta regra será aplicada automaticamente quando uma indicação for convertida.
+              Defina o percentual de comissão para cada nível de parceiro. A comissão correspondente
+              ao tier atual do parceiro é aplicada automaticamente quando uma indicação é
+              convertida.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <Label>Tipo de Recompensa</Label>
-                <Select
-                  value={formData.reward_type}
-                  onValueChange={(v) => setFormData({ ...formData, reward_type: v })}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {tierCards.map((tier) => (
+                <div
+                  key={tier.key}
+                  className={`rounded-xl border ${tier.accent} bg-white p-4 space-y-3 ${tier.ring} focus-within:ring-2 transition-shadow`}
                 >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="fixed">Valor Fixo (R$)</SelectItem>
-                    <SelectItem value="percentage">Porcentagem da Venda (%)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label>Valor / Porcentagem</Label>
-                <Input
-                  type="number"
-                  step="0.01"
-                  required
-                  value={formData.reward_amount}
-                  onChange={(e) =>
-                    setFormData({ ...formData, reward_amount: Number(e.target.value) })
-                  }
-                />
-              </div>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="text-2xl leading-none" aria-hidden>
+                        {tier.emoji}
+                      </span>
+                      <span className="font-semibold text-slate-800">{tier.name}</span>
+                    </div>
+                    <span
+                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border ${tier.badge}`}
+                    >
+                      {tier.name}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-500">{tier.desc}</p>
+                  <div className="space-y-1.5">
+                    <Label htmlFor={tier.key}>Comissão (%)</Label>
+                    <div className="relative">
+                      <Input
+                        id={tier.key}
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        max="100"
+                        required
+                        value={formData[tier.key]}
+                        onChange={(e) =>
+                          setFormData({ ...formData, [tier.key]: Number(e.target.value) })
+                        }
+                        className="pr-8"
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">
+                        %
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
           </CardContent>
         </Card>

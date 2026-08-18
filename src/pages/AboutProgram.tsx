@@ -1,7 +1,9 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import Logo from '@/components/Logo'
+import { getSettings } from '@/services/settings'
 import {
   Gift,
   Users,
@@ -13,7 +15,18 @@ import {
   CheckCircle2,
 } from 'lucide-react'
 
-const tiers = [
+interface TierDef {
+  name: string
+  emoji: string
+  color: string
+  badge: string
+  range: string
+  progress: number
+  benefitsBase: string[]
+  commissionField: 'reward_amount_bronze' | 'reward_amount_silver' | 'reward_amount_gold'
+}
+
+const tierDefs: TierDef[] = [
   {
     name: 'Bronze',
     emoji: '🥉',
@@ -21,13 +34,13 @@ const tiers = [
     badge: 'bg-orange-100 text-orange-700 border-orange-200',
     range: '0–4 indicações convertidas',
     progress: 25,
-    benefits: [
+    benefitsBase: [
       'Acesso ao Portal do Parceiro',
       'Link de indicação exclusivo',
       'Banners de divulgação prontos',
       'Acompanhamento de indicações em tempo real',
-      '10% de comissão por indicação convertida',
     ],
+    commissionField: 'reward_amount_bronze',
   },
   {
     name: 'Prata',
@@ -36,13 +49,13 @@ const tiers = [
     badge: 'bg-slate-200 text-slate-700 border-slate-300',
     range: '5–14 indicações convertidas',
     progress: 60,
-    benefits: [
+    benefitsBase: [
       'Tudo do nível Bronze',
       'Badge de nível Prata no perfil',
       'Prioridade no atendimento',
       'Relatório de desempenho detalhado',
-      '10% de comissão por indicação convertida',
     ],
+    commissionField: 'reward_amount_silver',
   },
   {
     name: 'Ouro',
@@ -51,13 +64,13 @@ const tiers = [
     badge: 'bg-yellow-100 text-yellow-700 border-yellow-200',
     range: '15+ indicações convertidas',
     progress: 100,
-    benefits: [
+    benefitsBase: [
       'Tudo do nível Prata',
       'Badge de nível Ouro em destaque',
       'Gerente de conta dedicado',
       'Reconhecimento em destaque no ranking',
-      '10% de comissão por indicação convertida',
     ],
+    commissionField: 'reward_amount_gold',
   },
 ]
 
@@ -100,6 +113,38 @@ const rules = [
 ]
 
 export default function AboutProgram() {
+  const [commissions, setCommissions] = useState<{ bronze: number; silver: number; gold: number }>({
+    bronze: 5,
+    silver: 7,
+    gold: 10,
+  })
+
+  useEffect(() => {
+    getSettings().then((s) => {
+      if (!s) return
+      setCommissions({
+        bronze: s.reward_amount_bronze ?? 5,
+        silver: s.reward_amount_silver ?? 7,
+        gold: s.reward_amount_gold ?? 10,
+      })
+    })
+  }, [])
+
+  const tiers = tierDefs.map((t) => {
+    const pct =
+      commissions[
+        t.commissionField === 'reward_amount_bronze'
+          ? 'bronze'
+          : t.commissionField === 'reward_amount_silver'
+            ? 'silver'
+            : 'gold'
+      ]
+    return {
+      ...t,
+      benefits: [...t.benefitsBase, `${pct}% de comissão por indicação convertida`],
+    }
+  })
+
   return (
     <div className="max-w-5xl mx-auto px-4 py-12 animate-fade-in">
       {/* Hero */}

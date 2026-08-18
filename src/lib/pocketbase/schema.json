@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-08-18T14:39:34.107Z",
+  "generatedAt": "2026-08-18T16:01:22.181Z",
   "collections": [
     {
       "name": "users",
@@ -375,6 +375,24 @@
         {
           "name": "churn_followup_body",
           "type": "text",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "reward_amount_bronze",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "reward_amount_silver",
+          "type": "number",
+          "required": false,
+          "system": false
+        },
+        {
+          "name": "reward_amount_gold",
+          "type": "number",
           "required": false,
           "system": false
         }
