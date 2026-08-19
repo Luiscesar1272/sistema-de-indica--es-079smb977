@@ -138,8 +138,8 @@ export default function ReferralLanding() {
             <User className="w-10 h-10" />
           </AvatarFallback>
         </Avatar>
-        <h1 className="text-4xl font-extrabold text-slate-800 mb-4 tracking-tight leading-tight">
-          Você foi indicado por <span className="text-primary">{referrer.name.split(' ')[0]}</span>!
+        <h1 className="text-4xl font-extrabold text-slate-800 mb-4 tracking-tight leading-tight break-words">
+          Você foi indicado por <span className="text-primary">{referrer.name}</span>!
         </h1>
         {referrer.indicated_company && (
           <p className="text-lg text-slate-700 font-medium mb-2">
@@ -161,9 +161,9 @@ export default function ReferralLanding() {
             variant="outline"
             className="mt-4 border-green-500 text-green-600 hover:bg-green-50 hover:text-green-700"
           >
-            <a href={whatsappLink} target="_blank" rel="noreferrer">
+            <a href={whatsappLink} target="_blank" rel="noreferrer" className="break-words">
               <MessageCircle className="w-4 h-4 mr-2" />
-              Falar com {referrer.name.split(' ')[0]} no WhatsApp
+              Falar com {referrer.name} no WhatsApp
             </a>
           </Button>
         )}
