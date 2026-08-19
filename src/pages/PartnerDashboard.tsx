@@ -119,7 +119,7 @@ export default function PartnerDashboard() {
 
   const whatsappShareUrl = useMemo(() => {
     if (!customer) return ''
-    const firstName = customer.name.split(' ')[0]
+    const firstName = customer.name
     const company = customer.indicated_company || 'nossos serviços'
     const msg = `Olá! Sou ${firstName} e quero te indicar ${company}. Acesse meu link de indicação e garanta um benefício exclusivo na primeira compra: ${referralUrl}`
     return `https://wa.me/?text=${encodeURIComponent(msg)}`
@@ -160,7 +160,7 @@ export default function PartnerDashboard() {
 
   const copyLink = async () => {
     if (!customer) return
-    const firstName = customer.name.split(' ')[0]
+    const firstName = customer.name
     const company = customer.indicated_company || 'nossos serviços'
     const text = `Olá! Sou ${firstName} e quero te indicar ${company}. Acesse meu link de indicação e garanta um benefício exclusivo na primeira compra: ${referralUrl}`
     try {
@@ -407,8 +407,8 @@ export default function PartnerDashboard() {
 
       <main className="max-w-5xl mx-auto mt-8 px-4 animate-slide-up">
         <div className="text-center space-y-3 mb-10">
-          <h1 className="text-3xl font-bold text-slate-800">
-            Olá, {customer.name.split(' ')[0]}! 👋
+          <h1 className="text-3xl font-bold text-slate-800 break-words">
+            Olá, {customer.name}! 👋
           </h1>
           <p className="text-slate-500 text-lg">
             Acompanhe suas comissões, gerencie suas indicações e configurações.
