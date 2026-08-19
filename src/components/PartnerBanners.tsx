@@ -225,10 +225,10 @@ function drawBanner(
   const subSize = Math.round(w * 0.035)
   ctx.fillStyle = mutedColor
   ctx.font = `500 ${subSize}px Inter, sans-serif`
-  const firstName = partnerName.split(' ')[0] || 'Parceiro'
+  const displayName = partnerName || 'Parceiro'
   const subText = indicatedCompany
-    ? `${firstName} indicou ${indicatedCompany} para você!`
-    : `${firstName} tem um benefício exclusivo para você.`
+    ? `${displayName} indicou ${indicatedCompany} para você!`
+    : `${displayName} tem um benefício exclusivo para você.`
   wrapText(ctx, subText, pad, headlineY + headlineSize * 1.4, w - pad * 2, subSize * 1.3)
 
   // Referral code chip
