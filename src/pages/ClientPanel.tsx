@@ -53,9 +53,7 @@ export default function ClientPanel() {
   return (
     <div className="space-y-8 animate-slide-up">
       <div className="text-center space-y-2">
-        <h1 className="text-3xl font-bold text-slate-800">
-          Olá, {customer.name.split(' ')[0]}! 👋
-        </h1>
+        <h1 className="text-3xl font-bold text-slate-800 break-words">Olá, {customer.name}! 👋</h1>
         <p className="text-slate-500 text-lg">Acompanhe suas indicações e recompensas.</p>
       </div>
 

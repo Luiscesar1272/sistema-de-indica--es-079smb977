@@ -107,9 +107,7 @@ export default function ReferralLanding() {
     if (!raw) return ''
     // If no country code, assume Brazil (55).
     const normalized = raw.length <= 11 ? '55' + raw : raw
-    const msg = encodeURIComponent(
-      `Olá ${referrer.name.split(' ')[0]}! Vim através da sua página de indicação.`,
-    )
+    const msg = encodeURIComponent(`Olá ${referrer.name}! Vim através da sua página de indicação.`)
     return `https://wa.me/${normalized}?text=${msg}`
   })()
 

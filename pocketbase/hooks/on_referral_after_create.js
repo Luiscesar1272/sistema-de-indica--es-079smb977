@@ -20,7 +20,7 @@ onRecordAfterCreateSuccess((e) => {
     } catch (_) {}
   }
 
-  const refName = (referrer && (referrer.getString('name') || '').split(' ')[0]) || 'Parceiro'
+  const refName = (referrer && referrer.getString('name')) || 'Parceiro'
   const referrerEmail = referrer ? referrer.getString('email') : ''
   const referrerCode = referrer ? referrer.getString('referral_code') : ''
   const partnerPortalLink = siteUrl + '/partner/dashboard'
