@@ -23,6 +23,7 @@ import PartnerLogin from '@/pages/PartnerLogin'
 import PartnerDashboard from '@/pages/PartnerDashboard'
 import PartnerRegistration from '@/pages/PartnerRegistration'
 import AboutProgram from '@/pages/AboutProgram'
+import SitemapView from '@/pages/SitemapView'
 import { PartnerLayout } from '@/components/PartnerLayout'
 
 const App = () => (
@@ -61,6 +62,7 @@ const App = () => (
             <Route path="/partner/dashboard" element={<PartnerDashboard />} />
           </Route>
           <Route path="/seja-um-parceiro" element={<PartnerRegistration />} />
+          <Route path="/sitemap.xml" element={<SitemapView />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </TooltipProvider>
