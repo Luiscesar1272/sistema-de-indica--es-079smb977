@@ -43,6 +43,7 @@ cronAdd('send_referral_links', '0 0 * * *', () => {
           html: `
             <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background-color: #ffffff;">
               <div style="background-color: #0f2942; padding: 24px; text-align: center;">
+                <img src="${siteUrl}/logo.png" alt="Sistema de Indicações" style="width: 64px; height: 64px; object-fit: contain; background: #ffffff; border-radius: 12px; padding: 4px; display: inline-block; margin-bottom: 8px;" />
                 <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 700;">Sistema de <span style="color: #84cc16;">Indicações</span></h1>
               </div>
               <div style="padding: 32px; color: #334155; line-height: 1.6;">

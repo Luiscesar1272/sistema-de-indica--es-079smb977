@@ -152,12 +152,12 @@ export default function PartnerRegistration() {
       <div className="absolute top-0 left-0 right-0 h-[500px] bg-gradient-to-br from-primary/10 to-transparent -z-10" />
 
       <header className="h-20 bg-white/80 backdrop-blur-md border-b flex items-center justify-between px-6 shadow-sm z-10">
-        <div className="flex items-center gap-3">
+        <Link to="/" className="flex items-center gap-3 hover:opacity-95 transition-opacity">
           <Logo className="w-10 h-10" />
           <span className="font-bold text-slate-900 text-xl tracking-tight">
             Sistema de <span className="text-lime-600">Indicações</span>
           </span>
-        </div>
+        </Link>
         <Button variant="outline" asChild>
           <Link to="/partner/login">Área do Parceiro</Link>
         </Button>

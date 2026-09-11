@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Download, ImageIcon, Share2, Copy } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
+import logoSrc from '@/assets/logo-sistema-de-indicacoes-oficial-2-a03d5.png'
 
 interface BannerSpec {
   id: string
@@ -56,79 +57,13 @@ interface PartnerBannersProps {
   }
 }
 
-const LOGO_SVG = `
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500">
-    <defs>
-      <linearGradient id="lr" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#2563eb" />
-        <stop offset="100%" stop-color="#1d4ed8" />
-      </linearGradient>
-      <linearGradient id="ln" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#1d4ed8" />
-        <stop offset="100%" stop-color="#0f3c9e" />
-      </linearGradient>
-      <linearGradient id="lg" x1="0%" y1="0%" x2="0%" y2="100%">
-        <stop offset="0%" stop-color="#65a30d" />
-        <stop offset="100%" stop-color="#4d7c0f" />
-      </linearGradient>
-      <linearGradient id="lbg" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#84cc16" />
-        <stop offset="100%" stop-color="#65a30d" />
-      </linearGradient>
-    </defs>
-    <g>
-      <path d="M 150,260 A 130,130 0 1,1 350,260" fill="none" stroke="url(#lr)" stroke-width="26" stroke-linecap="round" />
-      <rect x="190" y="235" width="22" height="30" rx="5" fill="url(#lg)" />
-      <rect x="222" y="210" width="22" height="55" rx="5" fill="url(#lg)" />
-      <rect x="254" y="185" width="22" height="80" rx="5" fill="url(#lg)" />
-      <rect x="286" y="150" width="22" height="115" rx="5" fill="url(#lg)" />
-      <path d="M 185,220 Q 240,180 320,120" fill="none" stroke="url(#lbg)" stroke-width="12" stroke-linecap="round" />
-      <polygon points="328,110 300,120 320,140" fill="url(#lbg)" />
-      <g transform="translate(210, 260)">
-        <rect x="0" y="20" width="80" height="55" rx="8" fill="url(#lg)" />
-        <rect x="-4" y="10" width="88" height="16" rx="4" fill="url(#lbg)" />
-        <rect x="33" y="10" width="14" height="65" fill="#ffffff" opacity="0.95" />
-        <rect x="0" y="38" width="80" height="12" fill="#ffffff" opacity="0.95" />
-        <path d="M 40,10 C 20,-12 10,8 35,10 Z" fill="url(#lbg)" />
-        <path d="M 40,10 C 60,-12 70,8 45,10 Z" fill="url(#lbg)" />
-        <circle cx="40" cy="10" r="5" fill="#ffffff" />
-      </g>
-      <g transform="translate(250, 100)">
-        <circle cx="0" cy="0" r="32" fill="url(#ln)" />
-        <circle cx="0" cy="-7" r="10" fill="#ffffff" />
-        <path d="M -18,18 C -18,7 18,7 18,18 Z" fill="#ffffff" />
-      </g>
-      <g transform="translate(145, 260)">
-        <circle cx="0" cy="0" r="32" fill="url(#ln)" />
-        <circle cx="0" cy="-7" r="10" fill="#ffffff" />
-        <path d="M -18,18 C -18,7 18,7 18,18 Z" fill="#ffffff" />
-      </g>
-      <g transform="translate(355, 260)">
-        <circle cx="0" cy="0" r="32" fill="url(#ln)" />
-        <circle cx="0" cy="-7" r="10" fill="#ffffff" />
-        <path d="M -18,18 C -18,7 18,7 18,18 Z" fill="#ffffff" />
-      </g>
-    </g>
-  </svg>
-`
-
-// Inline base64 of the logo SVG so it can be drawn onto a canvas via drawImage.
-function buildLogoDataUrl(): string {
-  try {
-    const b64 = window.btoa(unescape(encodeURIComponent(LOGO_SVG)))
-    return 'data:image/svg+xml;base64,' + b64
-  } catch (e) {
-    return ''
-  }
-}
-
 function loadLogo(): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image()
     img.crossOrigin = 'anonymous'
     img.onload = () => resolve(img)
     img.onerror = reject
-    img.src = buildLogoDataUrl()
+    img.src = logoSrc
   })
 }
 
@@ -201,17 +136,39 @@ function drawBanner(
   // Logo (top-left or centered depending on format)
   const logoSize = Math.round(Math.min(w, h) * 0.16)
   const pad = Math.round(w * 0.06)
+
+  // Draw white rounded container for logo so 3D artwork stands out crisply on any banner background
+  ctx.save()
+  const logoBgPad = Math.round(logoSize * 0.06)
+  const logoBoxSize = logoSize + logoBgPad * 2
+  ctx.fillStyle = '#ffffff'
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.15)'
+  ctx.shadowBlur = 12
+  ctx.shadowOffsetY = 4
+  ctx.beginPath()
+  ctx.roundRect(
+    pad - logoBgPad,
+    pad - logoBgPad,
+    logoBoxSize,
+    logoBoxSize,
+    Math.round(logoBoxSize * 0.2),
+  )
+  ctx.fill()
+  ctx.restore()
+
   ctx.drawImage(logo, pad, pad, logoSize, logoSize)
 
   // Brand text next to logo
   ctx.fillStyle = textColor
   ctx.textBaseline = 'middle'
-  const brandSize = Math.round(w * 0.035)
+  const brandSize = Math.round(w * 0.038)
   ctx.font = `700 ${brandSize}px Inter, sans-serif`
-  ctx.fillText('Sistema de ', pad + logoSize + pad * 0.4, pad + logoSize * 0.4)
+  const textX = pad + logoBoxSize + pad * 0.3
+  const textY = pad + logoSize * 0.5
+  ctx.fillText('Sistema de ', textX, textY)
   const brandWidth = ctx.measureText('Sistema de ').width
   ctx.fillStyle = accentColor
-  ctx.fillText('Indicações', pad + logoSize + pad * 0.4 + brandWidth, pad + logoSize * 0.4)
+  ctx.fillText('Indicações', textX + brandWidth, textY)
 
   // Headline
   const headlineSize = Math.round(w * 0.075)

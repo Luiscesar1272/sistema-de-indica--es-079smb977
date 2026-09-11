@@ -7,7 +7,9 @@
   "scripts": {
     "start": "vite dev",
     "dev": "vite",
+    "prebuild": "node -e \"const fs=require('fs');const p='src/assets/logo-sistema-de-indicacoes-oficial-2-a03d5.png';if(fs.existsSync(p)){fs.copyFileSync(p,'public/logo.png');fs.copyFileSync(p,'public/og-image.png');fs.copyFileSync(p,'public/favicon.png');}\"",
     "build": "vite build",
+    "prebuild:dev": "node -e \"const fs=require('fs');const p='src/assets/logo-sistema-de-indicacoes-oficial-2-a03d5.png';if(fs.existsSync(p)){fs.copyFileSync(p,'public/logo.png');fs.copyFileSync(p,'public/og-image.png');fs.copyFileSync(p,'public/favicon.png');}\"",
     "build:dev": "vite build --mode development",
     "lint": "oxlint src",
     "lint:fix": "oxlint src --fix",

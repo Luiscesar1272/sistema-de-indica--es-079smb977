@@ -34,7 +34,7 @@ export default function Login() {
       <div className="flex-1 flex items-center justify-center p-4">
         <Card className="w-full max-w-md shadow-xl border-0 animate-fade-in-up bg-white">
           <CardHeader className="text-center pb-6">
-            <div className="w-28 h-28 mx-auto mb-2 flex items-center justify-center p-2 rounded-2xl bg-blue-50/50 shadow-inner">
+            <div className="w-28 h-28 mx-auto mb-2 flex items-center justify-center p-2 rounded-2xl bg-white border border-slate-100 shadow-sm">
               <Logo className="w-full h-full" />
             </div>
             <CardTitle className="text-2xl font-bold text-slate-900">Acesso ao Painel</CardTitle>

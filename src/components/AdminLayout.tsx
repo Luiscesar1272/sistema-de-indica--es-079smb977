@@ -70,9 +70,13 @@ export default function AdminLayout() {
     <div className="flex h-screen bg-slate-50 overflow-hidden font-sans">
       {/* Slim Sidebar */}
       <nav className="w-24 bg-sidebar flex-shrink-0 flex flex-col items-center py-8 gap-8 border-r border-sidebar-border z-10 shadow-lg print:hidden">
-        <div className="w-16 h-16 flex items-center justify-center rounded-2xl bg-white shadow-xl overflow-hidden p-2">
+        <Link
+          to="/"
+          className="w-16 h-16 flex items-center justify-center rounded-2xl bg-white shadow-xl overflow-hidden p-1.5 hover:scale-105 transition-transform"
+          title="Sistema de Indicações"
+        >
           <Logo className="w-full h-full" />
-        </div>
+        </Link>
         <div className="flex-1 flex flex-col gap-4 mt-8 w-full px-4">
           {navItems.map((item) => {
             const isActive =

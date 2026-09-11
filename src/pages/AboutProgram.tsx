@@ -151,7 +151,7 @@ export default function AboutProgram() {
       {/* Hero */}
       <div className="text-center mb-16">
         <div className="flex items-center justify-center gap-3 mb-6">
-          <div className="w-14 h-14 flex items-center justify-center p-1 bg-slate-50 rounded-xl shadow-inner">
+          <div className="w-20 h-20 flex items-center justify-center p-2 bg-white border border-slate-100 rounded-2xl shadow-sm">
             <Logo className="w-full h-full" />
           </div>
         </div>

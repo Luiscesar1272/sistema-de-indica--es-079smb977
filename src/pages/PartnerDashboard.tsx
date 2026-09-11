@@ -388,7 +388,7 @@ export default function PartnerDashboard() {
     <div className="min-h-screen bg-slate-50 font-sans pb-12">
       <header className="h-20 bg-white border-b flex items-center justify-between px-4 sm:px-8 shadow-sm">
         <div className="flex items-center gap-4">
-          <div className="w-10 h-10 flex items-center justify-center p-1 bg-slate-50 rounded-lg">
+          <div className="w-11 h-11 flex items-center justify-center p-1 bg-white border border-slate-100 shadow-sm rounded-xl">
             <Logo className="w-full h-full" />
           </div>
           <span className="font-bold text-slate-800 text-xl tracking-tight hidden sm:block">

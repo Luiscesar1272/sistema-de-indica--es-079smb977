@@ -9,7 +9,9 @@ export const Footer: React.FC = () => {
         {/* Brand & Logo */}
         <div className="flex flex-col items-center md:items-start gap-3">
           <div className="flex items-center gap-3">
-            <Logo className="w-10 h-10" />
+            <div className="bg-white p-1 rounded-lg flex items-center justify-center shadow-sm">
+              <Logo className="w-10 h-10" />
+            </div>
             <span className="font-bold text-xl text-white tracking-tight">
               Sistema de <span className="text-lime-500">Indicações</span>
             </span>
