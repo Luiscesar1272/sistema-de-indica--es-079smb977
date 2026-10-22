@@ -57,7 +57,8 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Leaderboard } from '@/components/Leaderboard'
-import { extractFieldErrors } from '@/lib/pocketbase/errors'
+import { extractFieldErrors, getErrorMessage } from '@/lib/pocketbase/errors'
+import { ClientResponseError } from 'pocketbase'
 import { exportToCSV, exportToPDF } from '@/lib/utils'
 import pb from '@/lib/pocketbase/client'
 import {
@@ -142,6 +143,7 @@ export default function Customers() {
     category: '',
     indicated_company: '',
   })
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({})
   const { toast } = useToast()
 
   const [sendingInvite, setSendingInvite] = useState<string | null>(null)
@@ -290,6 +292,36 @@ export default function Customers() {
     }
   }
 
+  const isDuplicateEmailError = (error: unknown, fieldErrors: Record<string, string>) => {
+    if (fieldErrors.email && /unique|já existe|cadastrado|existente/i.test(fieldErrors.email)) {
+      return true
+    }
+    if (error instanceof ClientResponseError) {
+      const emailDetail = error.response?.data?.email
+      if (
+        emailDetail?.code === 'validation_not_unique' ||
+        emailDetail?.code === 'validation_values_not_unique'
+      ) {
+        return true
+      }
+      if (
+        typeof emailDetail?.message === 'string' &&
+        /unique|já existe|cadastrado|existente|must be unique/i.test(emailDetail.message)
+      ) {
+        return true
+      }
+      const rawDataStr = JSON.stringify(error.response?.data || {})
+      if (/unique|idx_customers_email/i.test(rawDataStr)) {
+        return true
+      }
+      if (/idx_customers_email|UNIQUE constraint failed.*email/i.test(error.message || '')) {
+        return true
+      }
+    }
+    const message = error instanceof Error ? error.message : String(error)
+    return /idx_customers_email|UNIQUE constraint failed.*email/i.test(message)
+  }
+
   const handleEdit = (customer: RecordModel) => {
     setEditingId(customer.id)
     setEditFormData({
@@ -320,8 +352,22 @@ export default function Customers() {
       setEditPhotoPreview('')
     } catch (error) {
       const errs = extractFieldErrors(error)
-      setEditErrors(errs)
-      toast({ title: 'Erro ao atualizar cliente', variant: 'destructive' })
+      if (isDuplicateEmailError(error, errs)) {
+        errs.email = 'Já existe um cliente cadastrado com este e-mail.'
+        setEditErrors(errs)
+        toast({
+          title: 'E-mail já cadastrado',
+          description: 'Já existe um cliente cadastrado com este e-mail.',
+          variant: 'destructive',
+        })
+      } else {
+        setEditErrors(errs)
+        toast({
+          title: 'Erro ao atualizar cliente',
+          description: getErrorMessage(error),
+          variant: 'destructive',
+        })
+      }
     }
   }
 
@@ -356,6 +402,7 @@ export default function Customers() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setFormErrors({})
     try {
       const createData: Record<string, any> = {
         ...formData,
@@ -375,10 +422,27 @@ export default function Customers() {
         category: '',
         indicated_company: '',
       })
+      setFormErrors({})
       setPhotoFile(null)
       setPhotoPreview('')
     } catch (error) {
-      toast({ title: 'Erro ao adicionar cliente', variant: 'destructive' })
+      const errs = extractFieldErrors(error)
+      if (isDuplicateEmailError(error, errs)) {
+        errs.email = 'Já existe um cliente cadastrado com este e-mail.'
+        setFormErrors(errs)
+        toast({
+          title: 'E-mail já cadastrado',
+          description: 'Já existe um cliente cadastrado com este e-mail.',
+          variant: 'destructive',
+        })
+      } else {
+        setFormErrors(errs)
+        toast({
+          title: 'Erro ao adicionar cliente',
+          description: getErrorMessage(error),
+          variant: 'destructive',
+        })
+      }
     }
   }
 
@@ -702,7 +766,15 @@ export default function Customers() {
               </DialogContent>
             </Dialog>
 
-            <Dialog open={open} onOpenChange={setOpen}>
+            <Dialog
+              open={open}
+              onOpenChange={(isOpen) => {
+                setOpen(isOpen)
+                if (!isOpen) {
+                  setFormErrors({})
+                }
+              }}
+            >
               <DialogTrigger asChild>
                 <Button className="shadow-md h-10 bg-primary hover:bg-primary/90 text-primary-foreground">
                   Adicionar Cliente
@@ -719,8 +791,14 @@ export default function Customers() {
                       id="name"
                       required
                       value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      onChange={(e) => {
+                        setFormData({ ...formData, name: e.target.value })
+                        if (formErrors.name) {
+                          setFormErrors((prev) => ({ ...prev, name: '' }))
+                        }
+                      }}
                     />
+                    {formErrors.name && <p className="text-sm text-red-500">{formErrors.name}</p>}
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="email">Email</Label>
@@ -728,17 +806,36 @@ export default function Customers() {
                       id="email"
                       type="email"
                       required
+                      className={
+                        formErrors.email ? 'border-red-500 focus-visible:ring-red-500' : ''
+                      }
                       value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      onChange={(e) => {
+                        setFormData({ ...formData, email: e.target.value })
+                        if (formErrors.email) {
+                          setFormErrors((prev) => ({ ...prev, email: '' }))
+                        }
+                      }}
                     />
+                    {formErrors.email && (
+                      <p className="text-sm font-medium text-red-600 animate-fade-in">
+                        {formErrors.email}
+                      </p>
+                    )}
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="phone">Telefone</Label>
                     <Input
                       id="phone"
                       value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      onChange={(e) => {
+                        setFormData({ ...formData, phone: e.target.value })
+                        if (formErrors.phone) {
+                          setFormErrors((prev) => ({ ...prev, phone: '' }))
+                        }
+                      }}
                     />
+                    {formErrors.phone && <p className="text-sm text-red-500">{formErrors.phone}</p>}
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="category">Categoria (Opcional)</Label>
@@ -1099,10 +1196,20 @@ export default function Customers() {
               <Input
                 id="edit_email"
                 type="email"
+                className={editErrors.email ? 'border-red-500 focus-visible:ring-red-500' : ''}
                 value={editFormData.email}
-                onChange={(e) => setEditFormData({ ...editFormData, email: e.target.value })}
+                onChange={(e) => {
+                  setEditFormData({ ...editFormData, email: e.target.value })
+                  if (editErrors.email) {
+                    setEditErrors((prev) => ({ ...prev, email: '' }))
+                  }
+                }}
               />
-              {editErrors.email && <p className="text-sm text-red-500">{editErrors.email}</p>}
+              {editErrors.email && (
+                <p className="text-sm font-medium text-red-600 animate-fade-in">
+                  {editErrors.email}
+                </p>
+              )}
             </div>
             <div className="space-y-2">
               <Label htmlFor="edit_phone">Telefone</Label>
