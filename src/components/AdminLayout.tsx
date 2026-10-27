@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils'
 import { RightPanel } from './RightPanel'
 import Logo from '@/components/Logo'
 import Footer from '@/components/Footer'
+import { useSeo } from '@/hooks/use-seo'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,6 +35,11 @@ import {
 const RIGHT_PANEL_KEY = 'admin:rightPanelVisible'
 
 export default function AdminLayout() {
+  useSeo({
+    title: 'Painel Administrativo | Sistema de Indicações',
+    description: 'Área restrita de gestão do Sistema de Indicações.',
+    noindex: true,
+  })
   const { user, isAuthenticated, signOut, loading } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()

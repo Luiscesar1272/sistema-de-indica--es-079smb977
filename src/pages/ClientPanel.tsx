@@ -8,6 +8,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Copy, Gift, Users } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
+import { useSeo, SITE_URL } from '@/hooks/use-seo'
 
 export default function ClientPanel() {
   const { code } = useParams<{ code: string }>()
@@ -15,6 +16,26 @@ export default function ClientPanel() {
   const [referrals, setReferrals] = useState<RecordModel[]>([])
   const [error, setError] = useState(false)
   const { toast } = useToast()
+
+  const currentPath =
+    typeof window !== 'undefined' ? window.location.pathname : `/client/${code || ''}`
+  const canonicalUrl = `${SITE_URL}${currentPath}`
+
+  const clientTitle = customer
+    ? `Painel de Recompensas de ${customer.name} | Sistema de Indicações`
+    : 'Painel do Cliente | Sistema de Indicações'
+
+  const clientDescription = customer
+    ? `Acompanhe suas indicações e recompensas com ${customer.name} no Sistema de Indicações.`
+    : 'Acompanhe suas indicações e recompensas no Sistema de Indicações.'
+
+  useSeo({
+    title: clientTitle,
+    description: clientDescription,
+    canonicalUrl: code ? canonicalUrl : undefined,
+    noindex: false,
+    ogType: 'website',
+  })
 
   const loadData = async () => {
     if (!code) return

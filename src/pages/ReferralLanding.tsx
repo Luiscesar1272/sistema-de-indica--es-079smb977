@@ -12,6 +12,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { PartyPopper, MessageCircle, User } from 'lucide-react'
 import { extractFieldErrors } from '@/lib/pocketbase/errors'
 import { useToast } from '@/hooks/use-toast'
+import { useSeo, SITE_URL } from '@/hooks/use-seo'
 
 export default function ReferralLanding() {
   const { code } = useParams<{ code: string }>()
@@ -23,30 +24,41 @@ export default function ReferralLanding() {
   const [loading, setLoading] = useState(false)
   const { toast } = useToast()
 
+  // Dynamic canonical URL preserving the exact access route (/ref/:code or /i/:code)
+  const currentPath =
+    typeof window !== 'undefined' ? window.location.pathname : `/ref/${code || ''}`
+  const canonicalUrl = `${SITE_URL}${currentPath}`
+
+  const pageTitle = referrer
+    ? referrer.indicated_company
+      ? `${referrer.name} indica ${referrer.indicated_company} | Sistema de Indicações`
+      : `Indicação de ${referrer.name} | Sistema de Indicações`
+    : 'Página de Indicação | Sistema de Indicações'
+
+  const pageDescription = referrer
+    ? `${referrer.name} indicou você! Cadastre-se agora pelo link exclusivo e garanta benefícios e atendimento especial.${referrer.indicated_company ? ` Recomendação de ${referrer.indicated_company}.` : ''}`
+    : 'Receba benefícios exclusivos cadastrando-se através de uma indicação no Sistema de Indicações.'
+
+  const photoFullUrl = referrer?.photo_url
+    ? referrer.photo_url.startsWith('http')
+      ? referrer.photo_url
+      : import.meta.env.VITE_POCKETBASE_URL.replace(/\/$/, '') + referrer.photo_url
+    : undefined
+
+  useSeo({
+    title: pageTitle,
+    description: pageDescription,
+    canonicalUrl: code ? canonicalUrl : undefined,
+    noindex: false,
+    ogType: 'profile',
+    ogImage: photoFullUrl,
+  })
+
   useEffect(() => {
     if (!code) return
     getCustomerByCode(code)
       .then((c) => {
         setReferrer(c)
-
-        // Update SEO Meta Tags
-        document.title = `Indicação de ${c.name} - Sistema de Indicações`
-
-        let ogTitle = document.querySelector('meta[property="og:title"]')
-        if (!ogTitle) {
-          ogTitle = document.createElement('meta')
-          ogTitle.setAttribute('property', 'og:title')
-          document.head.appendChild(ogTitle)
-        }
-        ogTitle.setAttribute('content', `Indicação de ${c.name} - Sistema de Indicações`)
-
-        let ogDesc = document.querySelector('meta[property="og:description"]')
-        if (!ogDesc) {
-          ogDesc = document.createElement('meta')
-          ogDesc.setAttribute('property', 'og:description')
-          document.head.appendChild(ogDesc)
-        }
-        ogDesc.setAttribute('content', `${c.name} indicou o Sistema de Indicações para você!`)
 
         const tracked = sessionStorage.getItem(`tracked_${code}`)
         if (!tracked) {
@@ -59,10 +71,6 @@ export default function ReferralLanding() {
         logInvalidRoute(window.location.pathname, document.referrer)
         navigate('/seja-um-parceiro', { replace: true })
       })
-
-    return () => {
-      document.title = 'Sistema de Indicações'
-    }
   }, [code, navigate])
 
   const handleSubmit = async (e: React.FormEvent) => {

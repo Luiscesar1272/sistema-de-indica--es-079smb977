@@ -3,8 +3,15 @@ import { useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import { logInvalidRoute } from '@/services/activity_logs'
 import { Button } from '@/components/ui/button'
+import { useSeo } from '@/hooks/use-seo'
 
 const NotFound = () => {
+  useSeo({
+    title: 'Página Não Encontrada | Sistema de Indicações',
+    description: 'A página solicitada não foi encontrada.',
+    noindex: true,
+  })
+
   const location = useLocation()
 
   useEffect(() => {

@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react'
 
+import { useSeo } from '@/hooks/use-seo'
+
 const SitemapView = () => {
+  useSeo({
+    title: 'Sitemap XML | Sistema de Indicações',
+    noindex: true,
+  })
+
   const [xmlContent, setXmlContent] = useState<string>('')
   const [error, setError] = useState<string | null>(null)
 

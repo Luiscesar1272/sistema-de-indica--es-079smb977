@@ -1,0 +1,41 @@
+# robots.txt para https://sistemadeindicacoes.com.br
+User-agent: *
+
+# Rotas públicas permitidas para indexação
+Allow: /sobre
+Allow: /seja-um-parceiro
+Allow: /partner/login
+Allow: /ref/
+Allow: /i/
+Allow: /client/
+Allow: /sitemap.xml
+Allow: /og-image.png
+Allow: /logo.png
+Allow: /favicon.svg
+
+# Bloquear painel administrativo e rotas privadas
+Disallow: /customers
+Disallow: /customers/
+Disallow: /referrals
+Disallow: /referrals/
+Disallow: /reports
+Disallow: /reports/
+Disallow: /activity-logs
+Disallow: /activity-logs/
+Disallow: /notifications
+Disallow: /notifications/
+Disallow: /settings
+Disallow: /settings/
+Disallow: /profile
+Disallow: /profile/
+Disallow: /login
+Disallow: /dashboard
+Disallow: /dashboard/
+Disallow: /partner/dashboard
+Disallow: /partner/dashboard/
+
+# A raiz '/' serve o Dashboard administrativo protegido
+Disallow: /$
+
+# Sitemap oficial
+Sitemap: https://sistemadeindicacoes.com.br/sitemap.xml

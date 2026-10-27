@@ -7,8 +7,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Label } from '@/components/ui/label'
 import Logo from '@/components/Logo'
 import Footer from '@/components/Footer'
+import { useSeo } from '@/hooks/use-seo'
 
 export default function Login() {
+  useSeo({
+    title: 'Login Administrativo | Sistema de Indicações',
+    description: 'Acesso restrito para administradores do Sistema de Indicações.',
+    noindex: true,
+  })
+
   const [email, setEmail] = useState('cesar@rodapex.com.br')
   const [password, setPassword] = useState('Skip@Pass')
   const [error, setError] = useState('')

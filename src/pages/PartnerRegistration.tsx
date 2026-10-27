@@ -28,6 +28,7 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { useToast } from '@/hooks/use-toast'
+import { useSeo, SITE_URL } from '@/hooks/use-seo'
 
 import pb from '@/lib/pocketbase/client'
 import { extractFieldErrors } from '@/lib/pocketbase/errors'
@@ -42,6 +43,15 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>
 
 export default function PartnerRegistration() {
+  useSeo({
+    title: 'Seja um Parceiro | Sistema de Indicações',
+    description:
+      'Cadastre-se como parceiro no Sistema de Indicações. Indique produtos e serviços para sua rede de contatos e ganhe comissões atrativas a cada cliente convertido.',
+    canonicalUrl: `${SITE_URL}/seja-um-parceiro`,
+    noindex: false,
+    ogType: 'website',
+  })
+
   const { toast } = useToast()
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)

@@ -8,8 +8,17 @@ import { useToast } from '@/hooks/use-toast'
 import Logo from '@/components/Logo'
 import Footer from '@/components/Footer'
 import pb from '@/lib/pocketbase/client'
+import { useSeo, SITE_URL } from '@/hooks/use-seo'
 
 export default function PartnerLogin() {
+  useSeo({
+    title: 'Acesso do Parceiro | Sistema de Indicações',
+    description:
+      'Acesse o Portal do Parceiro do Sistema de Indicações para acompanhar suas comissões, indicações, materiais de divulgação e histórico.',
+    canonicalUrl: `${SITE_URL}/partner/login`,
+    noindex: false,
+    ogType: 'website',
+  })
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [error, setError] = useState('')

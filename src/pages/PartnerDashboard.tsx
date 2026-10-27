@@ -28,6 +28,7 @@ import { Progress } from '@/components/ui/progress'
 import pb from '@/lib/pocketbase/client'
 import Logo from '@/components/Logo'
 import Footer from '@/components/Footer'
+import { useSeo } from '@/hooks/use-seo'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from 'recharts'
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
 import { format, parseISO } from 'date-fns'
@@ -47,6 +48,12 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 
 export default function PartnerDashboard() {
+  useSeo({
+    title: 'Painel do Parceiro | Sistema de Indicações',
+    description: 'Área do parceiro para acompanhamento de resultados.',
+    noindex: true,
+  })
+
   const [customer, setCustomer] = useState<RecordModel | null>(null)
   const [referrals, setReferrals] = useState<RecordModel[]>([])
   const { toast } = useToast()

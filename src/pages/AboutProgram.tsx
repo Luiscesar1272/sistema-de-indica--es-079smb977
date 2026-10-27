@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import Logo from '@/components/Logo'
 import { getSettings } from '@/services/settings'
+import { useSeo, SITE_URL } from '@/hooks/use-seo'
 import {
   Gift,
   Users,
@@ -114,6 +115,15 @@ const rules = [
 ]
 
 export default function AboutProgram() {
+  useSeo({
+    title: 'Sobre o Programa | Sistema de Indicações',
+    description:
+      'Conheça o Programa de Indicações: indique amigos e parceiros, evolua de nível (Bronze, Prata e Ouro) e receba comissões e recompensas exclusivas.',
+    canonicalUrl: `${SITE_URL}/sobre`,
+    noindex: false,
+    ogType: 'website',
+  })
+
   const [commissions, setCommissions] = useState<{ bronze: number; silver: number; gold: number }>({
     bronze: 10,
     silver: 15,
