@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-27T17:38:24.032Z",
+  "generatedAt": "2026-12-05T15:02:42.909Z",
   "collections": [
     {
       "name": "users",
@@ -29,14 +29,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": [
@@ -102,21 +107,30 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         },
         {
           "name": "invite_status",
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["pending", "manual", "automatic"]
+          "selectValues": [
+            "pending",
+            "manual",
+            "automatic"
+          ]
         },
         {
           "name": "category",
@@ -147,7 +161,11 @@
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["pending", "active", "rejected"]
+          "selectValues": [
+            "pending",
+            "active",
+            "rejected"
+          ]
         },
         {
           "name": "click_count",
@@ -160,7 +178,11 @@
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["bronze", "silver", "gold"]
+          "selectValues": [
+            "bronze",
+            "silver",
+            "gold"
+          ]
         },
         {
           "name": "indicated_company",
@@ -236,7 +258,11 @@
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["pending", "converted", "lost"]
+          "selectValues": [
+            "pending",
+            "converted",
+            "lost"
+          ]
         },
         {
           "name": "conversion_value",
@@ -249,21 +275,29 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         },
         {
           "name": "commission_status",
           "type": "select",
           "required": false,
           "system": false,
-          "selectValues": ["pending", "paid"]
+          "selectValues": [
+            "pending",
+            "paid"
+          ]
         },
         {
           "name": "receipt_file",
@@ -314,7 +348,10 @@
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["fixed", "percentage"]
+          "selectValues": [
+            "fixed",
+            "percentage"
+          ]
         },
         {
           "name": "reward_amount",
@@ -327,14 +364,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         },
         {
           "name": "email_subject",
@@ -427,7 +469,11 @@
           "type": "select",
           "required": true,
           "system": false,
-          "selectValues": ["customer", "system", "auth"]
+          "selectValues": [
+            "customer",
+            "system",
+            "auth"
+          ]
         },
         {
           "name": "details",
@@ -447,14 +493,19 @@
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate"]
+          "autodateTriggers": [
+            "onCreate"
+          ]
         },
         {
           "name": "updated",
           "type": "autodate",
           "required": false,
           "system": false,
-          "autodateTriggers": ["onCreate", "onUpdate"]
+          "autodateTriggers": [
+            "onCreate",
+            "onUpdate"
+          ]
         }
       ],
       "indexes": []
